@@ -17,7 +17,23 @@ const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 const iso=(date:Date)=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
 const today=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const x=(t:string)=>f.find(a=>a.type===t)?.value||'';return `${x('year')}-${x('month')}-${x('day')}`}
 const defaultDraft=():Draft=>({step:0,entryMethod:'demo',name:'',dailyHours:3,availableDays:[1,2,3,4,5],startDate:today(),targetDate:'',includeExt:false,activeTracks:['fullstack','dsa','generative-ai','system-design']})
-function readDraft():Draft{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');return x?{...defaultDraft(),...x,step:Math.min(3,Math.max(0,Number(x.step)||0))}:defaultDraft()}catch{return defaultDraft()}}
+function readDraft():Draft{
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY)||'null')
+  if(!x||typeof x!=='object')return defaultDraft()
+  const d={...defaultDraft(),...x,step:Math.min(3,Math.max(0,Number(x.step)||0))} as Draft
+  if(typeof d.name!=='string')d.name=''
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.startDate)||d.startDate!==iso(new Date(`${d.startDate}T12:00:00`)))d.startDate=today()
+  if(d.targetDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(d.targetDate)||d.targetDate!==iso(new Date(`${d.targetDate}T12:00:00`))))d.targetDate=''
+  const dailyHours=Number(d.dailyHours);d.dailyHours=Number.isFinite(dailyHours)&&dailyHours>=0.5&&dailyHours<=8?dailyHours:3
+  d.includeExt=Boolean(d.includeExt)
+  d.entryMethod=['demo','signin','signup'].includes(d.entryMethod)?d.entryMethod:'demo'
+  d.availableDays=Array.isArray(d.availableDays)?d.availableDays.filter((v:any)=>Number.isInteger(v)&&v>=0&&v<=6):defaultDraft().availableDays
+  d.activeTracks=Array.isArray(d.activeTracks)?d.activeTracks.filter((id:any)=>['fullstack','dsa','generative-ai','system-design','career'].includes(id)):[...defaultDraft().activeTracks]
+  if(!d.activeTracks.includes('fullstack'))d.activeTracks.unshift('fullstack')
+  return d
+ }catch{return defaultDraft()}
+}
 function previewPlan(d:Draft){
  const phases=curriculum as unknown as Phase[]
  const trackOf=(p:Phase):TrackId=>p.trackId||(p.track==='side'?(p.name.toLowerCase().includes('system design')?'system-design':p.name.toLowerCase().includes('generative ai')?'generative-ai':'career'):p.track==='parallel'?(p.name.toLowerCase().includes('dsa')?'dsa':'career'):'fullstack')

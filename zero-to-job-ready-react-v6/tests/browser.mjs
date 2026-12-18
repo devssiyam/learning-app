@@ -10,7 +10,9 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
 })
 console.log('Screenshots:', output)
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null
 async function run(name, scenario) {
+  if (only && !only.includes(name)) return
   const p = await browser.newPage({
     viewport: { width: 390, height: 844 },
     reducedMotion: 'reduce',
@@ -420,6 +422,343 @@ try {
       await esc()
       console.log('checked', w)
     }
+  })
+  await run('engine-recovery', async ({ p, click, text, esc, nav, goto, state }) => {
+    const wait = () => p.waitForTimeout(400)
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await click('.skip-setup-link')
+    // Two non-overlapping missed sessions on Thursday 2026-12-10 (90 + 90 = 180 min,
+    // exactly the default 180-min daily availability).
+    await click('.home-add')
+    await p.fill('#sessionTitle', 'Missed block one')
+    await p.fill('#sessionDate', '2026-12-10')
+    await p.fill('#sessionTime', '10:00')
+    await p.locator('.session-dialog input[type=range]').fill('90')
+    await text('Add to plan')
+    await wait()
+    await click('.home-add')
+    await p.fill('#sessionTitle', 'Missed block two')
+    await p.fill('#sessionDate', '2026-12-10')
+    await p.fill('#sessionTime', '13:00')
+    await p.locator('.session-dialog input[type=range]').fill('90')
+    await text('Add to plan')
+    await wait()
+    assert.equal((await state()).sessions.length, 2)
+    // Capacity consistency: the plan-day header counts missed sessions, so adding
+    // a 45-minute session must surface the daily-load conflict too (225 > 180).
+    await click('.home-add')
+    await p.fill('#sessionTitle', 'Late add')
+    await p.fill('#sessionDate', '2026-12-10')
+    await text('Add to plan')
+    await p.waitForSelector('.dialog-conflict')
+    assert.match(
+      await p.locator('.dialog-conflict').innerText(),
+      /Total daily workload is 225 minutes; your availability is 180 minutes/,
+      'add-session conflict must count missed sessions like the plan header does',
+    )
+    assert.equal((await state()).sessions.length, 2, 'blocked add must not save')
+    await esc()
+    await wait()
+    // Missed-session recovery: "Move to next available day" must never resolve
+    // to a date in the past.
+    await text('Review')
+    await wait()
+    await click('[aria-label^="Actions for Missed block one"]')
+    await p.getByText(/Move to next available day/).click()
+    await p.waitForSelector('.reschedule-dialog')
+    const target = await p.inputValue('#rescheduleDate')
+    assert(
+      target >= '2026-12-14',
+      `next available day resolved to a past date: ${target} (today is 2026-12-14)`,
+    )
+    await click('.reschedule-dialog .onboarding-next')
+    await wait()
+    const sessions = (await state()).sessions
+    assert.equal(sessions.length, 2, 'recovery must not duplicate sessions')
+    const moved = sessions.find((s) => s.title === 'Missed block one')
+    assert.equal(moved.date, '2026-12-14')
+    assert(
+      sessions.find((s) => s.title === 'Missed block two').date === '2026-12-10',
+      'other sessions must stay untouched during recovery',
+    )
+    // A completed past session must not flip back to overdue.
+    await p.locator('.plan-done').first().click()
+    await p.waitForTimeout(300)
+    assert.equal(
+      await p.locator('.plan-session').count(),
+      0,
+      'completed session must leave the missed filter',
+    )
+    await nav(0)
+    await p.waitForTimeout(200)
+    assert.equal(
+      await p.locator('.behind-schedule-card').count(),
+      0,
+      'recovered/completed sessions must clear the behind-schedule card',
+    )
+    console.log('capacity + past-date recovery')
+  })
+  await run('engine-week', async ({ p, click, text, nav, goto, state }) => {
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await click('.skip-setup-link')
+    // One session in the following week (Mon 2026-12-21).
+    await click('.home-add')
+    await p.fill('#sessionTitle', 'Next week block')
+    await p.fill('#sessionDate', '2026-12-21')
+    await text('Add to plan')
+    await p.waitForTimeout(300)
+    const weekMetric = () => p.locator('.home-plan-metrics b').nth(1).innerText()
+    assert.equal(await weekMetric(), '0 / 0')
+    // Navigating the Plan week picker must not change the Home "This week" metric.
+    await nav(1)
+    await click('[aria-label="Next week"]')
+    await nav(0)
+    assert.equal(
+      await weekMetric(),
+      '0 / 0',
+      'Home "This week’s sessions" must always cover the current week, not the Plan navigator week',
+    )
+    console.log('home week metric scope')
+  })
+  await run(
+    'engine-week-start',
+    async ({ p, click, nav, goto }) => {
+      // Sunday week-start (PR #2 correction): on Sunday the visible week must
+      // still start on the preceding Monday and include today.
+      await p.clock.install({ time: new Date('2026-12-20T06:00:00Z') })
+      await goto()
+      await click('.skip-setup-link')
+      await nav(1)
+      const strip = await p.locator('.day-strip button').allInnerTexts()
+      assert.equal(strip.length, 7)
+      assert.match(strip[0], /14/, `week must start Monday Dec 14, got ${strip[0]}`)
+      assert.match(strip[6], /20/, `week must end Sunday Dec 20, got ${strip[6]}`)
+      assert.equal(
+        await p
+          .locator('.day-strip [aria-current=date]')
+          .getAttribute('aria-pressed'),
+        'true',
+      )
+      console.log('sunday week start')
+    },
+  )
+  await run('engine-timer', async ({ p, click, nav, goto, state }) => {
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await click('.skip-setup-link')
+    const clock = () => p.locator('.focus-time').innerText()
+    // Elapsed time is deadline-based: 60s in, 24:00 remains.
+    await click('.focus-controls button')
+    await p.clock.fastForward(60_000)
+    await p.waitForTimeout(250)
+    assert.equal(await clock(), '24:00')
+    // Paused time must not count as focused time.
+    await click('.focus-controls button')
+    await p.clock.fastForward(5 * 60_000)
+    await p.waitForTimeout(250)
+    assert.equal(await clock(), '24:00', 'paused duration must not elapse')
+    // Resume and finish in one delayed callback jump.
+    await click('.focus-controls button')
+    await p.clock.fastForward(24 * 60_000 + 1000)
+    await p.waitForTimeout(400)
+    let focused = (await state()).sessions.filter((s) => s.actualMinutes === 25)
+    assert.equal(focused.length, 1, 'timer must record exactly one focus session')
+    assert.equal(focused[0].done, true)
+    // Reopening and re-completing must not duplicate activity records.
+    await nav(1)
+    const before = (await state()).sessions.length
+    await p.locator('.plan-done').first().click()
+    await p.waitForTimeout(200)
+    assert.equal((await state()).sessions.length, before, 'reopen duplicated a session')
+    await p.locator('.plan-done').first().click()
+    await p.waitForTimeout(200)
+    const after = await state()
+    assert.equal(after.sessions.length, before, 're-complete duplicated a session')
+    assert.equal(
+      after.sessions.filter((s) => s.actualMinutes === 25).length,
+      1,
+      'duplicate focus activity recorded',
+    )
+    // Existing reload rule: an active timer resets on refresh without
+    // leaving partial or duplicated activity behind.
+    await click('.focus-plan-card button')
+    await p.clock.fastForward(30_000)
+    await p.waitForTimeout(250)
+    await p.reload()
+    await p.waitForTimeout(300)
+    assert.equal(await clock(), '25:00', 'active timer resets on reload')
+    assert.equal(
+      (await state()).sessions.filter((s) => s.actualMinutes === 25).length,
+      1,
+      'reload must not duplicate focus activity',
+    )
+    console.log('focus timer accuracy')
+  })
+  await run('engine-persistence', async ({ p, click, text, nav, goto, state }) => {
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await click('.skip-setup-link')
+    const createdAt = Date.UTC(2026, 11, 5, 12, 0, 0)
+    const backup = {
+      onboardingComplete: true,
+      profile: {
+        name: 'QA',
+        startDate: 'bogus-start',
+        targetDate: 'bogus-target',
+        targetOptional: false,
+        dailyMinutes: -5,
+        availableDays: [],
+        restDays: [0, 1, 2, 3, 4, 5, 6],
+        includeExt: false,
+        entryMethod: 'demo',
+        activeTracks: ['fullstack'],
+        pausedTracks: [],
+        trackAllocation: {},
+      },
+      topics: { '1.1.1': 'done', '9.9.9': 'yes' },
+      reviewNeeded: {},
+      subs: {},
+      subtopicProgress: {},
+      sessions: [
+        {
+          id: 'dup',
+          title: 'Bad values',
+          date: 'junk-date',
+          startTime: 'zz:zz',
+          minutes: -30,
+          actualMinutes: '25',
+          done: false,
+          custom: true,
+          createdAt,
+        },
+        {
+          id: 'dup',
+          title: 'Duplicate id',
+          date: '2026-12-16',
+          minutes: 45,
+          done: false,
+          custom: true,
+          createdAt,
+        },
+        {
+          id: 'ghost',
+          title: 'Ghost link',
+          date: '2026-12-17',
+          minutes: 30,
+          topicId: 'topic-does-not-exist',
+          topicCode: '1.1.1',
+          trackId: 'bogus',
+          done: false,
+          custom: false,
+          createdAt,
+        },
+      ],
+      notes: [
+        { id: 'n1', title: 'First', body: 'one', createdAt, updatedAt: createdAt },
+        {
+          id: 'n1',
+          title: 'Second',
+          body: 12345,
+          topicId: 'ghost-note-topic',
+          createdAt,
+          updatedAt: createdAt,
+        },
+      ],
+      resources: [],
+      theme: 'dark',
+      focusSeconds: 1500,
+    }
+    const file = path.join(output, 'engine-backup.json')
+    fs.writeFileSync(file, JSON.stringify(backup))
+    await click('.profile-trigger')
+    await text('Settings')
+    await p.locator('.import-button input').setInputFiles(file)
+    await p.waitForTimeout(500)
+    const restored = await state()
+    // Profile hardening: usable, consistent schedule settings.
+    assert(
+      restored.profile.availableDays.length > 0,
+      'empty availableDays must be repaired to a usable schedule',
+    )
+    assert(
+      restored.profile.availableDays.every(
+        (d) => Number.isInteger(d) && d >= 0 && d <= 6,
+      ),
+    )
+    assert(
+      restored.profile.availableDays.every(
+        (d) => !restored.profile.restDays.includes(d),
+      ),
+      'available and rest days must stay consistent',
+    )
+    assert(restored.profile.dailyMinutes >= 30 && restored.profile.dailyMinutes <= 480)
+    assert.match(restored.profile.startDate, /^\d{4}-\d{2}-\d{2}$/)
+    assert.match(restored.profile.targetDate, /^\d{4}-\d{2}-\d{2}$/)
+    // Topic status values are restricted to the app's own vocabulary.
+    assert.equal(restored.topics['1.1.1'], 'done')
+    assert.equal(restored.topics['9.9.9'], undefined)
+    // Session hardening: invalid durations, times and dates repaired; no data dropped.
+    assert.equal(restored.sessions.length, 3)
+    const bad = restored.sessions.find((s) => s.title === 'Bad values')
+    assert(Number.isFinite(bad.minutes) && bad.minutes > 0, `minutes: ${bad.minutes}`)
+    assert.equal(bad.date, '2026-12-05', 'invalid date must be repaired')
+    assert.equal(bad.startTime, undefined, 'invalid start time must be dropped')
+    assert.equal(typeof bad.actualMinutes, 'number')
+    // Duplicate ids must not survive a restore.
+    const sessionIds = restored.sessions.map((s) => s.id)
+    assert.equal(new Set(sessionIds).size, sessionIds.length, `dup session ids`)
+    const noteIds = restored.notes.map((n) => n.id)
+    assert.equal(new Set(noteIds).size, noteIds.length, `dup note ids`)
+    // Ghost topic reference resolves through the valid topic code.
+    const curriculum = JSON.parse(
+      fs.readFileSync(path.join(import.meta.dirname, '..', 'src', 'curriculum.json'), 'utf8'),
+    )
+    const realTopicId = curriculum[0].modules[0].topics[0].id
+    const ghost = restored.sessions.find((s) => s.title === 'Ghost link')
+    assert.equal(ghost.topicId, realTopicId)
+    assert.equal(ghost.trackId, 'fullstack')
+    // A note whose topic no longer exists becomes an honest personal note,
+    // and non-string bodies are coerced so search cannot crash the app.
+    const second = restored.notes.find((n) => n.title === 'Second')
+    assert.equal(second.topicId, undefined)
+    assert.equal(typeof second.body, 'string')
+    // The app must still render and search after the import.
+    await nav(0)
+    await click('[aria-label=Search]')
+    await p.fill('[cmdk-input]', 'Ghost link')
+    await p.keyboard.press('Escape')
+    await p.waitForTimeout(150)
+    // Legacy backup format compatibility: a valid pre-7-month target migrates
+    // to the current 9-month default without losing data.
+    const legacy = {
+      ...backup,
+      profile: {
+        ...backup.profile,
+        startDate: '2026-01-01',
+        targetDate: '2026-08-01',
+        targetOptional: true,
+        dailyMinutes: 180,
+        availableDays: [1, 2, 3, 4, 5],
+        restDays: [0, 6],
+      },
+      sessions: [],
+      notes: [],
+    }
+    const legacyFile = path.join(output, 'engine-legacy-backup.json')
+    fs.writeFileSync(legacyFile, JSON.stringify(legacy))
+    await click('.profile-trigger')
+    await text('Settings')
+    await p.locator('.import-button input').setInputFiles(legacyFile)
+    await p.waitForTimeout(500)
+    const legacyState = await state()
+    assert.equal(
+      legacyState.profile.targetDate,
+      '2026-10-01',
+      'legacy 7-month target must migrate to the 9-month default',
+    )
+    console.log('persistence hardening + legacy format')
   })
 } finally {
   await browser.close()
