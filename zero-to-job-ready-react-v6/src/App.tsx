@@ -44,6 +44,7 @@ const STORE='zero-job-ready-react-v1'
 const todayISO=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(x=>x.type===type)?.value||'';return `${part('year')}-${part('month')}-${part('day')}`}
 const asDate=(s:string)=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,(m||1)-1,d||1)}
 const isoDate=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+const validISODate=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(asDate(v).getTime())&&isoDate(asDate(v))===v
 const timeToMinutes=(time?:string)=>{const [h,m]=String(time||'09:00').split(':').map(Number);return (h||0)*60+(m||0)}
 const minutesToTime=(minutes:number)=>`${String(Math.floor(minutes/60)%24).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`
 const addMonths=(s:string,n:number)=>{const d=asDate(s), day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return isoDate(d)}
@@ -54,17 +55,56 @@ const firstNameOf=(value?:string)=>{const cleaned=cleanDisplayName(value);return
 const blankState=():AppState=>{const d=todayISO();return {onboardingComplete:false,profile:{name:'',startDate:d,targetDate:addMonths(d,9),targetOptional:true,dailyMinutes:180,availableDays:[1,2,3,4,5],restDays:[0,6],includeExt:false,entryMethod:'demo',activeTracks:['fullstack','dsa','generative-ai','system-design'],pausedTracks:[],trackAllocation:{fullstack:60,dsa:20,'generative-ai':10,'system-design':10,career:0}},topics:{},reviewNeeded:{},subs:{},subtopicProgress:{},sessions:[],notes:[],resources:[],theme:'dark',focusSeconds:25*60}}
 function normalizeState(x:any):AppState{
  const defaults=blankState();const profile={...defaults.profile,...x?.profile};profile.name=cleanDisplayName(profile.name);
- if(profile.startDate&&profile.targetDate===addMonths(profile.startDate,7))profile.targetDate=addMonths(profile.startDate,profile.includeExt?12:9);
- const availableDays=Array.isArray(profile.availableDays)?profile.availableDays:(Array.isArray(profile.restDays)?[0,1,2,3,4,5,6].filter(d=>!profile.restDays.includes(d)):defaults.profile.availableDays);
- const restDays=Array.isArray(profile.restDays)?profile.restDays:[0,1,2,3,4,5,6].filter(d=>!availableDays.includes(d));
+ // Repair invalid stored dates before any date math runs on them.
+ if(!validISODate(profile.startDate))profile.startDate=defaults.profile.startDate;
+ if(!validISODate(profile.targetDate)){profile.targetDate=addMonths(profile.startDate,profile.includeExt?12:9);profile.targetOptional=true}
+ if(profile.targetDate===addMonths(profile.startDate,7))profile.targetDate=addMonths(profile.startDate,profile.includeExt?12:9);
+ const dailyRaw=Number(profile.dailyMinutes);profile.dailyMinutes=Number.isFinite(dailyRaw)&&dailyRaw>0?Math.min(480,Math.max(30,dailyRaw)):defaults.profile.dailyMinutes;
+ const dayList=(v:any)=>Array.isArray(v)?[...new Set(v.filter((d:any)=>Number.isInteger(d)&&d>=0&&d<=6))]:null;
+ let availableDays=dayList(profile.availableDays);
+ if(!availableDays||!availableDays.length){const rest=dayList(profile.restDays);availableDays=rest&&rest.length<7?[0,1,2,3,4,5,6].filter(d=>!rest.includes(d)):null}
+ if(!availableDays||!availableDays.length)availableDays=[...defaults.profile.availableDays];
+ const restDays=[0,1,2,3,4,5,6].filter(d=>!availableDays.includes(d));
  const validTracks=(v:any,fallback:TrackId[])=>Array.isArray(v)?v.filter((id:unknown):id is TrackId=>trackCatalog.some(t=>t.id===id)):fallback;
- const migrateSession=(s:any):Session=>{const row=allTopics.find(x=>x.topic.id===s.topicId)||allTopics.find(x=>x.topic.code===s.topicCode);const status:SessionStatus=s.status||(s.done?'completed':'upcoming');return {...s,topicId:s.topicId||row?.topic.id,topicCode:s.topicCode||row?.topic.code,trackId:s.trackId||row?.trackId||'fullstack',protected:s.protected??Boolean(s.custom),done:status==='completed'||Boolean(s.done),status}};
- const migrateNote=(n:any):Note=>({...n,topicId:n.topicId||allTopics.find(x=>x.topic.code===n.topicCode)?.topic.id,createdAt:n.createdAt||n.updatedAt||Date.now(),updatedAt:n.updatedAt||n.createdAt||Date.now()});
+ const trackIdSet=new Set<string>(trackCatalog.map(t=>t.id));
+ const migrateSession=(s:any):Session=>{
+  const row=allTopics.find(x=>x.topic.id===s.topicId)||allTopics.find(x=>x.topic.code===s.topicCode);
+  const allowed:SessionStatus[]=['upcoming','inProgress','completed','missed','rescheduled'];
+  const status:SessionStatus=allowed.includes(s.status)?s.status:(s.done?'completed':'upcoming');
+  const mins=Number(s.minutes);
+  const minutes=Number.isFinite(mins)&&mins>0?mins:45;
+  const startTime=typeof s.startTime==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s.startTime)?s.startTime:undefined;
+  const created=Number(s.createdAt);
+  const createdAt=created>0&&created<8640000000000000?created:Date.now();
+  const date=validISODate(s.date)?s.date:isoDate(new Date(createdAt));
+  const actualRaw=Number(s.actualMinutes);
+  const actualMinutes=s.actualMinutes==null?undefined:Number.isFinite(actualRaw)&&actualRaw>=0?actualRaw:undefined;
+  const title=typeof s.title==='string'&&s.title.trim()?s.title:'Untitled session';
+  const trackId=trackIdSet.has(s.trackId)?s.trackId:row?.trackId||'fullstack';
+  return {...s,title,date,startTime,minutes,actualMinutes,createdAt,topicId:row?.topic.id,topicCode:row?.topic.code||s.topicCode,trackId,protected:s.protected??Boolean(s.custom),done:status==='completed'||Boolean(s.done),status};
+ };
+ const migrateNote=(n:any):Note=>{
+  const row=allTopics.find(x=>x.topic.id===n.topicId)||allTopics.find(x=>x.topic.code===n.topicCode);
+  const rawCreated=Number(n.createdAt),rawUpdated=Number(n.updatedAt);
+  const created=rawCreated>0&&rawCreated<8640000000000000?rawCreated:rawUpdated>0&&rawUpdated<8640000000000000?rawUpdated:Date.now();
+  const updated=rawUpdated>0&&rawUpdated<8640000000000000?rawUpdated:created;
+  const title=typeof n.title==='string'&&n.title.trim()?n.title:'Untitled note';
+  const body=typeof n.body==='string'?n.body:String(n.body??'');
+  return {...n,id:typeof n.id==='string'&&n.id?n.id:uid(),title,body,topicId:row?.topic.id,topicCode:row?.topic.code||n.topicCode,createdAt:created,updatedAt:updated};
+ };
  const activeTracks=validTracks(profile.activeTracks,defaults.profile.activeTracks);if(!activeTracks.includes('fullstack'))activeTracks.unshift('fullstack');
  const trackAllocation={...defaults.profile.trackAllocation,...(profile.trackAllocation||{})};for(const t of trackCatalog)trackAllocation[t.id]=Math.max(0,Math.min(100,Number(trackAllocation[t.id])||0));
- const subs:Record<string,boolean[]>={...(x?.subs||{})};const subtopicProgress:Record<string,boolean>={...(x?.subtopicProgress||{})};
+ const subs:Record<string,boolean[]>={};for(const [code,v] of Object.entries((x?.subs||{}) as Record<string,unknown>)){if(Array.isArray(v))subs[code]=v.map(Boolean)}
+ const subtopicProgress:Record<string,boolean>={...(x?.subtopicProgress||{})};
  for(const row of allTopics){const code=row.topic.code;const prior=subs[code];const hasStable=row.topic.subtopicIds?.some(id=>typeof subtopicProgress[id]==='boolean');if(!Array.isArray(prior)&&!hasStable)continue;const values=[...(prior||[])];row.topic.subtopics.forEach((_,index)=>{const id=row.topic.subtopicIds?.[index]||`${row.topic.id}:subtopic:${index+1}`;if(typeof subtopicProgress[id]==='boolean')values[index]=subtopicProgress[id];else if(typeof values[index]==='boolean')subtopicProgress[id]=values[index]});subs[code]=values}
- return {...defaults,...x,onboardingComplete:x?.onboardingComplete??true,profile:{...profile,availableDays,restDays,targetOptional:profile.targetOptional??false,entryMethod:profile.entryMethod||'demo',activeTracks,pausedTracks:validTracks(profile.pausedTracks,[]).filter(id=>!activeTracks.includes(id)),trackAllocation},topics:x?.topics||{},reviewNeeded:x?.reviewNeeded||{},subs,subtopicProgress,sessions:Array.isArray(x?.sessions)?x.sessions.map(migrateSession):[],notes:Array.isArray(x?.notes)?x.notes.map(migrateNote):[],resources:Array.isArray(x?.resources)?x.resources.filter((r:any)=>r&&r.id&&r.topicId&&r.title):[]}
+ const topics:Record<string,'todo'|'doing'|'done'>={};for(const [code,v] of Object.entries((x?.topics||{}) as Record<string,unknown>)){if(v==='todo'||v==='doing'||v==='done')topics[code]=v}
+ const seenSessions=new Set<string>();
+ const sessions=Array.isArray(x?.sessions)?x.sessions.map(migrateSession).map((s:Session)=>{const id=typeof s.id==='string'&&s.id?s.id:uid();const nextId=seenSessions.has(id)?uid():id;seenSessions.add(nextId);return {...s,id:nextId}}):[];
+ const seenNotes=new Set<string>();
+ const notes=Array.isArray(x?.notes)?x.notes.map(migrateNote).map((n:Note)=>{const nextId=seenNotes.has(n.id)?uid():n.id;seenNotes.add(nextId);return {...n,id:nextId}}):[];
+ const seenResources=new Set<string>();
+ const resources=Array.isArray(x?.resources)?x.resources.filter((r:any)=>r&&r.id&&r.topicId&&r.title).map((r:any)=>{const nextId=seenResources.has(r.id)?uid():r.id;seenResources.add(nextId);return {...r,id:nextId}}):[];
+ return {...defaults,...x,onboardingComplete:x?.onboardingComplete??true,profile:{...profile,availableDays,restDays,targetOptional:profile.targetOptional??false,entryMethod:['demo','signin','signup'].includes(profile.entryMethod)?profile.entryMethod:'demo',activeTracks,pausedTracks:validTracks(profile.pausedTracks,[]).filter(id=>!activeTracks.includes(id)),trackAllocation},topics,reviewNeeded:x?.reviewNeeded||{},subs,subtopicProgress,sessions,notes,resources,theme:x?.theme==='light'?'light':'dark'}
 }
 function readState():AppState{try{const raw=localStorage.getItem(STORE);return raw?normalizeState(JSON.parse(raw)):blankState()}catch{return blankState()}}
 function clearLocalPdfFiles():Promise<void>{return new Promise((resolve,reject)=>{const request=indexedDB.open('zero-job-ready-resource-files-v1',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('files'))request.result.createObjectStore('files')};request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('files')){db.close();resolve();return}const tx=db.transaction('files','readwrite');tx.objectStore('files').clear();tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}})}
@@ -255,7 +295,9 @@ export default function App(){
   const displayName=cleanDisplayName(state.profile.name)
   const firstName=firstNameOf(state.profile.name)
   const currentWeek=Math.max(1,Math.floor((Date.now()-asDate(state.profile.startDate).getTime())/(7*86400000))+1)
-  const weekStart=(()=>{const d=asDate(todayISO());d.setDate(d.getDate()+planOffset*7-((d.getDay()+6)%7));return isoDate(d)})()
+  const currentWeekStart=(()=>{const d=asDate(todayISO());d.setDate(d.getDate()-((d.getDay()+6)%7));return isoDate(d)})()
+  const currentWeekDays=Array.from({length:7},(_,i)=>{const d=asDate(currentWeekStart);d.setDate(d.getDate()+i);return isoDate(d)})
+  const weekStart=(()=>{const d=asDate(currentWeekStart);d.setDate(d.getDate()+planOffset*7);return isoDate(d)})()
   const weekDays=Array.from({length:7},(_,i)=>{const d=asDate(weekStart);d.setDate(d.getDate()+i);return isoDate(d)})
   const activePlanDay=weekDays.includes(selectedPlanDay)?selectedPlanDay:weekDays[0]
   const topicMap=useMemo(()=>new Map(allTopics.map(x=>[x.topic.code,x])),[])
@@ -279,7 +321,9 @@ export default function App(){
   const toggleReview=(code:string)=>update(s=>({...s,reviewNeeded:{...s.reviewNeeded,[code]:!s.reviewNeeded[code]}}))
   const continueCurriculum=()=>{if(!continueTopic){toast.info('All active-track topics are complete. Resume a paused track or include the optional extension to continue.');return}openTopicHub(continueTopic.topic.id,'curriculum')}
   const sessionConflicts=(date:string,time:string,minutes:number,excludeId='')=>{
-    const existing=state.sessions.filter(s=>s.id!==excludeId&&s.date===date&&statusOf(s)!=='completed'&&statusOf(s)!=='missed')
+    // One day-load rule everywhere: every non-completed session (including
+    // missed ones still awaiting recovery) occupies the day until moved.
+    const existing=state.sessions.filter(s=>s.id!==excludeId&&s.date===date&&statusOf(s)!=='completed')
     const start=timeToMinutes(time),end=start+minutes
     const overlaps=existing.filter(s=>start<timeToMinutes(s.startTime)+s.minutes&&timeToMinutes(s.startTime)<end)
     const load=existing.reduce((sum,s)=>sum+s.minutes,0)+minutes
@@ -332,7 +376,15 @@ export default function App(){
     setUndoInfo(null);toast.success(`${undoInfo.message} undone`)
   }
   const moveSession=(id:string,date:string)=>{const old=state.sessions.find(s=>s.id===id);if(!old)return;setUndoInfo({message:'Reschedule',restoreSession:old});update(s=>({...s,sessions:s.sessions.map(x=>x.id===id?{...x,date,rescheduledFrom:x.rescheduledFrom||x.date,status:'rescheduled',done:false,updatedAt:Date.now()}:x)}));setRescheduleOpen(false);toast.success('Session rescheduled',{description:`Moved to ${fmt(date,{weekday:'short',month:'short',day:'numeric'})}. Undo is available for 8 seconds.`})}
-  const findNextAvailable=(from:string)=>{const d=asDate(from);for(let i=0;i<28;i++){d.setDate(d.getDate()+1);if(state.profile.availableDays.includes(d.getDay()))return isoDate(d)}return from}
+  const findNextAvailable=(from:string)=>{
+    // Never resolve to a date in the past: start from the later of
+    // (session date + 1) and today, then scan forward for an available day.
+    const fromNext=(()=>{const d=asDate(from);d.setDate(d.getDate()+1);return isoDate(d)})()
+    const start=fromNext<todayISO()?todayISO():fromNext
+    const d=asDate(start)
+    for(let i=0;i<28;i++){if(state.profile.availableDays.includes(d.getDay()))return isoDate(d);d.setDate(d.getDate()+1)}
+    return todayISO()
+  }
   const prepareReschedule=(session:Session,mode:'tomorrow'|'next'|'custom')=>{const d=asDate(todayISO());d.setDate(d.getDate()+1);let date=isoDate(d);if(mode==='next')date=findNextAvailable(session.date);setRescheduleId(session.id);setRescheduleDate(date);setRescheduleOverride(false);setRescheduleOpen(true)}
   const confirmReschedule=()=>{const target=state.sessions.find(x=>x.id===rescheduleId);if(!target)return;const conflict=sessionConflicts(rescheduleDate,target.startTime||'09:00',target.minutes,target.id);if((conflict.overlaps.length||conflict.loadExceeded)&&!rescheduleOverride)return;moveSession(target.id,rescheduleDate);setRescheduleOverride(false)}
   const buildRebalanceMoves=(day:string)=>{
@@ -503,12 +555,12 @@ export default function App(){
           <section className="home-section"><div className="section-heading"><div><h2>Today’s plan</h2></div><button className="text-link" onClick={()=>setRoute('plan')}>View plan <ArrowRight size={14}/></button></div>
             {todaySessions.length?todaySessions.map(session=>{const info=session.topicId?topicIdMap.get(session.topicId):session.topicCode?topicMap.get(session.topicCode):undefined;const completed=statusOf(session)==='completed';return <div className={`agenda-card ${completed?'session-done':''}`} key={session.id}><div className="agenda-clock"><b>{session.startTime||'09:00'}</b><small>{session.minutes} min</small></div><div className="agenda-copy"><b>{info?<button className="agenda-topic-link" onClick={()=>openTopicHub(info.topic.id,'dashboard')}>{info.topic.title}</button>:session.title}</b><span>{info?`${trackName(info.trackId)} · ${info.module.name}`:`${trackName(session.trackId)} · Independent study`} · {statusLabel(statusOf(session))}</span></div><button className="agenda-check" aria-label={`${completed?'Reopen':'Complete'} ${session.title}`} onClick={()=>toggleSession(session)}>{completed?<CheckCircle2 size={17}/>:<span/>}</button></div>}):<div className="home-empty"><span className="empty-icon"><CalendarDays size={17}/></span><div><b>No sessions planned today</b><small>Add a session or take a rest day.</small></div><button aria-label="Add a study session" onClick={()=>setTaskOpen(true)}><Plus size={17}/></button></div>}
           </section>
-          {missedSessions.length>0&&<div className="behind-schedule-card"><span className="behind-mark"><Clock3 size={16}/></span><div><b>{missedSessions.length} session{missedSessions.length===1?' is':'s are'} behind schedule</b><small>Review and reschedule missed sessions.</small></div><button onClick={()=>{setSessionFilter('missed');setRoute('plan')}}>Review <ArrowRight size={14}/></button></div>}
+          {missedSessions.length>0&&<div className="behind-schedule-card"><span className="behind-mark"><Clock3 size={16}/></span><div><b>{missedSessions.length} session{missedSessions.length===1?' is':'s are'} behind schedule</b><small>Review and reschedule missed sessions.</small></div><button onClick={jumpToMissed}>Review <ArrowRight size={14}/></button></div>}
           <FocusCard running={focusRunning} seconds={focusLeft} toggle={()=>{if(focusLeft===0)setFocusLeft(25*60);setFocusRunning(x=>!x)}} reset={resetTimer}/>
             </div>
             <div className="summary-column">
               <section className="study-summary"><h2>Activity</h2>
-          <div className="home-metrics"><div className="metric-tile"><span>Streak</span><b>{activeStreak}<small> days</small></b></div><div className="metric-tile"><span>Study time</span><b>{Math.round(loggedHours)}<small> hrs</small></b></div><div className="metric-tile"><span>Completed</span><b>{doneTopics}<small> topics</small></b></div></div><div className="home-plan-metrics"><span>Completed / planned</span><div><span>Today’s sessions</span><b>{todaySessions.filter(s=>statusOf(s)==='completed').length} / {todaySessions.length}</b></div><div><span>This week’s sessions</span><b>{state.sessions.filter(s=>weekDays.includes(s.date)&&statusOf(s)==='completed').length} / {state.sessions.filter(s=>weekDays.includes(s.date)).length}</b></div></div>
+          <div className="home-metrics"><div className="metric-tile"><span>Streak</span><b>{activeStreak}<small> days</small></b></div><div className="metric-tile"><span>Study time</span><b>{Math.round(loggedHours)}<small> hrs</small></b></div><div className="metric-tile"><span>Completed</span><b>{doneTopics}<small> topics</small></b></div></div><div className="home-plan-metrics"><span>Completed / planned</span><div><span>Today’s sessions</span><b>{todaySessions.filter(s=>statusOf(s)==='completed').length} / {todaySessions.length}</b></div><div><span>This week’s sessions</span><b>{state.sessions.filter(s=>currentWeekDays.includes(s.date)&&statusOf(s)==='completed').length} / {state.sessions.filter(s=>currentWeekDays.includes(s.date)).length}</b></div></div>
               </section>
               <div className="side-track-block"><div className="side-track-heading"><h3>Side Tracks</h3><button onClick={()=>setRoute('settings')}>Manage</button></div>{trackCatalog.filter(t=>t.type==='Side Track').map(t=>{const stats=statsForTrack(t.id);const pct=Math.round(stats.done/Math.max(1,stats.total)*100);const active=state.profile.activeTracks.includes(t.id);return <article className={`side-track-card ${active?'':'paused'}`} key={t.id}><div><b>{t.name}</b><small>{stats.done}/{stats.total} topics · {active?'Active':state.profile.pausedTracks.includes(t.id)?'Paused · progress preserved':'Not active'}</small></div><Progress className="track-progress" aria-label="Track completion" value={pct}/></article>})}</div>
             </div>
