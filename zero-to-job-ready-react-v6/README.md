@@ -1,11 +1,11 @@
-# Zero to Job Ready — V6 Learning Workspace
+# Zero to Job Ready — V8 Learning Workspace
 
-A mobile-first, local-only learning workspace built around the supplied curriculum. The existing charcoal/indigo glass visual identity and prior plan, focus, notes, progress, and settings flows are retained and extended. No real provider authentication, backend, cloud sync, push, or reminders are connected.
+A mobile-first, local-only learning workspace built around the supplied curriculum. The interface uses the V8 neutral palette, locally embedded fonts and customized shadcn New York components (Radix). Note formatting uses plain Markdown to preserve existing backups. No real provider authentication, backend, cloud sync, push, or reminders are connected.
 
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 ```
