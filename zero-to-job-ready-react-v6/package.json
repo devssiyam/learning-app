@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
@@ -27,6 +28,7 @@
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "playwright": "^1.66.1",
     "shadcn": "4.24.1",
     "tailwindcss": "^4.1.0"
   }
