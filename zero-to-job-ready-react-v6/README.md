@@ -47,3 +47,9 @@ The supplied curriculum source contains no per-topic lecture URLs or PDF files. 
 `IMPLEMENTATION_CHECKLIST.md` contains the exhaustive feature checklist and latest verification record. Refreshed mobile and desktop screenshots are in `previews/`, including `topic-hub-mobile.png`, `topic-hub-desktop.png`, `onboarding-tracks-mobile.png` and `note-editor-320.png`. Verification covers fresh/resumable onboarding, track allocation and pause/resume, cross-screen Hub navigation, stable subtopic progress/review/position, autosaved notes, YouTube URL validation, PDF upload/preview, backup-safe resource handling, existing plan safety, and 320px/tablet/desktop overflow checks.
 
 Authentication remains a demo UI only. The app is not production-connected to identity, storage, or cloud services.
+
+## V8 browser regression suite
+
+After `npm ci`, run `npx playwright install chromium`, `npm run build` and `npm run preview`. In a second terminal run `npm run test:browser`. Set `APP_URL` to override the preview URL or `CHROMIUM_PATH` to use an installed Chromium executable.
+
+The suite uses fresh browser contexts, exercises the local demo (not real identity providers), advances the browser clock for timing and scheduling checks, and writes screenshots and test exports to a new temporary directory. It checks YouTube link handling, not external playback. The PDF round-trip uses a print of the syllabus. After restoring a backup without the local PDF, choose **Preview → Reconnect PDF** and select the original file. JSON backups do not embed file bytes.
