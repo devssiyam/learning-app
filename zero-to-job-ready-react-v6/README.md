@@ -50,6 +50,6 @@ Authentication remains a demo UI only. The app is not production-connected to id
 
 ## V8 browser regression suite
 
-After `npm ci`, run `npx playwright install chromium`, `npm run build` and `npm run preview`. In a second terminal run `npm run test:browser`. Set `APP_URL` to override the preview URL or `CHROMIUM_PATH` to use an installed Chromium executable.
+After `npm ci`, run `npx playwright install chromium`, `npm run build` and `npm run preview`. In a second terminal run `npm run test:browser`. Set `QA_ALL_WIDTHS=1` to capture the full responsive screenshot matrix. Set `APP_URL` to override the preview URL or `CHROMIUM_PATH` to use an installed Chromium executable.
 
 The suite uses fresh browser contexts, exercises the local demo (not real identity providers), advances the browser clock for timing and scheduling checks, and writes screenshots and test exports to a new temporary directory. It checks YouTube link handling, not external playback. The PDF round-trip uses a print of the syllabus. After restoring a backup without the local PDF, choose **Preview → Reconnect PDF** and select the original file. JSON backups do not embed file bytes.

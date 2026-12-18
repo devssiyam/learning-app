@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
+const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440]
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'learning-qa-'))
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
@@ -16,6 +17,9 @@ async function run(name, scenario) {
     acceptDownloads: true,
   })
   const errors = []
+  p.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text())
+  })
   p.on('pageerror', (error) => errors.push(error.message))
   p.setDefaultTimeout(5000)
   const click = (s) => p.locator(s).first().click(),
@@ -287,7 +291,7 @@ try {
   })
   await run('setup', async ({ p, click, goto, shot }) => {
     await goto()
-    for (const width of [320, 360, 390, 430, 768, 1280]) {
+    for (const width of widths) {
       await p.setViewportSize({ width, height: 750 })
       for (const step of ['welcome', 'rhythm', 'timeline', 'review']) {
         assert(
@@ -374,9 +378,9 @@ try {
           .slice(0, 3),
       )
       assert.deepEqual(bad, [], `${n} at ${w}px: ${bad}`)
-      if (w === 320 || w === 1280) await shot(n + w)
+      if (process.env.QA_ALL_WIDTHS || w === 320 || w === 1280) await shot(n + w)
     }
-    for (let w of [320, 360, 390, 430, 768, 1280]) {
+    for (let w of widths) {
       await p.setViewportSize({ width: w, height: 844 })
       await nav(0)
       await check('home')
