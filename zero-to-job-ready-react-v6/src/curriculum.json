@@ -1,0 +1,3365 @@
+[
+  {
+    "num": 1,
+    "name": "Foundations",
+    "part": "core",
+    "track": "main",
+    "extension": false,
+    "weeks": [
+      1,
+      5
+    ],
+    "hours": 84,
+    "modules": [
+      {
+        "id": "1.1",
+        "name": "How the Web Works",
+        "weeks": [
+          1,
+          1
+        ],
+        "hours": 15,
+        "levelName": "Foundational",
+        "build": "Document the URL-to-rendered-page journey for a real website",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-b4489546-7225-4c9f-8477-bb768a775538",
+            "code": "1.1.1",
+            "title": "Internet Fundamentals",
+            "hours": 5.0,
+            "subtopics": [
+              "Internet vs World Wide Web",
+              "Clients, servers, routers, ISPs, data centres",
+              "Public vs private networks, ports, bandwidth, latency, packet loss",
+              "Static vs dynamic websites; frontend vs backend responsibilities"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-b4489546-7225-4c9f-8477-bb768a775538:subtopic:1",
+              "topic-b4489546-7225-4c9f-8477-bb768a775538:subtopic:2",
+              "topic-b4489546-7225-4c9f-8477-bb768a775538:subtopic:3",
+              "topic-b4489546-7225-4c9f-8477-bb768a775538:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-2d2dbf48-5e76-4a10-baa7-c7af92fdcd08",
+            "code": "1.1.2",
+            "title": "Addressing & DNS",
+            "hours": 4.0,
+            "subtopics": [
+              "IPv4 vs IPv6, MAC addresses, ports",
+              "DNS resolution — domain → IP",
+              "DNS records (A, AAAA, CNAME, MX)",
+              "Domain registration, nameservers, subdomains, TTL/caching"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-2d2dbf48-5e76-4a10-baa7-c7af92fdcd08:subtopic:1",
+              "topic-2d2dbf48-5e76-4a10-baa7-c7af92fdcd08:subtopic:2",
+              "topic-2d2dbf48-5e76-4a10-baa7-c7af92fdcd08:subtopic:3",
+              "topic-2d2dbf48-5e76-4a10-baa7-c7af92fdcd08:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-cd9a5741-54f4-4668-ae5d-794e2f3f363c",
+            "code": "1.1.3",
+            "title": "Protocols & Delivery",
+            "hours": 4.0,
+            "subtopics": [
+              "HTTP request/response, methods, status codes",
+              "HTTPS, TLS, certificates — SSL as obsolete predecessor",
+              "TCP (3-way handshake) vs UDP",
+              "Proxies, reverse proxies, VPNs",
+              "Client–server model and request lifecycle"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-cd9a5741-54f4-4668-ae5d-794e2f3f363c:subtopic:1",
+              "topic-cd9a5741-54f4-4668-ae5d-794e2f3f363c:subtopic:2",
+              "topic-cd9a5741-54f4-4668-ae5d-794e2f3f363c:subtopic:3",
+              "topic-cd9a5741-54f4-4668-ae5d-794e2f3f363c:subtopic:4",
+              "topic-cd9a5741-54f4-4668-ae5d-794e2f3f363c:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-b070e71b-be30-430a-9f22-f68f6ca84395",
+            "code": "1.1.4",
+            "title": "Browser Rendering",
+            "hours": 2.0,
+            "subtopics": [
+              "HTML → DOM, CSS → CSSOM",
+              "Render tree, style calculation, layout, paint, compositing",
+              "DevTools: Network, Elements, Console, Application"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-b070e71b-be30-430a-9f22-f68f6ca84395:subtopic:1",
+              "topic-b070e71b-be30-430a-9f22-f68f6ca84395:subtopic:2",
+              "topic-b070e71b-be30-430a-9f22-f68f6ca84395:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "1.2",
+        "name": "Developer Environment & Git",
+        "weeks": [
+          2,
+          2
+        ],
+        "hours": 15,
+        "levelName": "Foundational",
+        "build": "Public GitHub repo — README + feature branch + merged PR",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-0a095789-0241-4294-b30c-665ddb9f445a",
+            "code": "1.2.1",
+            "title": "Environment Setup",
+            "hours": 3.0,
+            "subtopics": [
+              "VS Code, extensions, editor settings",
+              "Node.js LTS + npm",
+              "Files, folders, absolute vs relative paths",
+              "Browser DevTools setup"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-0a095789-0241-4294-b30c-665ddb9f445a:subtopic:1",
+              "topic-0a095789-0241-4294-b30c-665ddb9f445a:subtopic:2",
+              "topic-0a095789-0241-4294-b30c-665ddb9f445a:subtopic:3",
+              "topic-0a095789-0241-4294-b30c-665ddb9f445a:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-80ebe140-3d2a-416e-8475-af0fe8126709",
+            "code": "1.2.2",
+            "title": "Terminal & Shell",
+            "hours": 4.0,
+            "subtopics": [
+              "pwd, ls, cd, mkdir, file creation, copy/move",
+              "Processes, ports, stopping servers",
+              "Shell differences (PowerShell / Git Bash / WSL)",
+              "Destructive commands — safety awareness"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-80ebe140-3d2a-416e-8475-af0fe8126709:subtopic:1",
+              "topic-80ebe140-3d2a-416e-8475-af0fe8126709:subtopic:2",
+              "topic-80ebe140-3d2a-416e-8475-af0fe8126709:subtopic:3",
+              "topic-80ebe140-3d2a-416e-8475-af0fe8126709:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-fcd5f7a6-0f9c-4dd2-9a4d-51d1c3f912a0",
+            "code": "1.2.3",
+            "title": "Git Fundamentals",
+            "hours": 5.0,
+            "subtopics": [
+              "Repository, working tree, staging, commit, history",
+              "git init, clone, status, add, commit, log, diff, pull, push",
+              "Branching, switching, merging, conflict resolution",
+              ".gitignore; commit lockfiles not node_modules"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-fcd5f7a6-0f9c-4dd2-9a4d-51d1c3f912a0:subtopic:1",
+              "topic-fcd5f7a6-0f9c-4dd2-9a4d-51d1c3f912a0:subtopic:2",
+              "topic-fcd5f7a6-0f9c-4dd2-9a4d-51d1c3f912a0:subtopic:3",
+              "topic-fcd5f7a6-0f9c-4dd2-9a4d-51d1c3f912a0:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-c6e5d73c-f5d7-4477-900a-5ecf51264d72",
+            "code": "1.2.4",
+            "title": "GitHub & Collaboration",
+            "hours": 3.0,
+            "subtopics": [
+              "Profile, repo, README",
+              "Issues, project boards, pull requests",
+              "Code review etiquette",
+              "Agile / Scrum / user stories / acceptance criteria"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-c6e5d73c-f5d7-4477-900a-5ecf51264d72:subtopic:1",
+              "topic-c6e5d73c-f5d7-4477-900a-5ecf51264d72:subtopic:2",
+              "topic-c6e5d73c-f5d7-4477-900a-5ecf51264d72:subtopic:3",
+              "topic-c6e5d73c-f5d7-4477-900a-5ecf51264d72:subtopic:4"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "1.3",
+        "name": "JavaScript Essentials",
+        "weeks": [
+          3,
+          5
+        ],
+        "hours": 54,
+        "levelName": "Intermediate",
+        "build": "JavaScript app — structured data + external API",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-26517a48-feb6-4441-879d-44c0d509d477",
+            "code": "1.3.1",
+            "title": "Variables, Data Types & Coercion",
+            "hours": 5.0,
+            "subtopics": [
+              "const/let/var — scope, hoisting, TDZ",
+              "Primitives: string, number, bigint, boolean, undefined, null, symbol",
+              "Reference types: objects, arrays, functions",
+              "typeof + edge cases",
+              "Truthy/falsy, == vs ===, implicit vs explicit coercion"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-26517a48-feb6-4441-879d-44c0d509d477:subtopic:1",
+              "topic-26517a48-feb6-4441-879d-44c0d509d477:subtopic:2",
+              "topic-26517a48-feb6-4441-879d-44c0d509d477:subtopic:3",
+              "topic-26517a48-feb6-4441-879d-44c0d509d477:subtopic:4",
+              "topic-26517a48-feb6-4441-879d-44c0d509d477:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-e3c2a792-ddcd-4a06-a38a-c1963eaf4144",
+            "code": "1.3.2",
+            "title": "Operators, Conditions & Loops",
+            "hours": 4.0,
+            "subtopics": [
+              "Arithmetic, assignment, comparison, logical operators",
+              "if/else-if/else, switch, ternary",
+              "for, while, do-while, break, continue",
+              "Short-circuit, optional chaining, nullish coalescing"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-e3c2a792-ddcd-4a06-a38a-c1963eaf4144:subtopic:1",
+              "topic-e3c2a792-ddcd-4a06-a38a-c1963eaf4144:subtopic:2",
+              "topic-e3c2a792-ddcd-4a06-a38a-c1963eaf4144:subtopic:3",
+              "topic-e3c2a792-ddcd-4a06-a38a-c1963eaf4144:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-6248ac94-206b-467c-a32a-989e2b3221c7",
+            "code": "1.3.3",
+            "title": "Functions & Closures",
+            "hours": 7.0,
+            "subtopics": [
+              "Declarations vs expressions vs arrow functions",
+              "Parameters, arguments, return values, defaults",
+              "Lexical scope, block scope, function scope",
+              "Recursion — base case, termination, stack trace",
+              "Closures and state encapsulation",
+              "Callbacks, higher-order functions",
+              "Execution context, call stack"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-6248ac94-206b-467c-a32a-989e2b3221c7:subtopic:1",
+              "topic-6248ac94-206b-467c-a32a-989e2b3221c7:subtopic:2",
+              "topic-6248ac94-206b-467c-a32a-989e2b3221c7:subtopic:3",
+              "topic-6248ac94-206b-467c-a32a-989e2b3221c7:subtopic:4",
+              "topic-6248ac94-206b-467c-a32a-989e2b3221c7:subtopic:5",
+              "topic-6248ac94-206b-467c-a32a-989e2b3221c7:subtopic:6",
+              "topic-6248ac94-206b-467c-a32a-989e2b3221c7:subtopic:7"
+            ]
+          },
+          {
+            "id": "topic-e975a36d-a727-4c99-a168-54353dd6393d",
+            "code": "1.3.4",
+            "title": "Arrays & Methods",
+            "hours": 7.0,
+            "subtopics": [
+              "Create, access, length, mutation",
+              "push/pop/shift/unshift/slice/splice",
+              "map/filter/reduce/some/every",
+              "sort with comparators, flat/flatMap",
+              "Multidimensional arrays"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-e975a36d-a727-4c99-a168-54353dd6393d:subtopic:1",
+              "topic-e975a36d-a727-4c99-a168-54353dd6393d:subtopic:2",
+              "topic-e975a36d-a727-4c99-a168-54353dd6393d:subtopic:3",
+              "topic-e975a36d-a727-4c99-a168-54353dd6393d:subtopic:4",
+              "topic-e975a36d-a727-4c99-a168-54353dd6393d:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-5bc0f4ee-7598-40bd-aed0-733b3960ebbd",
+            "code": "1.3.5",
+            "title": "Strings, Numbers & Built-ins",
+            "hours": 4.0,
+            "subtopics": [
+              "Template literals + common string methods",
+              "Search, split, join, trim, replace, transform",
+              "Number, Math, Date, Intl",
+              "Set and Map vs arrays/objects",
+              "JSON.parse / stringify safely"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-5bc0f4ee-7598-40bd-aed0-733b3960ebbd:subtopic:1",
+              "topic-5bc0f4ee-7598-40bd-aed0-733b3960ebbd:subtopic:2",
+              "topic-5bc0f4ee-7598-40bd-aed0-733b3960ebbd:subtopic:3",
+              "topic-5bc0f4ee-7598-40bd-aed0-733b3960ebbd:subtopic:4",
+              "topic-5bc0f4ee-7598-40bd-aed0-733b3960ebbd:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-e760b568-54b9-4087-af6c-0f830c3af29e",
+            "code": "1.3.6",
+            "title": "Objects & OOP",
+            "hours": 9.0,
+            "subtopics": [
+              "Key-value pairs, dot vs bracket notation",
+              "Nested objects, destructuring, spread, rest",
+              "Object.keys/values/entries/assign/freeze/seal",
+              "Classes, constructors, this",
+              "Prototypes, prototype-chain, inheritance, composition",
+              "[Design Awareness] SOLID principles in class design — SRP, OCP, LSP, ISP, DIP (~1.5 h)"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-e760b568-54b9-4087-af6c-0f830c3af29e:subtopic:1",
+              "topic-e760b568-54b9-4087-af6c-0f830c3af29e:subtopic:2",
+              "topic-e760b568-54b9-4087-af6c-0f830c3af29e:subtopic:3",
+              "topic-e760b568-54b9-4087-af6c-0f830c3af29e:subtopic:4",
+              "topic-e760b568-54b9-4087-af6c-0f830c3af29e:subtopic:5",
+              "topic-e760b568-54b9-4087-af6c-0f830c3af29e:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-92ecaa4b-a8c4-431a-932e-6360d651e65c",
+            "code": "1.3.7",
+            "title": "Async JavaScript & Error Handling",
+            "hours": 10.0,
+            "subtopics": [
+              "Call stack, event loop, task queue, microtask queue",
+              "Callbacks → promises → async/await",
+              "try/catch/finally",
+              "Promise.all/allSettled/race/any",
+              "setTimeout, setInterval, requestAnimationFrame"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-92ecaa4b-a8c4-431a-932e-6360d651e65c:subtopic:1",
+              "topic-92ecaa4b-a8c4-431a-932e-6360d651e65c:subtopic:2",
+              "topic-92ecaa4b-a8c4-431a-932e-6360d651e65c:subtopic:3",
+              "topic-92ecaa4b-a8c4-431a-932e-6360d651e65c:subtopic:4",
+              "topic-92ecaa4b-a8c4-431a-932e-6360d651e65c:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-e359c121-77e9-4f0c-8468-947f6bdd823d",
+            "code": "1.3.8",
+            "title": "TypeScript Basics",
+            "hours": 5.0,
+            "subtopics": [
+              "Setup, tsconfig, primitives",
+              "unknown vs any, type narrowing",
+              "Interfaces vs type aliases",
+              "Union and intersection types"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-e359c121-77e9-4f0c-8468-947f6bdd823d:subtopic:1",
+              "topic-e359c121-77e9-4f0c-8468-947f6bdd823d:subtopic:2",
+              "topic-e359c121-77e9-4f0c-8468-947f6bdd823d:subtopic:3",
+              "topic-e359c121-77e9-4f0c-8468-947f6bdd823d:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-454aef4f-58f8-42e9-8c9d-b0373235b6ed",
+            "code": "1.3.9",
+            "title": "ES Modules & Code Organisation",
+            "hours": 3.0,
+            "subtopics": [
+              "import/export",
+              "Small files, clear responsibilities",
+              "Testing pure functions"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-454aef4f-58f8-42e9-8c9d-b0373235b6ed:subtopic:1",
+              "topic-454aef4f-58f8-42e9-8c9d-b0373235b6ed:subtopic:2",
+              "topic-454aef4f-58f8-42e9-8c9d-b0373235b6ed:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      }
+    ],
+    "trackId": "fullstack"
+  },
+  {
+    "num": 2,
+    "name": "Frontend Engineering",
+    "part": "core",
+    "track": "main",
+    "extension": false,
+    "weeks": [
+      6,
+      13
+    ],
+    "hours": 131,
+    "modules": [
+      {
+        "id": "2.1",
+        "name": "HTML & CSS",
+        "weeks": [
+          6,
+          7
+        ],
+        "hours": 30,
+        "levelName": "Intermediate",
+        "build": "Responsive multi-page site — accessible nav + form + Tailwind",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-3a92566f-953c-4199-95ce-f3b0a120495f",
+            "code": "2.1.1",
+            "title": "Semantic HTML & Forms",
+            "hours": 8.0,
+            "subtopics": [
+              "Semantic tags (header/nav/main/section/article/aside/footer)",
+              "Heading hierarchy, landmarks, links, images, alt text",
+              "Forms: labels, inputs, native validation (required/min/max/pattern)",
+              "Buttons, submit, GET vs POST"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-3a92566f-953c-4199-95ce-f3b0a120495f:subtopic:1",
+              "topic-3a92566f-953c-4199-95ce-f3b0a120495f:subtopic:2",
+              "topic-3a92566f-953c-4199-95ce-f3b0a120495f:subtopic:3",
+              "topic-3a92566f-953c-4199-95ce-f3b0a120495f:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-43d28921-ad24-492e-89f3-8898118242ad",
+            "code": "2.1.2",
+            "title": "CSS Core",
+            "hours": 8.0,
+            "subtopics": [
+              "Selectors, specificity, cascade, inheritance",
+              "Box model, box-sizing, margin/padding/border",
+              "Units (px/rem/em/%/vw/vh)",
+              "Typography, colour, backgrounds, shadows",
+              "Custom properties + design tokens"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-43d28921-ad24-492e-89f3-8898118242ad:subtopic:1",
+              "topic-43d28921-ad24-492e-89f3-8898118242ad:subtopic:2",
+              "topic-43d28921-ad24-492e-89f3-8898118242ad:subtopic:3",
+              "topic-43d28921-ad24-492e-89f3-8898118242ad:subtopic:4",
+              "topic-43d28921-ad24-492e-89f3-8898118242ad:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-ba180cce-ddf6-42b9-bb0f-e086631b8299",
+            "code": "2.1.3",
+            "title": "Layout Mastery",
+            "hours": 9.0,
+            "subtopics": [
+              "Flexbox: alignment, distribution, wrapping",
+              "CSS Grid: tracks, named areas, 2D layouts",
+              "Combining Grid + Flex",
+              "Positioning (relative/absolute/fixed/sticky), z-index",
+              "clamp() / min() / max() / aspect-ratio"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-ba180cce-ddf6-42b9-bb0f-e086631b8299:subtopic:1",
+              "topic-ba180cce-ddf6-42b9-bb0f-e086631b8299:subtopic:2",
+              "topic-ba180cce-ddf6-42b9-bb0f-e086631b8299:subtopic:3",
+              "topic-ba180cce-ddf6-42b9-bb0f-e086631b8299:subtopic:4",
+              "topic-ba180cce-ddf6-42b9-bb0f-e086631b8299:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-09a3374a-051c-4194-9a76-b1eb2163d997",
+            "code": "2.1.4",
+            "title": "Responsive & Accessibility",
+            "hours": 5.0,
+            "subtopics": [
+              "Mobile-first strategy, media queries",
+              "Container queries",
+              "Keyboard nav, focus, contrast, ARIA",
+              "First rule of ARIA — native HTML first"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-09a3374a-051c-4194-9a76-b1eb2163d997:subtopic:1",
+              "topic-09a3374a-051c-4194-9a76-b1eb2163d997:subtopic:2",
+              "topic-09a3374a-051c-4194-9a76-b1eb2163d997:subtopic:3",
+              "topic-09a3374a-051c-4194-9a76-b1eb2163d997:subtopic:4"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "2.2",
+        "name": "DOM & Browser APIs",
+        "weeks": [
+          8,
+          8
+        ],
+        "hours": 22,
+        "levelName": "Intermediate",
+        "build": "Deployed interactive app — persistence + API + error states",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-b8161ded-56fc-4ae2-bc75-5bd2d06a4b2a",
+            "code": "2.2.1",
+            "title": "DOM Manipulation",
+            "hours": 7.0,
+            "subtopics": [
+              "DOM tree, selection (getElementById/querySelector/querySelectorAll)",
+              "Traversal, closest, live vs static collections",
+              "Safe manipulation (textContent vs innerHTML risks)",
+              "Create/append/insert/remove, document fragments"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-b8161ded-56fc-4ae2-bc75-5bd2d06a4b2a:subtopic:1",
+              "topic-b8161ded-56fc-4ae2-bc75-5bd2d06a4b2a:subtopic:2",
+              "topic-b8161ded-56fc-4ae2-bc75-5bd2d06a4b2a:subtopic:3",
+              "topic-b8161ded-56fc-4ae2-bc75-5bd2d06a4b2a:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-da1d2bb9-35f4-4378-b379-c3ea6ce4246e",
+            "code": "2.2.2",
+            "title": "Events & Forms",
+            "hours": 6.0,
+            "subtopics": [
+              "addEventListener, bubbling, capturing, delegation",
+              "Click, input, change, submit, keyboard, pointer events",
+              "Form validation, preventDefault, loading/disabled states"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-da1d2bb9-35f4-4378-b379-c3ea6ce4246e:subtopic:1",
+              "topic-da1d2bb9-35f4-4378-b379-c3ea6ce4246e:subtopic:2",
+              "topic-da1d2bb9-35f4-4378-b379-c3ea6ce4246e:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-1002f7dc-7066-471f-b31e-c5e82244c8ca",
+            "code": "2.2.3",
+            "title": "Browser APIs & Storage",
+            "hours": 5.0,
+            "subtopics": [
+              "window/navigator/location/history",
+              "localStorage/sessionStorage, cookies + attributes",
+              "URL, URLSearchParams, clipboard, visibility"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-1002f7dc-7066-471f-b31e-c5e82244c8ca:subtopic:1",
+              "topic-1002f7dc-7066-471f-b31e-c5e82244c8ca:subtopic:2",
+              "topic-1002f7dc-7066-471f-b31e-c5e82244c8ca:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-81a914b4-0ab7-4460-b940-4c194ba74f7b",
+            "code": "2.2.4",
+            "title": "Fetch, CORS & Performance",
+            "hours": 4.0,
+            "subtopics": [
+              "fetch request/response, error handling",
+              "JSON bodies, headers",
+              "CORS, same-origin policy, preflight",
+              "Loading/success/empty/error UI states",
+              "Debouncing, throttling, DevTools debugging"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-81a914b4-0ab7-4460-b940-4c194ba74f7b:subtopic:1",
+              "topic-81a914b4-0ab7-4460-b940-4c194ba74f7b:subtopic:2",
+              "topic-81a914b4-0ab7-4460-b940-4c194ba74f7b:subtopic:3",
+              "topic-81a914b4-0ab7-4460-b940-4c194ba74f7b:subtopic:4",
+              "topic-81a914b4-0ab7-4460-b940-4c194ba74f7b:subtopic:5"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "2.3",
+        "name": "React in TypeScript",
+        "weeks": [
+          9,
+          11
+        ],
+        "hours": 44,
+        "levelName": "Advanced",
+        "build": "Typed React dashboard — routing + forms + API + reusable components",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-df11bb51-a2a2-4dc4-b969-63b28dbd6095",
+            "code": "2.3.1",
+            "title": "React Foundations",
+            "hours": 6.0,
+            "subtopics": [
+              "Why React; declarative vs imperative",
+              "SPA, client-side navigation",
+              "Vite setup, project structure, JSX rules",
+              "Components, props, children, lists, keys"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-df11bb51-a2a2-4dc4-b969-63b28dbd6095:subtopic:1",
+              "topic-df11bb51-a2a2-4dc4-b969-63b28dbd6095:subtopic:2",
+              "topic-df11bb51-a2a2-4dc4-b969-63b28dbd6095:subtopic:3",
+              "topic-df11bb51-a2a2-4dc4-b969-63b28dbd6095:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-0369ad63-37da-40c7-8480-3bb81fcd5e79",
+            "code": "2.3.2",
+            "title": "State & Re-rendering",
+            "hours": 8.0,
+            "subtopics": [
+              "useState, immutable updates",
+              "Re-rendering, reconciliation, state preservation",
+              "Derived state vs duplicated state",
+              "Lifting state up, prop drilling, composition"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-0369ad63-37da-40c7-8480-3bb81fcd5e79:subtopic:1",
+              "topic-0369ad63-37da-40c7-8480-3bb81fcd5e79:subtopic:2",
+              "topic-0369ad63-37da-40c7-8480-3bb81fcd5e79:subtopic:3",
+              "topic-0369ad63-37da-40c7-8480-3bb81fcd5e79:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-fff9236a-d1ab-44a7-88ea-12e5adddcae0",
+            "code": "2.3.3",
+            "title": "Hooks & Effects",
+            "hours": 10.0,
+            "subtopics": [
+              "Rules of Hooks",
+              "useEffect — dependency arrays, cleanup, external sync",
+              "useRef for mutable values and DOM refs",
+              "useMemo, useCallback — when measured",
+              "Custom hooks for reusable logic",
+              "useContext, useReducer"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-fff9236a-d1ab-44a7-88ea-12e5adddcae0:subtopic:1",
+              "topic-fff9236a-d1ab-44a7-88ea-12e5adddcae0:subtopic:2",
+              "topic-fff9236a-d1ab-44a7-88ea-12e5adddcae0:subtopic:3",
+              "topic-fff9236a-d1ab-44a7-88ea-12e5adddcae0:subtopic:4",
+              "topic-fff9236a-d1ab-44a7-88ea-12e5adddcae0:subtopic:5",
+              "topic-fff9236a-d1ab-44a7-88ea-12e5adddcae0:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-b35f2d39-e0c2-4eb1-9eb5-78131250ebb3",
+            "code": "2.3.4",
+            "title": "Forms, Routing & API",
+            "hours": 10.0,
+            "subtopics": [
+              "Controlled inputs, React Hook Form + Zod",
+              "React Router: nested routes, layouts, params, protected routes",
+              "TanStack Query: fetching, caching, mutations, invalidation",
+              "Loading/error/empty states"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-b35f2d39-e0c2-4eb1-9eb5-78131250ebb3:subtopic:1",
+              "topic-b35f2d39-e0c2-4eb1-9eb5-78131250ebb3:subtopic:2",
+              "topic-b35f2d39-e0c2-4eb1-9eb5-78131250ebb3:subtopic:3",
+              "topic-b35f2d39-e0c2-4eb1-9eb5-78131250ebb3:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-798113fb-8318-447a-9220-0e73d8c58834",
+            "code": "2.3.5",
+            "title": "State Management & Performance",
+            "hours": 10.0,
+            "subtopics": [
+              "Local vs server vs global state decisions",
+              "Zustand, Redux Toolkit principles",
+              "React.memo, code splitting, Suspense, error boundaries",
+              "React DevTools profiling",
+              "[Design Awareness] Component design patterns — when to split, when to compose, smart vs dumb components (~1.5 h)"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-798113fb-8318-447a-9220-0e73d8c58834:subtopic:1",
+              "topic-798113fb-8318-447a-9220-0e73d8c58834:subtopic:2",
+              "topic-798113fb-8318-447a-9220-0e73d8c58834:subtopic:3",
+              "topic-798113fb-8318-447a-9220-0e73d8c58834:subtopic:4",
+              "topic-798113fb-8318-447a-9220-0e73d8c58834:subtopic:5"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "2.4",
+        "name": "Next.js & Advanced TypeScript",
+        "weeks": [
+          12,
+          13
+        ],
+        "hours": 35,
+        "levelName": "Advanced",
+        "build": "Typed Next.js app — server/client boundaries + data fetch + validated mutation + auth",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-23b3e507-a31c-412f-abd3-84af3d32670f",
+            "code": "2.4.1",
+            "title": "Next.js App Router",
+            "hours": 9.0,
+            "subtopics": [
+              "React vs full-stack React framework",
+              "File-based routing, layouts, loading/error files",
+              "Dynamic segments, route groups",
+              "Metadata, static assets"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-23b3e507-a31c-412f-abd3-84af3d32670f:subtopic:1",
+              "topic-23b3e507-a31c-412f-abd3-84af3d32670f:subtopic:2",
+              "topic-23b3e507-a31c-412f-abd3-84af3d32670f:subtopic:3",
+              "topic-23b3e507-a31c-412f-abd3-84af3d32670f:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-9f1a3bfa-6719-42f0-8ef0-43f5049469b1",
+            "code": "2.4.2",
+            "title": "Server vs Client Components",
+            "hours": 8.0,
+            "subtopics": [
+              "React Server Components (model vs framework)",
+              "Server Components default; Client Components for interactivity",
+              "Server-only / client-only boundaries",
+              "Hydration + mismatch causes",
+              "Static prerendering vs request-time rendering vs streaming (SSG/SSR/ISR)"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-9f1a3bfa-6719-42f0-8ef0-43f5049469b1:subtopic:1",
+              "topic-9f1a3bfa-6719-42f0-8ef0-43f5049469b1:subtopic:2",
+              "topic-9f1a3bfa-6719-42f0-8ef0-43f5049469b1:subtopic:3",
+              "topic-9f1a3bfa-6719-42f0-8ef0-43f5049469b1:subtopic:4",
+              "topic-9f1a3bfa-6719-42f0-8ef0-43f5049469b1:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-10a0b557-eb9a-473a-b729-a287dc58ed20",
+            "code": "2.4.3",
+            "title": "Data Fetching, Caching & Actions",
+            "hours": 10.0,
+            "subtopics": [
+              "Fetching in server/client contexts",
+              "Version-specific caching model — verify defaults",
+              "Route Handlers for HTTP endpoints",
+              "Server Actions — validate/authenticate/authorize on server",
+              "When Next.js backend vs separate Node backend"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-10a0b557-eb9a-473a-b729-a287dc58ed20:subtopic:1",
+              "topic-10a0b557-eb9a-473a-b729-a287dc58ed20:subtopic:2",
+              "topic-10a0b557-eb9a-473a-b729-a287dc58ed20:subtopic:3",
+              "topic-10a0b557-eb9a-473a-b729-a287dc58ed20:subtopic:4",
+              "topic-10a0b557-eb9a-473a-b729-a287dc58ed20:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-f699c823-3793-457a-93f7-f7ab3ed60a90",
+            "code": "2.4.4",
+            "title": "Advanced TypeScript",
+            "hours": 8.0,
+            "subtopics": [
+              "Generics with constraints, keyof",
+              "Utility types (Partial/Pick/Omit/Record/Awaited)",
+              "Discriminated unions",
+              "Conditional types intro",
+              "Runtime validation with Zod → inferred types"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-f699c823-3793-457a-93f7-f7ab3ed60a90:subtopic:1",
+              "topic-f699c823-3793-457a-93f7-f7ab3ed60a90:subtopic:2",
+              "topic-f699c823-3793-457a-93f7-f7ab3ed60a90:subtopic:3",
+              "topic-f699c823-3793-457a-93f7-f7ab3ed60a90:subtopic:4",
+              "topic-f699c823-3793-457a-93f7-f7ab3ed60a90:subtopic:5"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      }
+    ],
+    "trackId": "fullstack"
+  },
+  {
+    "num": 3,
+    "name": "Backend Engineering",
+    "part": "core",
+    "track": "main",
+    "extension": false,
+    "weeks": [
+      14,
+      19
+    ],
+    "hours": 101,
+    "modules": [
+      {
+        "id": "3.1",
+        "name": "Backend Engineering",
+        "weeks": [
+          14,
+          16
+        ],
+        "hours": 44,
+        "levelName": "Advanced",
+        "build": "Documented REST API — validation + authN + RBAC + centralised errors",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-bdab7020-e2bf-49a2-8478-1e658b43d303",
+            "code": "3.1.1",
+            "title": "Node.js & Express",
+            "hours": 8.0,
+            "subtopics": [
+              "Node.js runtime, event loop, non-blocking I/O",
+              "npm, package.json, scripts, env vars",
+              "HTTP servers, Express setup",
+              "Routes, controllers, services"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-bdab7020-e2bf-49a2-8478-1e658b43d303:subtopic:1",
+              "topic-bdab7020-e2bf-49a2-8478-1e658b43d303:subtopic:2",
+              "topic-bdab7020-e2bf-49a2-8478-1e658b43d303:subtopic:3",
+              "topic-bdab7020-e2bf-49a2-8478-1e658b43d303:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-997e972f-b23e-425b-83de-6541a307dc49",
+            "code": "3.1.2",
+            "title": "REST API Design",
+            "hours": 10.0,
+            "subtopics": [
+              "REST resources, representations, statelessness",
+              "Resource-oriented routes, HTTP methods",
+              "Status codes, response shapes",
+              "Pagination, filtering, search, sorting",
+              "Versioning, idempotency keys",
+              "[Design Awareness] API design reflection — REST vs RPC, resource design, when to call external AI APIs (~2 h included)"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-997e972f-b23e-425b-83de-6541a307dc49:subtopic:1",
+              "topic-997e972f-b23e-425b-83de-6541a307dc49:subtopic:2",
+              "topic-997e972f-b23e-425b-83de-6541a307dc49:subtopic:3",
+              "topic-997e972f-b23e-425b-83de-6541a307dc49:subtopic:4",
+              "topic-997e972f-b23e-425b-83de-6541a307dc49:subtopic:5",
+              "topic-997e972f-b23e-425b-83de-6541a307dc49:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-5c4dda7a-d3f4-413b-b68d-78f9bb3c4935",
+            "code": "3.1.3",
+            "title": "Architecture & Middleware",
+            "hours": 8.0,
+            "subtopics": [
+              "MVC, layered architecture",
+              "Route/controller/service/repository responsibilities",
+              "App-level, router-level, third-party middleware",
+              "Centralised error handling",
+              "Zod validation + sanitisation",
+              "Structured logging + request IDs"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-5c4dda7a-d3f4-413b-b68d-78f9bb3c4935:subtopic:1",
+              "topic-5c4dda7a-d3f4-413b-b68d-78f9bb3c4935:subtopic:2",
+              "topic-5c4dda7a-d3f4-413b-b68d-78f9bb3c4935:subtopic:3",
+              "topic-5c4dda7a-d3f4-413b-b68d-78f9bb3c4935:subtopic:4",
+              "topic-5c4dda7a-d3f4-413b-b68d-78f9bb3c4935:subtopic:5",
+              "topic-5c4dda7a-d3f4-413b-b68d-78f9bb3c4935:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-f5dd1454-7101-46e9-b667-c35de1819164",
+            "code": "3.1.4",
+            "title": "Auth & Security",
+            "hours": 12.0,
+            "subtopics": [
+              "AuthN vs AuthZ",
+              "Argon2id/bcrypt + unique salt",
+              "Sessions (secure cookies) vs bearer tokens",
+              "JWT — signature, claims, expiry; signed ≠ encrypted",
+              "OAuth 2.0 vs OIDC",
+              "RBAC + server-enforced permissions",
+              "CSRF, XSS, SSRF, injection, broken access control",
+              "CORS, security headers, rate limiting",
+              "Secrets management, least privilege"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:1",
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:2",
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:3",
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:4",
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:5",
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:6",
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:7",
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:8",
+              "topic-f5dd1454-7101-46e9-b667-c35de1819164:subtopic:9"
+            ]
+          },
+          {
+            "id": "topic-d9819309-2a8e-43cf-921b-c8f2c42a0930",
+            "code": "3.1.5",
+            "title": "Documentation & Ops",
+            "hours": 6.0,
+            "subtopics": [
+              "OpenAPI/Swagger",
+              "Postman collections",
+              "Health checks, graceful shutdown"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-d9819309-2a8e-43cf-921b-c8f2c42a0930:subtopic:1",
+              "topic-d9819309-2a8e-43cf-921b-c8f2c42a0930:subtopic:2",
+              "topic-d9819309-2a8e-43cf-921b-c8f2c42a0930:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "3.2",
+        "name": "PostgreSQL & Relational Databases",
+        "weeks": [
+          17,
+          18
+        ],
+        "hours": 37,
+        "levelName": "Advanced",
+        "build": "PostgreSQL-backed app — migrations + joins + indexes + transactions",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-c98817e9-f8cb-4ef8-9813-a0a8018d2d41",
+            "code": "3.2.1",
+            "title": "Relational Modelling",
+            "hours": 7.0,
+            "subtopics": [
+              "Entities, attributes, relationships, cardinality",
+              "ER diagrams, primary/foreign keys",
+              "Normalisation + update anomalies",
+              "[Design Awareness] Data modeling decisions — normalisation trade-offs, when to denormalise, schema evolution (~1.5 h)"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-c98817e9-f8cb-4ef8-9813-a0a8018d2d41:subtopic:1",
+              "topic-c98817e9-f8cb-4ef8-9813-a0a8018d2d41:subtopic:2",
+              "topic-c98817e9-f8cb-4ef8-9813-a0a8018d2d41:subtopic:3",
+              "topic-c98817e9-f8cb-4ef8-9813-a0a8018d2d41:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-e91c7d0f-3269-41a3-91c4-6a692bad3150",
+            "code": "3.2.2",
+            "title": "SQL Fundamentals",
+            "hours": 10.0,
+            "subtopics": [
+              "Create DB/tables with correct types",
+              "SELECT/INSERT/UPDATE/DELETE",
+              "WHERE/ORDER BY/LIMIT/OFFSET",
+              "Aggregates, GROUP BY, HAVING",
+              "Joins (INNER/LEFT/RIGHT), subqueries, CTEs",
+              "Parameterised queries — never concatenate input"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-e91c7d0f-3269-41a3-91c4-6a692bad3150:subtopic:1",
+              "topic-e91c7d0f-3269-41a3-91c4-6a692bad3150:subtopic:2",
+              "topic-e91c7d0f-3269-41a3-91c4-6a692bad3150:subtopic:3",
+              "topic-e91c7d0f-3269-41a3-91c4-6a692bad3150:subtopic:4",
+              "topic-e91c7d0f-3269-41a3-91c4-6a692bad3150:subtopic:5",
+              "topic-e91c7d0f-3269-41a3-91c4-6a692bad3150:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-d026e23f-4775-4510-8769-543a25da075e",
+            "code": "3.2.3",
+            "title": "Schema, Migrations & Prisma",
+            "hours": 8.0,
+            "subtopics": [
+              "Primary/foreign/unique/check constraints",
+              "Type selection (text, numeric, date, JSON)",
+              "1-1, 1-M, M-M relationships",
+              "Version-controlled migrations",
+              "Prisma (TypeScript ORM) while retaining SQL understanding",
+              "Seed data, failed-migration recovery"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-d026e23f-4775-4510-8769-543a25da075e:subtopic:1",
+              "topic-d026e23f-4775-4510-8769-543a25da075e:subtopic:2",
+              "topic-d026e23f-4775-4510-8769-543a25da075e:subtopic:3",
+              "topic-d026e23f-4775-4510-8769-543a25da075e:subtopic:4",
+              "topic-d026e23f-4775-4510-8769-543a25da075e:subtopic:5",
+              "topic-d026e23f-4775-4510-8769-543a25da075e:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-339329e6-bb20-414c-8a6c-c200204218d4",
+            "code": "3.2.4",
+            "title": "Transactions, Indexing & Performance",
+            "hours": 12.0,
+            "subtopics": [
+              "ACID, transaction boundaries",
+              "Indexes, composite indexes, read/write trade-offs",
+              "EXPLAIN / EXPLAIN ANALYZE",
+              "Locks, isolation levels, concurrency problems",
+              "Connection pooling, backups, N+1 avoidance",
+              "Least-privilege DB credentials"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-339329e6-bb20-414c-8a6c-c200204218d4:subtopic:1",
+              "topic-339329e6-bb20-414c-8a6c-c200204218d4:subtopic:2",
+              "topic-339329e6-bb20-414c-8a6c-c200204218d4:subtopic:3",
+              "topic-339329e6-bb20-414c-8a6c-c200204218d4:subtopic:4",
+              "topic-339329e6-bb20-414c-8a6c-c200204218d4:subtopic:5",
+              "topic-339329e6-bb20-414c-8a6c-c200204218d4:subtopic:6"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "3.3",
+        "name": "MongoDB & Document Databases",
+        "weeks": [
+          19,
+          19
+        ],
+        "hours": 20,
+        "levelName": "Intermediate",
+        "build": "MongoDB/Mongoose exercise — real model + indexes + aggregation",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-466ff1fa-5508-46ad-9557-44b937ab4cf9",
+            "code": "3.3.1",
+            "title": "MongoDB Fundamentals",
+            "hours": 6.0,
+            "subtopics": [
+              "Document model, BSON types, collections",
+              "Compass, Atlas, local setup",
+              "CRUD operations",
+              "Embedded vs referenced documents — query-pattern driven"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-466ff1fa-5508-46ad-9557-44b937ab4cf9:subtopic:1",
+              "topic-466ff1fa-5508-46ad-9557-44b937ab4cf9:subtopic:2",
+              "topic-466ff1fa-5508-46ad-9557-44b937ab4cf9:subtopic:3",
+              "topic-466ff1fa-5508-46ad-9557-44b937ab4cf9:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-4d0e62d9-2740-43f1-8357-a9c5294f1721",
+            "code": "3.3.2",
+            "title": "Mongoose & Modelling",
+            "hours": 7.0,
+            "subtopics": [
+              "Connect Node.js to MongoDB",
+              "Schemas, validation, models",
+              "populate and its trade-offs",
+              "Middleware hooks (pre/post)"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-4d0e62d9-2740-43f1-8357-a9c5294f1721:subtopic:1",
+              "topic-4d0e62d9-2740-43f1-8357-a9c5294f1721:subtopic:2",
+              "topic-4d0e62d9-2740-43f1-8357-a9c5294f1721:subtopic:3",
+              "topic-4d0e62d9-2740-43f1-8357-a9c5294f1721:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-c357f802-c95a-47ed-99d8-c82c5c823f14",
+            "code": "3.3.3",
+            "title": "Indexing, Aggregation & Transactions",
+            "hours": 7.0,
+            "subtopics": [
+              "Single-field, compound, text, wildcard indexes",
+              "explain() for plans",
+              "Aggregation pipeline: $match/$group/$project/$sort/$lookup/$facet",
+              "Update operators: $set/$push/$addToSet/$pull/$pop",
+              "Multi-document transactions"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-c357f802-c95a-47ed-99d8-c82c5c823f14:subtopic:1",
+              "topic-c357f802-c95a-47ed-99d8-c82c5c823f14:subtopic:2",
+              "topic-c357f802-c95a-47ed-99d8-c82c5c823f14:subtopic:3",
+              "topic-c357f802-c95a-47ed-99d8-c82c5c823f14:subtopic:4",
+              "topic-c357f802-c95a-47ed-99d8-c82c5c823f14:subtopic:5"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      }
+    ],
+    "trackId": "fullstack"
+  },
+  {
+    "num": 4,
+    "name": "Production Engineering",
+    "part": "core",
+    "track": "main",
+    "extension": false,
+    "weeks": [
+      20,
+      26
+    ],
+    "hours": 106,
+    "modules": [
+      {
+        "id": "4.1",
+        "name": "Advanced Full-Stack",
+        "weeks": [
+          20,
+          22
+        ],
+        "hours": 42,
+        "levelName": "Advanced",
+        "build": "Production-style full-stack — roles + uploads + payment + real-time",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-20844be9-6dc2-4b26-8414-a9a007c16072",
+            "code": "4.1.1",
+            "title": "Full-Stack Integration",
+            "hours": 8.0,
+            "subtopics": [
+              "FE → API → DB integration",
+              "API contracts, shared types",
+              "Client/server validation boundaries",
+              "Dev/staging/prod config separation",
+              "Monolith-first; avoid premature microservices"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-20844be9-6dc2-4b26-8414-a9a007c16072:subtopic:1",
+              "topic-20844be9-6dc2-4b26-8414-a9a007c16072:subtopic:2",
+              "topic-20844be9-6dc2-4b26-8414-a9a007c16072:subtopic:3",
+              "topic-20844be9-6dc2-4b26-8414-a9a007c16072:subtopic:4",
+              "topic-20844be9-6dc2-4b26-8414-a9a007c16072:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-7f69f37c-926d-4c2b-9e92-6679ecb103ad",
+            "code": "4.1.2",
+            "title": "Auth & User Management",
+            "hours": 8.0,
+            "subtopics": [
+              "Register/login/logout/reset/verify flows",
+              "Session and token handling across FE+BE",
+              "RBAC dashboards + server-enforced permissions",
+              "Refresh, expiry, revocation, account lifecycle"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-7f69f37c-926d-4c2b-9e92-6679ecb103ad:subtopic:1",
+              "topic-7f69f37c-926d-4c2b-9e92-6679ecb103ad:subtopic:2",
+              "topic-7f69f37c-926d-4c2b-9e92-6679ecb103ad:subtopic:3",
+              "topic-7f69f37c-926d-4c2b-9e92-6679ecb103ad:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-da7976d3-b232-49b0-a8bd-f0a39c01c61f",
+            "code": "4.1.3",
+            "title": "Uploads, Email & Payments",
+            "hours": 8.0,
+            "subtopics": [
+              "Multipart/form-data, Multer (memory vs disk), limits",
+              "Content-inspection file validation",
+              "S3/Cloudinary, signed URLs, safe deletion",
+              "Email delivery + templates + retries",
+              "Payment sandbox + server-side verification",
+              "Webhooks: signature verification, replay protection, idempotency"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-da7976d3-b232-49b0-a8bd-f0a39c01c61f:subtopic:1",
+              "topic-da7976d3-b232-49b0-a8bd-f0a39c01c61f:subtopic:2",
+              "topic-da7976d3-b232-49b0-a8bd-f0a39c01c61f:subtopic:3",
+              "topic-da7976d3-b232-49b0-a8bd-f0a39c01c61f:subtopic:4",
+              "topic-da7976d3-b232-49b0-a8bd-f0a39c01c61f:subtopic:5",
+              "topic-da7976d3-b232-49b0-a8bd-f0a39c01c61f:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-089f820b-5ead-4446-9988-a3dfc5e93c4a",
+            "code": "4.1.4",
+            "title": "Real-Time Features",
+            "hours": 8.0,
+            "subtopics": [
+              "WebSockets vs polling vs SSE",
+              "Socket.IO: events, rooms, namespaces",
+              "Authenticate connections + authorise rooms",
+              "Disconnect handling, reconnection, duplicate events"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-089f820b-5ead-4446-9988-a3dfc5e93c4a:subtopic:1",
+              "topic-089f820b-5ead-4446-9988-a3dfc5e93c4a:subtopic:2",
+              "topic-089f820b-5ead-4446-9988-a3dfc5e93c4a:subtopic:3",
+              "topic-089f820b-5ead-4446-9988-a3dfc5e93c4a:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-69721f42-edd8-4f25-a3ef-c5f9d532d80c",
+            "code": "4.1.5",
+            "title": "Redis & Background Jobs",
+            "hours": 6.0,
+            "subtopics": [
+              "Redis caching, TTL, invalidation, data structures",
+              "Pub/Sub: at-most-once, non-durable",
+              "BullMQ: retries, backoff, delayed jobs",
+              "Idempotent job handlers"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-69721f42-edd8-4f25-a3ef-c5f9d532d80c:subtopic:1",
+              "topic-69721f42-edd8-4f25-a3ef-c5f9d532d80c:subtopic:2",
+              "topic-69721f42-edd8-4f25-a3ef-c5f9d532d80c:subtopic:3",
+              "topic-69721f42-edd8-4f25-a3ef-c5f9d532d80c:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-9d408f59-83be-4a49-b15a-f5810b52cf57",
+            "code": "4.1.6",
+            "title": "Team Workflow",
+            "hours": 4.0,
+            "subtopics": [
+              "Feature branches, PRs, code review in team repo",
+              "Conflict resolution across FE+BE",
+              "Release checklist, architecture decision records"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-9d408f59-83be-4a49-b15a-f5810b52cf57:subtopic:1",
+              "topic-9d408f59-83be-4a49-b15a-f5810b52cf57:subtopic:2",
+              "topic-9d408f59-83be-4a49-b15a-f5810b52cf57:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "4.2",
+        "name": "Testing & Code Quality",
+        "weeks": [
+          23,
+          23
+        ],
+        "hours": 20,
+        "levelName": "Intermediate",
+        "build": "Full test suite (unit + integration + E2E) in CI",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-966fd5b8-2a0f-40eb-95b4-0ab5fdd3b833",
+            "code": "4.2.1",
+            "title": "Testing Strategy",
+            "hours": 4.0,
+            "subtopics": [
+              "Unit, integration, E2E, acceptance",
+              "Testing pyramid, risk-based scope",
+              "Test isolation, determinism, flaky tests"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-966fd5b8-2a0f-40eb-95b4-0ab5fdd3b833:subtopic:1",
+              "topic-966fd5b8-2a0f-40eb-95b4-0ab5fdd3b833:subtopic:2",
+              "topic-966fd5b8-2a0f-40eb-95b4-0ab5fdd3b833:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-ff29c024-e33e-4775-9a43-f12c121e0f0e",
+            "code": "4.2.2",
+            "title": "Unit & Component Tests",
+            "hours": 6.0,
+            "subtopics": [
+              "Vitest for pure functions, utilities",
+              "Mocking external dependencies",
+              "React Testing Library — user-visible behaviour",
+              "Forms, validation, loading states, error states"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-ff29c024-e33e-4775-9a43-f12c121e0f0e:subtopic:1",
+              "topic-ff29c024-e33e-4775-9a43-f12c121e0f0e:subtopic:2",
+              "topic-ff29c024-e33e-4775-9a43-f12c121e0f0e:subtopic:3",
+              "topic-ff29c024-e33e-4775-9a43-f12c121e0f0e:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-50690eb4-a4be-4762-91cd-475fcad00ce8",
+            "code": "4.2.3",
+            "title": "API & E2E Tests",
+            "hours": 6.0,
+            "subtopics": [
+              "Supertest for Express routes",
+              "Isolated test DB environments",
+              "Webhook signature + idempotency tests",
+              "Playwright E2E — critical user journeys",
+              "Traces, screenshots, failure evidence"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-50690eb4-a4be-4762-91cd-475fcad00ce8:subtopic:1",
+              "topic-50690eb4-a4be-4762-91cd-475fcad00ce8:subtopic:2",
+              "topic-50690eb4-a4be-4762-91cd-475fcad00ce8:subtopic:3",
+              "topic-50690eb4-a4be-4762-91cd-475fcad00ce8:subtopic:4",
+              "topic-50690eb4-a4be-4762-91cd-475fcad00ce8:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-248b5b69-5f66-4d2d-b993-0098bd0e8a1d",
+            "code": "4.2.4",
+            "title": "Debugging & Code Review",
+            "hours": 4.0,
+            "subtopics": [
+              "Browser + Node.js breakpoints",
+              "Structured logs, request IDs",
+              "Code review for correctness, security, maintainability",
+              "OWASP Top 10:2025 awareness",
+              "Pre-release checklist"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-248b5b69-5f66-4d2d-b993-0098bd0e8a1d:subtopic:1",
+              "topic-248b5b69-5f66-4d2d-b993-0098bd0e8a1d:subtopic:2",
+              "topic-248b5b69-5f66-4d2d-b993-0098bd0e8a1d:subtopic:3",
+              "topic-248b5b69-5f66-4d2d-b993-0098bd0e8a1d:subtopic:4",
+              "topic-248b5b69-5f66-4d2d-b993-0098bd0e8a1d:subtopic:5"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "4.3",
+        "name": "DevOps for Developers",
+        "weeks": [
+          24,
+          25
+        ],
+        "hours": 34,
+        "levelName": "Advanced",
+        "build": "Deployed app — HTTPS + env config + CI/CD + backups + monitoring",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-234916fa-3c13-474f-bc12-2268ed2f6001",
+            "code": "4.3.1",
+            "title": "DevOps Foundations",
+            "hours": 4.0,
+            "subtopics": [
+              "Dev/test/staging/prod environments",
+              "CI/CD concepts",
+              "Env vars, secret management",
+              "IaC concepts"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-234916fa-3c13-474f-bc12-2268ed2f6001:subtopic:1",
+              "topic-234916fa-3c13-474f-bc12-2268ed2f6001:subtopic:2",
+              "topic-234916fa-3c13-474f-bc12-2268ed2f6001:subtopic:3",
+              "topic-234916fa-3c13-474f-bc12-2268ed2f6001:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-0fe077f4-2c26-4bb4-9bff-61cec9deb548",
+            "code": "4.3.2",
+            "title": "Linux & SSH",
+            "hours": 5.0,
+            "subtopics": [
+              "Navigation, permissions, processes",
+              "Ports, CPU, memory, disk",
+              "SSH + key management",
+              "Logs and service status"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-0fe077f4-2c26-4bb4-9bff-61cec9deb548:subtopic:1",
+              "topic-0fe077f4-2c26-4bb4-9bff-61cec9deb548:subtopic:2",
+              "topic-0fe077f4-2c26-4bb4-9bff-61cec9deb548:subtopic:3",
+              "topic-0fe077f4-2c26-4bb4-9bff-61cec9deb548:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-07d2fd08-bc93-475f-ad40-49da8f296c05",
+            "code": "4.3.3",
+            "title": "Docker & Compose",
+            "hours": 8.0,
+            "subtopics": [
+              "Images, containers, registries, lifecycle",
+              "Dockerfile: FROM/WORKDIR/COPY/RUN/EXPOSE/CMD",
+              ".dockerignore, multi-stage builds",
+              "Compose: app + DB + cache",
+              "Env vars, volumes, networks, logs",
+              "EXPOSE metadata vs runtime port publishing"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-07d2fd08-bc93-475f-ad40-49da8f296c05:subtopic:1",
+              "topic-07d2fd08-bc93-475f-ad40-49da8f296c05:subtopic:2",
+              "topic-07d2fd08-bc93-475f-ad40-49da8f296c05:subtopic:3",
+              "topic-07d2fd08-bc93-475f-ad40-49da8f296c05:subtopic:4",
+              "topic-07d2fd08-bc93-475f-ad40-49da8f296c05:subtopic:5",
+              "topic-07d2fd08-bc93-475f-ad40-49da8f296c05:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-a7a863e9-6e4b-4a67-a483-598eadc3ee96",
+            "code": "4.3.4",
+            "title": "Nginx & Reverse Proxy",
+            "hours": 5.0,
+            "subtopics": [
+              "Web server + reverse proxy roles",
+              "Static serving + proxy to app",
+              "TLS termination",
+              "Domain + DNS records",
+              "Size limits, timeouts, proxy headers"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-a7a863e9-6e4b-4a67-a483-598eadc3ee96:subtopic:1",
+              "topic-a7a863e9-6e4b-4a67-a483-598eadc3ee96:subtopic:2",
+              "topic-a7a863e9-6e4b-4a67-a483-598eadc3ee96:subtopic:3",
+              "topic-a7a863e9-6e4b-4a67-a483-598eadc3ee96:subtopic:4",
+              "topic-a7a863e9-6e4b-4a67-a483-598eadc3ee96:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-4c0bb404-1d6d-43fb-93ba-225716ccb71a",
+            "code": "4.3.5",
+            "title": "AWS Deployment",
+            "hours": 6.0,
+            "subtopics": [
+              "Regions, AZs, responsibility boundaries",
+              "EC2 + deploy containerised/Node.js app",
+              "Security groups, least privilege",
+              "S3, RDS, IAM",
+              "ALB, health checks, CloudFront CDN",
+              "Billing alerts, resource cleanup",
+              "Platform diversity: Vercel, Railway, Fly.io"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-4c0bb404-1d6d-43fb-93ba-225716ccb71a:subtopic:1",
+              "topic-4c0bb404-1d6d-43fb-93ba-225716ccb71a:subtopic:2",
+              "topic-4c0bb404-1d6d-43fb-93ba-225716ccb71a:subtopic:3",
+              "topic-4c0bb404-1d6d-43fb-93ba-225716ccb71a:subtopic:4",
+              "topic-4c0bb404-1d6d-43fb-93ba-225716ccb71a:subtopic:5",
+              "topic-4c0bb404-1d6d-43fb-93ba-225716ccb71a:subtopic:6",
+              "topic-4c0bb404-1d6d-43fb-93ba-225716ccb71a:subtopic:7"
+            ]
+          },
+          {
+            "id": "topic-6211c1c7-7121-40b1-9065-c463860fb855",
+            "code": "4.3.6",
+            "title": "CI/CD & Monitoring",
+            "hours": 4.0,
+            "subtopics": [
+              "GitHub Actions: lint → test → build → deploy",
+              "Secrets in CI",
+              "Logs, metrics, traces",
+              "Health checks, backups, restore drills",
+              "Horizontal vs vertical scaling"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-6211c1c7-7121-40b1-9065-c463860fb855:subtopic:1",
+              "topic-6211c1c7-7121-40b1-9065-c463860fb855:subtopic:2",
+              "topic-6211c1c7-7121-40b1-9065-c463860fb855:subtopic:3",
+              "topic-6211c1c7-7121-40b1-9065-c463860fb855:subtopic:4",
+              "topic-6211c1c7-7121-40b1-9065-c463860fb855:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-5da61630-62b9-442e-a1b9-7740a81e569e",
+            "code": "4.3.7",
+            "title": "[Design Awareness] Conceptual HLD",
+            "hours": 2.0,
+            "subtopics": [
+              "Load balancers, CDNs, caching layers",
+              "When to scale horizontally vs vertically",
+              "Reliability trade-offs at a high level"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-5da61630-62b9-442e-a1b9-7740a81e569e:subtopic:1",
+              "topic-5da61630-62b9-442e-a1b9-7740a81e569e:subtopic:2",
+              "topic-5da61630-62b9-442e-a1b9-7740a81e569e:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      },
+      {
+        "id": "4.4",
+        "name": "Review & Consolidation",
+        "weeks": [
+          26,
+          26
+        ],
+        "hours": 10,
+        "levelName": "Foundational",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-e13bb8fc-19fc-4cb8-bcb4-d6d1b69f10c3",
+            "code": "4.4.1",
+            "title": "Full-Stack Review",
+            "hours": 5.0,
+            "subtopics": [
+              "Revisit weak areas across Phases 1–4",
+              "Fill gaps from university disruptions",
+              "Update portfolio (all built projects)"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-e13bb8fc-19fc-4cb8-bcb4-d6d1b69f10c3:subtopic:1",
+              "topic-e13bb8fc-19fc-4cb8-bcb4-d6d1b69f10c3:subtopic:2",
+              "topic-e13bb8fc-19fc-4cb8-bcb4-d6d1b69f10c3:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-02494a6b-b4e3-433e-b23e-17ba9b15517e",
+            "code": "4.4.2",
+            "title": "Transition Planning",
+            "hours": 5.0,
+            "subtopics": [
+              "Reflect on strengths and gaps",
+              "Prepare for Phases 5–8",
+              "Read ahead on system design fundamentals"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-02494a6b-b4e3-433e-b23e-17ba9b15517e:subtopic:1",
+              "topic-02494a6b-b4e3-433e-b23e-17ba9b15517e:subtopic:2",
+              "topic-02494a6b-b4e3-433e-b23e-17ba9b15517e:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      }
+    ],
+    "trackId": "fullstack"
+  },
+  {
+    "num": 5,
+    "name": "Capstone Build",
+    "part": "core",
+    "track": "main",
+    "extension": false,
+    "weeks": [
+      27,
+      30
+    ],
+    "hours": 45,
+    "modules": [
+      {
+        "id": "5.1",
+        "name": "Capstone Build & Demo Day",
+        "weeks": [
+          27,
+          30
+        ],
+        "hours": 45,
+        "levelName": "Expert",
+        "build": "Deployed capstone + 2 supporting projects + portfolio + CV",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-7d201a5f-783f-494e-b3be-c421484db459",
+            "code": "5.1.1",
+            "title": "Discovery & Planning",
+            "hours": 8.0,
+            "subtopics": [
+              "Real user problem; target users",
+              "Functional + non-functional requirements",
+              "User flows, data model, task plan",
+              "Risks, dependencies, privacy"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-7d201a5f-783f-494e-b3be-c421484db459:subtopic:1",
+              "topic-7d201a5f-783f-494e-b3be-c421484db459:subtopic:2",
+              "topic-7d201a5f-783f-494e-b3be-c421484db459:subtopic:3",
+              "topic-7d201a5f-783f-494e-b3be-c421484db459:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-ff331366-2623-4580-a06d-9ca465e79188",
+            "code": "5.1.2",
+            "title": "Architecture & Design",
+            "hours": 10.0,
+            "subtopics": [
+              "System context diagram",
+              "API contracts, DB schema, auth rules",
+              "Build in small, reviewable increments",
+              "Git branches, issues, PRs",
+              "Technical decision records"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-ff331366-2623-4580-a06d-9ca465e79188:subtopic:1",
+              "topic-ff331366-2623-4580-a06d-9ca465e79188:subtopic:2",
+              "topic-ff331366-2623-4580-a06d-9ca465e79188:subtopic:3",
+              "topic-ff331366-2623-4580-a06d-9ca465e79188:subtopic:4",
+              "topic-ff331366-2623-4580-a06d-9ca465e79188:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-819b14ab-52f2-4608-9e0d-d40066281f0c",
+            "code": "5.1.3",
+            "title": "Implementation & Testing",
+            "hours": 18.0,
+            "subtopics": [
+              "Critical-flow tests (unit + integration + E2E)",
+              "Accessibility, responsive, performance review",
+              "Prod environment, secrets, domain, HTTPS",
+              "CI/CD deploy + verify logs/health/backups",
+              "API docs, setup instructions"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-819b14ab-52f2-4608-9e0d-d40066281f0c:subtopic:1",
+              "topic-819b14ab-52f2-4608-9e0d-d40066281f0c:subtopic:2",
+              "topic-819b14ab-52f2-4608-9e0d-d40066281f0c:subtopic:3",
+              "topic-819b14ab-52f2-4608-9e0d-d40066281f0c:subtopic:4",
+              "topic-819b14ab-52f2-4608-9e0d-d40066281f0c:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-928cf4b4-dfbd-4126-afea-e2224a7f2da4",
+            "code": "5.1.4",
+            "title": "Demo & Portfolio",
+            "hours": 9.0,
+            "subtopics": [
+              "Technical defence: architecture, trade-offs, limitations",
+              "Portfolio: README, live demo, screenshots",
+              "1-page CV + project summaries"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-928cf4b4-dfbd-4126-afea-e2224a7f2da4:subtopic:1",
+              "topic-928cf4b4-dfbd-4126-afea-e2224a7f2da4:subtopic:2",
+              "topic-928cf4b4-dfbd-4126-afea-e2224a7f2da4:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      }
+    ],
+    "trackId": "fullstack"
+  },
+  {
+    "num": 6,
+    "name": "System Design",
+    "part": "core",
+    "track": "side",
+    "extension": false,
+    "weeks": [
+      31,
+      34
+    ],
+    "hours": 40,
+    "modules": [
+      {
+        "id": "6.1",
+        "name": "Low-Level Design (LLD)",
+        "weeks": [
+          31,
+          32
+        ],
+        "hours": 20,
+        "levelName": "Advanced",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-f8b9a7e8-e5ce-4dd3-b495-f54b2081a58e",
+            "code": "6.1.1",
+            "title": "LLD Foundations",
+            "hours": 6.0,
+            "subtopics": [
+              "OOP: encapsulation, composition, relationships",
+              "UML class + sequence diagrams",
+              "Translating requirements to classes",
+              "Machine-coding approach"
+            ],
+            "trackId": "system-design",
+            "subtopicIds": [
+              "topic-f8b9a7e8-e5ce-4dd3-b495-f54b2081a58e:subtopic:1",
+              "topic-f8b9a7e8-e5ce-4dd3-b495-f54b2081a58e:subtopic:2",
+              "topic-f8b9a7e8-e5ce-4dd3-b495-f54b2081a58e:subtopic:3",
+              "topic-f8b9a7e8-e5ce-4dd3-b495-f54b2081a58e:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-917dac9f-87de-451a-b51f-50517f78a842",
+            "code": "6.1.2",
+            "title": "SOLID & Design Principles",
+            "hours": 5.0,
+            "subtopics": [
+              "SRP, OCP, LSP, ISP, DIP",
+              "DRY, KISS, YAGNI",
+              "Composition over inheritance",
+              "Dependency injection"
+            ],
+            "trackId": "system-design",
+            "subtopicIds": [
+              "topic-917dac9f-87de-451a-b51f-50517f78a842:subtopic:1",
+              "topic-917dac9f-87de-451a-b51f-50517f78a842:subtopic:2",
+              "topic-917dac9f-87de-451a-b51f-50517f78a842:subtopic:3",
+              "topic-917dac9f-87de-451a-b51f-50517f78a842:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-a079f51e-433c-4a55-a848-ea92166e24c2",
+            "code": "6.1.3",
+            "title": "Design Patterns",
+            "hours": 5.0,
+            "subtopics": [
+              "Creational: Factory, Builder, Singleton, Abstract Factory, Prototype",
+              "Structural: Adapter, Facade, Decorator, Proxy, Composite",
+              "Behavioural: Strategy, Observer, Command, State, Iterator, Template Method, Chain of Responsibility, Mediator",
+              "When a simple function/composition beats a pattern"
+            ],
+            "trackId": "system-design",
+            "subtopicIds": [
+              "topic-a079f51e-433c-4a55-a848-ea92166e24c2:subtopic:1",
+              "topic-a079f51e-433c-4a55-a848-ea92166e24c2:subtopic:2",
+              "topic-a079f51e-433c-4a55-a848-ea92166e24c2:subtopic:3",
+              "topic-a079f51e-433c-4a55-a848-ea92166e24c2:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-a3af6e84-b6ec-4188-a7ad-f9b32abfe8be",
+            "code": "6.1.4",
+            "title": "Machine Coding",
+            "hours": 4.0,
+            "subtopics": [
+              "Parking Lot / Vending Machine / Splitwise / Elevator",
+              "Explain extensibility, testability, trade-offs"
+            ],
+            "trackId": "system-design",
+            "subtopicIds": [
+              "topic-a3af6e84-b6ec-4188-a7ad-f9b32abfe8be:subtopic:1",
+              "topic-a3af6e84-b6ec-4188-a7ad-f9b32abfe8be:subtopic:2"
+            ]
+          }
+        ],
+        "trackId": "system-design"
+      },
+      {
+        "id": "6.2",
+        "name": "High-Level Design (HLD)",
+        "weeks": [
+          33,
+          34
+        ],
+        "hours": 20,
+        "levelName": "Expert",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-45605894-1618-4338-8900-5c6161dffc2e",
+            "code": "6.2.1",
+            "title": "HLD Foundations",
+            "hours": 6.0,
+            "subtopics": [
+              "Functional vs non-functional requirements",
+              "Scale, traffic, latency, availability, consistency, durability",
+              "Back-of-envelope estimation",
+              "Architecture diagrams (context/container/component)"
+            ],
+            "trackId": "system-design",
+            "subtopicIds": [
+              "topic-45605894-1618-4338-8900-5c6161dffc2e:subtopic:1",
+              "topic-45605894-1618-4338-8900-5c6161dffc2e:subtopic:2",
+              "topic-45605894-1618-4338-8900-5c6161dffc2e:subtopic:3",
+              "topic-45605894-1618-4338-8900-5c6161dffc2e:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-35efe00b-e5e5-426c-b78a-07f9aedb00c7",
+            "code": "6.2.2",
+            "title": "Core Distributed Components",
+            "hours": 7.0,
+            "subtopics": [
+              "Load balancers, CDNs, API gateways",
+              "Caching, TTL, invalidation, consistency",
+              "Indexing, replication, sharding",
+              "Sync REST vs async messaging",
+              "Queues, event-driven, idempotent consumers",
+              "Retries, timeouts, circuit breakers, rate limiting"
+            ],
+            "trackId": "system-design",
+            "subtopicIds": [
+              "topic-35efe00b-e5e5-426c-b78a-07f9aedb00c7:subtopic:1",
+              "topic-35efe00b-e5e5-426c-b78a-07f9aedb00c7:subtopic:2",
+              "topic-35efe00b-e5e5-426c-b78a-07f9aedb00c7:subtopic:3",
+              "topic-35efe00b-e5e5-426c-b78a-07f9aedb00c7:subtopic:4",
+              "topic-35efe00b-e5e5-426c-b78a-07f9aedb00c7:subtopic:5",
+              "topic-35efe00b-e5e5-426c-b78a-07f9aedb00c7:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-b651a1d4-9510-44cf-896d-ce7320061637",
+            "code": "6.2.3",
+            "title": "Scalable Architecture",
+            "hours": 7.0,
+            "subtopics": [
+              "Monolith vs modular monolith vs microservices",
+              "Service boundaries by domain + data ownership",
+              "Eventual consistency, sagas, outbox pattern",
+              "Observability: logs, metrics, traces",
+              "AWS architecture (VPC, IAM, ECR, ECS, Fargate, ALB, CloudWatch)",
+              "2 full HLD mock interviews"
+            ],
+            "trackId": "system-design",
+            "subtopicIds": [
+              "topic-b651a1d4-9510-44cf-896d-ce7320061637:subtopic:1",
+              "topic-b651a1d4-9510-44cf-896d-ce7320061637:subtopic:2",
+              "topic-b651a1d4-9510-44cf-896d-ce7320061637:subtopic:3",
+              "topic-b651a1d4-9510-44cf-896d-ce7320061637:subtopic:4",
+              "topic-b651a1d4-9510-44cf-896d-ce7320061637:subtopic:5",
+              "topic-b651a1d4-9510-44cf-896d-ce7320061637:subtopic:6"
+            ]
+          }
+        ],
+        "trackId": "system-design"
+      }
+    ],
+    "trackId": "system-design"
+  },
+  {
+    "num": 7,
+    "name": "Generative AI Engineering",
+    "part": "core",
+    "track": "side",
+    "extension": false,
+    "weeks": [
+      35,
+      37
+    ],
+    "hours": 35,
+    "modules": [
+      {
+        "id": "7.1",
+        "name": "GenAI Foundations",
+        "weeks": [
+          35,
+          36
+        ],
+        "hours": 20,
+        "levelName": "Advanced",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-54acf2fe-e9f3-42e4-be60-cc6c16fad2f0",
+            "code": "7.1.1",
+            "title": "LLM Fundamentals",
+            "hours": 6.0,
+            "subtopics": [
+              "Tokens, tokenisation, context windows",
+              "Temperature, sampling, hallucination",
+              "Message roles (system/user/assistant)",
+              "Probabilistic ≠ deterministic"
+            ],
+            "trackId": "generative-ai",
+            "subtopicIds": [
+              "topic-54acf2fe-e9f3-42e4-be60-cc6c16fad2f0:subtopic:1",
+              "topic-54acf2fe-e9f3-42e4-be60-cc6c16fad2f0:subtopic:2",
+              "topic-54acf2fe-e9f3-42e4-be60-cc6c16fad2f0:subtopic:3",
+              "topic-54acf2fe-e9f3-42e4-be60-cc6c16fad2f0:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-dd97e205-9ce9-458d-81ac-640cec0a9e67",
+            "code": "7.1.2",
+            "title": "Calling LLM APIs",
+            "hours": 6.0,
+            "subtopics": [
+              "Secure API calls from backend",
+              "Token budgets, cost awareness",
+              "Rate limits, retries, backoff",
+              "API key protection"
+            ],
+            "trackId": "generative-ai",
+            "subtopicIds": [
+              "topic-dd97e205-9ce9-458d-81ac-640cec0a9e67:subtopic:1",
+              "topic-dd97e205-9ce9-458d-81ac-640cec0a9e67:subtopic:2",
+              "topic-dd97e205-9ce9-458d-81ac-640cec0a9e67:subtopic:3",
+              "topic-dd97e205-9ce9-458d-81ac-640cec0a9e67:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-67ffd75b-7323-4239-af4d-09f38210c101",
+            "code": "7.1.3",
+            "title": "Prompt Engineering & Structured Output",
+            "hours": 8.0,
+            "subtopics": [
+              "Clear instructions, few-shot, constraints",
+              "JSON mode, schema-constrained outputs",
+              "Zod validation of AI responses",
+              "Tool/function calling — validate, authorize, execute",
+              "Streaming + progressive UI"
+            ],
+            "trackId": "generative-ai",
+            "subtopicIds": [
+              "topic-67ffd75b-7323-4239-af4d-09f38210c101:subtopic:1",
+              "topic-67ffd75b-7323-4239-af4d-09f38210c101:subtopic:2",
+              "topic-67ffd75b-7323-4239-af4d-09f38210c101:subtopic:3",
+              "topic-67ffd75b-7323-4239-af4d-09f38210c101:subtopic:4",
+              "topic-67ffd75b-7323-4239-af4d-09f38210c101:subtopic:5"
+            ]
+          }
+        ],
+        "trackId": "generative-ai"
+      },
+      {
+        "id": "7.2",
+        "name": "RAG & Advanced Patterns",
+        "weeks": [
+          37,
+          37
+        ],
+        "hours": 15,
+        "levelName": "Advanced",
+        "build": "RAG-based Document QA with traceable sources + Zod-validated outputs",
+        "buildLabel": "Build",
+        "topics": [
+          {
+            "id": "topic-01bdfa1e-7e64-4a7f-abad-9cec76f5c829",
+            "code": "7.2.1",
+            "title": "Embeddings & Retrieval",
+            "hours": 5.0,
+            "subtopics": [
+              "Embeddings as semantic vectors",
+              "Similarity search, distance metrics",
+              "Chunking strategies, metadata",
+              "Vector DBs / vector extensions",
+              "Privacy, access control, deletion"
+            ],
+            "trackId": "generative-ai",
+            "subtopicIds": [
+              "topic-01bdfa1e-7e64-4a7f-abad-9cec76f5c829:subtopic:1",
+              "topic-01bdfa1e-7e64-4a7f-abad-9cec76f5c829:subtopic:2",
+              "topic-01bdfa1e-7e64-4a7f-abad-9cec76f5c829:subtopic:3",
+              "topic-01bdfa1e-7e64-4a7f-abad-9cec76f5c829:subtopic:4",
+              "topic-01bdfa1e-7e64-4a7f-abad-9cec76f5c829:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-3913da77-996f-4807-9812-963bc465a3d1",
+            "code": "7.2.2",
+            "title": "RAG Pipeline",
+            "hours": 6.0,
+            "subtopics": [
+              "Ingest → parse → chunk → embed → retrieve → rerank → answer",
+              "Grounding answers, source references",
+              "Handling missing evidence",
+              "Evaluating retrieval quality vs answer quality"
+            ],
+            "trackId": "generative-ai",
+            "subtopicIds": [
+              "topic-3913da77-996f-4807-9812-963bc465a3d1:subtopic:1",
+              "topic-3913da77-996f-4807-9812-963bc465a3d1:subtopic:2",
+              "topic-3913da77-996f-4807-9812-963bc465a3d1:subtopic:3",
+              "topic-3913da77-996f-4807-9812-963bc465a3d1:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-2ceedd90-a8b9-4ce8-8c04-77a150534250",
+            "code": "7.2.3",
+            "title": "AI Evaluation & Safety",
+            "hours": 4.0,
+            "subtopics": [
+              "Test datasets, correctness, groundedness",
+              "Model confidence ≠ calibrated probability",
+              "Prompt injection, untrusted content",
+              "Moderation, data minimisation"
+            ],
+            "trackId": "generative-ai",
+            "subtopicIds": [
+              "topic-2ceedd90-a8b9-4ce8-8c04-77a150534250:subtopic:1",
+              "topic-2ceedd90-a8b9-4ce8-8c04-77a150534250:subtopic:2",
+              "topic-2ceedd90-a8b9-4ce8-8c04-77a150534250:subtopic:3",
+              "topic-2ceedd90-a8b9-4ce8-8c04-77a150534250:subtopic:4"
+            ]
+          }
+        ],
+        "trackId": "generative-ai"
+      }
+    ],
+    "trackId": "generative-ai"
+  },
+  {
+    "num": 8,
+    "name": "Interview Preparation",
+    "part": "core",
+    "track": "side",
+    "extension": false,
+    "weeks": [
+      38,
+      39
+    ],
+    "hours": 25,
+    "modules": [
+      {
+        "id": "8.1",
+        "name": "Interview Preparation",
+        "weeks": [
+          38,
+          39
+        ],
+        "hours": 25,
+        "levelName": "Advanced",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-12dc5111-3396-4787-9b2e-8ec2a09a43b9",
+            "code": "8.1.1",
+            "title": "DSA Mock Rounds",
+            "hours": 6.0,
+            "subtopics": [
+              "Think-aloud, complexity, follow-ups",
+              "Timed problem solving",
+              "Communication under pressure"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-12dc5111-3396-4787-9b2e-8ec2a09a43b9:subtopic:1",
+              "topic-12dc5111-3396-4787-9b2e-8ec2a09a43b9:subtopic:2",
+              "topic-12dc5111-3396-4787-9b2e-8ec2a09a43b9:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-244b00e3-8731-496b-8557-f372bf7d1884",
+            "code": "8.1.2",
+            "title": "LLD + HLD Mock Rounds",
+            "hours": 6.0,
+            "subtopics": [
+              "Structure, deep-dive, failure scenarios",
+              "Defend design decisions",
+              "Trade-off discussions"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-244b00e3-8731-496b-8557-f372bf7d1884:subtopic:1",
+              "topic-244b00e3-8731-496b-8557-f372bf7d1884:subtopic:2",
+              "topic-244b00e3-8731-496b-8557-f372bf7d1884:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-ad3693c3-ebf6-4a76-bfe4-56369bb7c668",
+            "code": "8.1.3",
+            "title": "Behavioral Interviews",
+            "hours": 5.0,
+            "subtopics": [
+              "STAR method",
+              "8 prepared stories (conflict, failure, ownership, teamwork, learning, ambiguity, influence, growth)",
+              "Mock behavioral round"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-ad3693c3-ebf6-4a76-bfe4-56369bb7c668:subtopic:1",
+              "topic-ad3693c3-ebf6-4a76-bfe4-56369bb7c668:subtopic:2",
+              "topic-ad3693c3-ebf6-4a76-bfe4-56369bb7c668:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-0b17342e-5f34-417d-b677-c288e6d4df9b",
+            "code": "8.1.4",
+            "title": "Portfolio & Applications",
+            "hours": 8.0,
+            "subtopics": [
+              "Resume optimisation (ATS-friendly, quantifiable impact)",
+              "LinkedIn polish, cold outreach",
+              "Take-home strategy",
+              "20+ applications sent",
+              "3+ mock HR rounds"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-0b17342e-5f34-417d-b677-c288e6d4df9b:subtopic:1",
+              "topic-0b17342e-5f34-417d-b677-c288e6d4df9b:subtopic:2",
+              "topic-0b17342e-5f34-417d-b677-c288e6d4df9b:subtopic:3",
+              "topic-0b17342e-5f34-417d-b677-c288e6d4df9b:subtopic:4",
+              "topic-0b17342e-5f34-417d-b677-c288e6d4df9b:subtopic:5"
+            ]
+          }
+        ],
+        "trackId": "career"
+      }
+    ],
+    "trackId": "career"
+  },
+  {
+    "num": 9,
+    "name": "DSA (Parallel · Core)",
+    "part": "core",
+    "track": "parallel",
+    "extension": false,
+    "weeks": [
+      5,
+      39
+    ],
+    "hours": 148,
+    "modules": [
+      {
+        "id": "9.1",
+        "name": "Problem-Solving Foundations",
+        "weeks": [
+          5,
+          10
+        ],
+        "hours": 12,
+        "levelName": "Foundational",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-6e469e9f-49f2-4ce7-8298-15991b15531e",
+            "code": "9.1.1",
+            "title": "Complexity Analysis",
+            "hours": 4.0,
+            "subtopics": [
+              "Time + space complexity",
+              "Big-O notation, common growth rates (O(1) → O(n!))",
+              "Complexity reduction techniques"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-6e469e9f-49f2-4ce7-8298-15991b15531e:subtopic:1",
+              "topic-6e469e9f-49f2-4ce7-8298-15991b15531e:subtopic:2",
+              "topic-6e469e9f-49f2-4ce7-8298-15991b15531e:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-dff29bbd-4c0e-4278-bdb0-cef2732492cc",
+            "code": "9.1.2",
+            "title": "Problem-Solving Framework",
+            "hours": 4.0,
+            "subtopics": [
+              "Inputs, outputs, constraints, examples",
+              "Dry runs, edge cases",
+              "Brute-force baseline before optimising"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-dff29bbd-4c0e-4278-bdb0-cef2732492cc:subtopic:1",
+              "topic-dff29bbd-4c0e-4278-bdb0-cef2732492cc:subtopic:2",
+              "topic-dff29bbd-4c0e-4278-bdb0-cef2732492cc:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-57f4b49d-15b6-4bf8-9dbc-ca2df6a4b9f1",
+            "code": "9.1.3",
+            "title": "Basic Patterns",
+            "hours": 4.0,
+            "subtopics": [
+              "Conditions, loops, math operations",
+              "Divisibility, primes, powers, sqrt, GCD",
+              "Small practice problems"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-57f4b49d-15b6-4bf8-9dbc-ca2df6a4b9f1:subtopic:1",
+              "topic-57f4b49d-15b6-4bf8-9dbc-ca2df6a4b9f1:subtopic:2",
+              "topic-57f4b49d-15b6-4bf8-9dbc-ca2df6a4b9f1:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "dsa"
+      },
+      {
+        "id": "9.2",
+        "name": "Arrays, Strings & Hashing",
+        "weeks": [
+          10,
+          18
+        ],
+        "hours": 16,
+        "levelName": "Intermediate",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-83e29157-0203-43dc-b4aa-5e2f330dca45",
+            "code": "9.2.1",
+            "title": "Array Fundamentals",
+            "hours": 4.0,
+            "subtopics": [
+              "Traverse, insert, delete, update",
+              "Rotation algorithms",
+              "2D arrays: rows, columns, diagonals, matrix search"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-83e29157-0203-43dc-b4aa-5e2f330dca45:subtopic:1",
+              "topic-83e29157-0203-43dc-b4aa-5e2f330dca45:subtopic:2",
+              "topic-83e29157-0203-43dc-b4aa-5e2f330dca45:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-31078056-4de8-4071-8811-8f86f710908b",
+            "code": "9.2.2",
+            "title": "Two Pointers & Sliding Window",
+            "hours": 4.0,
+            "subtopics": [
+              "Two-pointer patterns",
+              "Sliding window (fixed + variable)",
+              "Prefix sums",
+              "Kadane's algorithm (max subarray)"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-31078056-4de8-4071-8811-8f86f710908b:subtopic:1",
+              "topic-31078056-4de8-4071-8811-8f86f710908b:subtopic:2",
+              "topic-31078056-4de8-4071-8811-8f86f710908b:subtopic:3",
+              "topic-31078056-4de8-4071-8811-8f86f710908b:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-51f82a19-0d5f-44e0-8794-698ae42cf405",
+            "code": "9.2.3",
+            "title": "String Patterns",
+            "hours": 4.0,
+            "subtopics": [
+              "Palindrome, anagram",
+              "Character frequency",
+              "Longest common prefix",
+              "String transformation, search, split/join"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-51f82a19-0d5f-44e0-8794-698ae42cf405:subtopic:1",
+              "topic-51f82a19-0d5f-44e0-8794-698ae42cf405:subtopic:2",
+              "topic-51f82a19-0d5f-44e0-8794-698ae42cf405:subtopic:3",
+              "topic-51f82a19-0d5f-44e0-8794-698ae42cf405:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-39852749-d39d-4744-8b2f-eba948000518",
+            "code": "9.2.4",
+            "title": "Hashing (Set & Map)",
+            "hours": 4.0,
+            "subtopics": [
+              "Set/Map operations",
+              "Membership, frequency, lookup problems",
+              "When hashing beats sorting"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-39852749-d39d-4744-8b2f-eba948000518:subtopic:1",
+              "topic-39852749-d39d-4744-8b2f-eba948000518:subtopic:2",
+              "topic-39852749-d39d-4744-8b2f-eba948000518:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "dsa"
+      },
+      {
+        "id": "9.3",
+        "name": "Recursion & Core Patterns",
+        "weeks": [
+          18,
+          26
+        ],
+        "hours": 16,
+        "levelName": "Intermediate",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-7f5f2b93-5ef0-459a-bf27-e181f7eea874",
+            "code": "9.3.1",
+            "title": "Recursion",
+            "hours": 6.0,
+            "subtopics": [
+              "Call stack, base case, recursive relation",
+              "Tracing recursive calls",
+              "Space complexity of recursion",
+              "Common recursive patterns"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-7f5f2b93-5ef0-459a-bf27-e181f7eea874:subtopic:1",
+              "topic-7f5f2b93-5ef0-459a-bf27-e181f7eea874:subtopic:2",
+              "topic-7f5f2b93-5ef0-459a-bf27-e181f7eea874:subtopic:3",
+              "topic-7f5f2b93-5ef0-459a-bf27-e181f7eea874:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-59074271-d1c4-41d4-9768-617a7a983d2d",
+            "code": "9.3.2",
+            "title": "Backtracking Basics",
+            "hours": 5.0,
+            "subtopics": [
+              "Subsets, permutations, combinations",
+              "N-Queens intro",
+              "Pruning strategies"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-59074271-d1c4-41d4-9768-617a7a983d2d:subtopic:1",
+              "topic-59074271-d1c4-41d4-9768-617a7a983d2d:subtopic:2",
+              "topic-59074271-d1c4-41d4-9768-617a7a983d2d:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-173cf14f-4b18-4341-a3a9-2ede359ddadc",
+            "code": "9.3.3",
+            "title": "Interview Patterns",
+            "hours": 5.0,
+            "subtopics": [
+              "Recognise patterns quickly",
+              "Communicate approach",
+              "Timed practice sets"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-173cf14f-4b18-4341-a3a9-2ede359ddadc:subtopic:1",
+              "topic-173cf14f-4b18-4341-a3a9-2ede359ddadc:subtopic:2",
+              "topic-173cf14f-4b18-4341-a3a9-2ede359ddadc:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "dsa"
+      },
+      {
+        "id": "9.4",
+        "name": "Searching, Sorting & Binary Search",
+        "weeks": [
+          27,
+          30
+        ],
+        "hours": 32,
+        "levelName": "Advanced",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-1f0edf73-798c-4953-95d7-1baa435a0fdf",
+            "code": "9.4.1",
+            "title": "Sorting Algorithms",
+            "hours": 12.0,
+            "subtopics": [
+              "Selection, insertion, merge, quick sort",
+              "Cyclic sort",
+              "Time + space comparison",
+              "Stability, in-place vs out-of-place"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-1f0edf73-798c-4953-95d7-1baa435a0fdf:subtopic:1",
+              "topic-1f0edf73-798c-4953-95d7-1baa435a0fdf:subtopic:2",
+              "topic-1f0edf73-798c-4953-95d7-1baa435a0fdf:subtopic:3",
+              "topic-1f0edf73-798c-4953-95d7-1baa435a0fdf:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-1456558b-db2d-4168-83a6-f68d4f87351b",
+            "code": "9.4.2",
+            "title": "Binary Search",
+            "hours": 12.0,
+            "subtopics": [
+              "Sorted arrays",
+              "Lower bound, upper bound, first/last occurrence",
+              "Rotated arrays",
+              "2D matrix search",
+              "Answer-space binary search"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-1456558b-db2d-4168-83a6-f68d4f87351b:subtopic:1",
+              "topic-1456558b-db2d-4168-83a6-f68d4f87351b:subtopic:2",
+              "topic-1456558b-db2d-4168-83a6-f68d4f87351b:subtopic:3",
+              "topic-1456558b-db2d-4168-83a6-f68d4f87351b:subtopic:4",
+              "topic-1456558b-db2d-4168-83a6-f68d4f87351b:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-44a1222a-b483-4754-b950-2d34d76ee462",
+            "code": "9.4.3",
+            "title": "Practice Set",
+            "hours": 8.0,
+            "subtopics": [
+              "15–20 medium problems",
+              "Weekly contest participation"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-44a1222a-b483-4754-b950-2d34d76ee462:subtopic:1",
+              "topic-44a1222a-b483-4754-b950-2d34d76ee462:subtopic:2"
+            ]
+          }
+        ],
+        "trackId": "dsa"
+      },
+      {
+        "id": "9.5",
+        "name": "Linked Lists, Stacks & Queues",
+        "weeks": [
+          30,
+          32
+        ],
+        "hours": 16,
+        "levelName": "Advanced",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-13128571-e896-46be-9459-1018608663d6",
+            "code": "9.5.1",
+            "title": "Linked Lists",
+            "hours": 6.0,
+            "subtopics": [
+              "Singly, doubly, circular",
+              "Traverse, insert, delete, search",
+              "Reversal, cycle detection, middle element",
+              "Merge sorted lists"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-13128571-e896-46be-9459-1018608663d6:subtopic:1",
+              "topic-13128571-e896-46be-9459-1018608663d6:subtopic:2",
+              "topic-13128571-e896-46be-9459-1018608663d6:subtopic:3",
+              "topic-13128571-e896-46be-9459-1018608663d6:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-07263e51-3c4a-4867-8e37-f5a0c6535a18",
+            "code": "9.5.2",
+            "title": "Stacks",
+            "hours": 5.0,
+            "subtopics": [
+              "Array + linked-list implementation",
+              "Push, pop, peek, isEmpty, size",
+              "Monotonic stack pattern",
+              "Valid parentheses, next greater element"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-07263e51-3c4a-4867-8e37-f5a0c6535a18:subtopic:1",
+              "topic-07263e51-3c4a-4867-8e37-f5a0c6535a18:subtopic:2",
+              "topic-07263e51-3c4a-4867-8e37-f5a0c6535a18:subtopic:3",
+              "topic-07263e51-3c4a-4867-8e37-f5a0c6535a18:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-9435e44b-f162-4a5e-bb0d-5bdacadff29d",
+            "code": "9.5.3",
+            "title": "Queues",
+            "hours": 5.0,
+            "subtopics": [
+              "Array + linked-list implementation",
+              "Circular queue, deque",
+              "Sliding window maximum (deque pattern)"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-9435e44b-f162-4a5e-bb0d-5bdacadff29d:subtopic:1",
+              "topic-9435e44b-f162-4a5e-bb0d-5bdacadff29d:subtopic:2",
+              "topic-9435e44b-f162-4a5e-bb0d-5bdacadff29d:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "dsa"
+      },
+      {
+        "id": "9.6",
+        "name": "Trees, Heaps & Graphs",
+        "weeks": [
+          32,
+          35
+        ],
+        "hours": 24,
+        "levelName": "Advanced",
+        "build": null,
+        "buildLabel": null,
+        "topics": [
+          {
+            "id": "topic-7c08f688-901e-44e7-9caa-5a2a07c4f654",
+            "code": "9.6.1",
+            "title": "Trees",
+            "hours": 10.0,
+            "subtopics": [
+              "Terminology, binary trees, types",
+              "Preorder/inorder/postorder/level-order traversals",
+              "Height, diameter, path sum",
+              "Lowest Common Ancestor",
+              "Symmetry check"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-7c08f688-901e-44e7-9caa-5a2a07c4f654:subtopic:1",
+              "topic-7c08f688-901e-44e7-9caa-5a2a07c4f654:subtopic:2",
+              "topic-7c08f688-901e-44e7-9caa-5a2a07c4f654:subtopic:3",
+              "topic-7c08f688-901e-44e7-9caa-5a2a07c4f654:subtopic:4",
+              "topic-7c08f688-901e-44e7-9caa-5a2a07c4f654:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-b76a6f71-08d9-4c99-ade5-6a9999b04fdf",
+            "code": "9.6.2",
+            "title": "Binary Search Trees",
+            "hours": 4.0,
+            "subtopics": [
+              "Properties, search, insert, delete",
+              "Average vs worst-case complexity",
+              "Validation, range queries"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-b76a6f71-08d9-4c99-ade5-6a9999b04fdf:subtopic:1",
+              "topic-b76a6f71-08d9-4c99-ade5-6a9999b04fdf:subtopic:2",
+              "topic-b76a6f71-08d9-4c99-ade5-6a9999b04fdf:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-df44edfc-b626-4f98-a5b5-2159244e870a",
+            "code": "9.6.3",
+            "title": "Heaps",
+            "hours": 4.0,
+            "subtopics": [
+              "Min-heap, max-heap, priority queues",
+              "Heapify, insert, extract",
+              "Top-k problems"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-df44edfc-b626-4f98-a5b5-2159244e870a:subtopic:1",
+              "topic-df44edfc-b626-4f98-a5b5-2159244e870a:subtopic:2",
+              "topic-df44edfc-b626-4f98-a5b5-2159244e870a:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-406bbce8-28dd-4f52-bc0f-523218e4df09",
+            "code": "9.6.4",
+            "title": "Graphs",
+            "hours": 6.0,
+            "subtopics": [
+              "Adjacency list/matrix",
+              "BFS, DFS",
+              "Connected components, cycle detection",
+              "Bipartite, topological sort"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-406bbce8-28dd-4f52-bc0f-523218e4df09:subtopic:1",
+              "topic-406bbce8-28dd-4f52-bc0f-523218e4df09:subtopic:2",
+              "topic-406bbce8-28dd-4f52-bc0f-523218e4df09:subtopic:3",
+              "topic-406bbce8-28dd-4f52-bc0f-523218e4df09:subtopic:4"
+            ]
+          }
+        ],
+        "trackId": "dsa"
+      },
+      {
+        "id": "9.7",
+        "name": "Backtracking, Greedy & DP",
+        "weeks": [
+          35,
+          39
+        ],
+        "hours": 32,
+        "levelName": "Expert",
+        "build": "150–180 total problems solved",
+        "buildLabel": "Target",
+        "topics": [
+          {
+            "id": "topic-041276c8-8eef-428c-a9f3-09d0094d56f7",
+            "code": "9.7.1",
+            "title": "Backtracking",
+            "hours": 8.0,
+            "subtopics": [
+              "N-Queens, Sudoku, word search",
+              "Subset sum",
+              "Optimizing with pruning"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-041276c8-8eef-428c-a9f3-09d0094d56f7:subtopic:1",
+              "topic-041276c8-8eef-428c-a9f3-09d0094d56f7:subtopic:2",
+              "topic-041276c8-8eef-428c-a9f3-09d0094d56f7:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-66bf9dac-da36-4beb-aa34-a46e51a469b2",
+            "code": "9.7.2",
+            "title": "Greedy Algorithms",
+            "hours": 6.0,
+            "subtopics": [
+              "Greedy choice property",
+              "Proving/testing greedy suitability",
+              "Interval scheduling, coin change variants"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-66bf9dac-da36-4beb-aa34-a46e51a469b2:subtopic:1",
+              "topic-66bf9dac-da36-4beb-aa34-a46e51a469b2:subtopic:2",
+              "topic-66bf9dac-da36-4beb-aa34-a46e51a469b2:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-c6a07e85-e6d2-4488-94c1-e8b269c23c9a",
+            "code": "9.7.3",
+            "title": "Dynamic Programming",
+            "hours": 12.0,
+            "subtopics": [
+              "Memoisation vs tabulation",
+              "1D DP: Fibonacci, climb stairs, house robber",
+              "2D DP: grid paths, edit distance, LCS",
+              "Knapsack variants",
+              "When DP beats greedy/recursion"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-c6a07e85-e6d2-4488-94c1-e8b269c23c9a:subtopic:1",
+              "topic-c6a07e85-e6d2-4488-94c1-e8b269c23c9a:subtopic:2",
+              "topic-c6a07e85-e6d2-4488-94c1-e8b269c23c9a:subtopic:3",
+              "topic-c6a07e85-e6d2-4488-94c1-e8b269c23c9a:subtopic:4",
+              "topic-c6a07e85-e6d2-4488-94c1-e8b269c23c9a:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-e8b090bb-1049-485f-8228-5f0c04599c2a",
+            "code": "9.7.4",
+            "title": "Interview Preparation",
+            "hours": 6.0,
+            "subtopics": [
+              "Mixed problem sets (easy + medium)",
+              "Communication drills",
+              "Timed mock interviews"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-e8b090bb-1049-485f-8228-5f0c04599c2a:subtopic:1",
+              "topic-e8b090bb-1049-485f-8228-5f0c04599c2a:subtopic:2",
+              "topic-e8b090bb-1049-485f-8228-5f0c04599c2a:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "dsa"
+      }
+    ],
+    "trackId": "dsa"
+  },
+  {
+    "num": 10,
+    "name": "Extended Capstone",
+    "part": "extension",
+    "track": "main",
+    "extension": true,
+    "weeks": [
+      40,
+      43
+    ],
+    "hours": 45,
+    "modules": [
+      {
+        "id": "10.1",
+        "name": "Extended Capstone Intensive",
+        "weeks": [
+          40,
+          43
+        ],
+        "hours": 45,
+        "levelName": "Expert",
+        "build": "Live product with real users, monitoring, scaling feature, ADRs, demo video, blog post",
+        "buildLabel": "Deliverable",
+        "topics": [
+          {
+            "id": "topic-9514245b-2ee1-4510-ba63-9a7dbc3c01bd",
+            "code": "10.1.1",
+            "title": "Real Users & Feedback",
+            "hours": 10.0,
+            "subtopics": [
+              "Onboard 10+ real users",
+              "Instrument analytics (signup, activation, retention)",
+              "Collect structured feedback (surveys, interviews)",
+              "Iterate on real pain points"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-9514245b-2ee1-4510-ba63-9a7dbc3c01bd:subtopic:1",
+              "topic-9514245b-2ee1-4510-ba63-9a7dbc3c01bd:subtopic:2",
+              "topic-9514245b-2ee1-4510-ba63-9a7dbc3c01bd:subtopic:3",
+              "topic-9514245b-2ee1-4510-ba63-9a7dbc3c01bd:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-64f66848-75ca-4063-8020-82691543744d",
+            "code": "10.1.2",
+            "title": "Production Observability",
+            "hours": 10.0,
+            "subtopics": [
+              "Sentry error tracking + source maps",
+              "Structured logs with correlation IDs",
+              "Metrics dashboard (response time, error rate, DB latency)",
+              "Alerting rules for critical failures"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-64f66848-75ca-4063-8020-82691543744d:subtopic:1",
+              "topic-64f66848-75ca-4063-8020-82691543744d:subtopic:2",
+              "topic-64f66848-75ca-4063-8020-82691543744d:subtopic:3",
+              "topic-64f66848-75ca-4063-8020-82691543744d:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-7faa103e-f8bf-4cdf-ad69-bca9c587286c",
+            "code": "10.1.3",
+            "title": "Scaling Feature",
+            "hours": 12.0,
+            "subtopics": [
+              "Implement one: read replica / Redis cache layer / queue-based async processing",
+              "Measure before/after with load testing",
+              "Document architectural decision (ADR)"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-7faa103e-f8bf-4cdf-ad69-bca9c587286c:subtopic:1",
+              "topic-7faa103e-f8bf-4cdf-ad69-bca9c587286c:subtopic:2",
+              "topic-7faa103e-f8bf-4cdf-ad69-bca9c587286c:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-6ab0e6f5-9cb8-4732-b90b-44d7e9365cbb",
+            "code": "10.1.4",
+            "title": "Documentation & Demo",
+            "hours": 8.0,
+            "subtopics": [
+              "Architecture Decision Records (ADRs)",
+              "Demo video (5–10 min) with real flows",
+              "Technical blog post about one challenge solved"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-6ab0e6f5-9cb8-4732-b90b-44d7e9365cbb:subtopic:1",
+              "topic-6ab0e6f5-9cb8-4732-b90b-44d7e9365cbb:subtopic:2",
+              "topic-6ab0e6f5-9cb8-4732-b90b-44d7e9365cbb:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-f9469ec5-a93b-4b20-b6cc-09cde5370392",
+            "code": "10.1.5",
+            "title": "Polish",
+            "hours": 5.0,
+            "subtopics": [
+              "Accessibility audit (axe + manual)",
+              "Core Web Vitals optimisation",
+              "SEO basics (meta, sitemap, robots)",
+              "Final deployment verification"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-f9469ec5-a93b-4b20-b6cc-09cde5370392:subtopic:1",
+              "topic-f9469ec5-a93b-4b20-b6cc-09cde5370392:subtopic:2",
+              "topic-f9469ec5-a93b-4b20-b6cc-09cde5370392:subtopic:3",
+              "topic-f9469ec5-a93b-4b20-b6cc-09cde5370392:subtopic:4"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      }
+    ],
+    "trackId": "fullstack"
+  },
+  {
+    "num": 11,
+    "name": "Advanced Engineering Topics",
+    "part": "extension",
+    "track": "main",
+    "extension": true,
+    "weeks": [
+      43,
+      46
+    ],
+    "hours": 25,
+    "modules": [
+      {
+        "id": "11.1",
+        "name": "Modern Engineering Specialization",
+        "weeks": [
+          43,
+          46
+        ],
+        "hours": 25,
+        "levelName": "Advanced",
+        "build": "Extend capstone with GraphQL endpoint OR PWA support; full a11y audit report",
+        "buildLabel": "Deliverable",
+        "topics": [
+          {
+            "id": "topic-39769c48-7b72-4d45-b2f4-8cf11f39f9d7",
+            "code": "11.1.1",
+            "title": "GraphQL",
+            "hours": 8.0,
+            "subtopics": [
+              "Schema design (types, queries, mutations)",
+              "Resolvers and data loading (DataLoader)",
+              "Apollo Server / GraphQL Yoga setup",
+              "Trade-offs vs REST; when to choose each"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-39769c48-7b72-4d45-b2f4-8cf11f39f9d7:subtopic:1",
+              "topic-39769c48-7b72-4d45-b2f4-8cf11f39f9d7:subtopic:2",
+              "topic-39769c48-7b72-4d45-b2f4-8cf11f39f9d7:subtopic:3",
+              "topic-39769c48-7b72-4d45-b2f4-8cf11f39f9d7:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-c23cdbdb-b460-4e04-a4af-63db9dbc01ce",
+            "code": "11.1.2",
+            "title": "Advanced TypeScript",
+            "hours": 5.0,
+            "subtopics": [
+              "Conditional types",
+              "Template literal types",
+              "Mapped types",
+              "infer keyword",
+              "Type-level programming patterns"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-c23cdbdb-b460-4e04-a4af-63db9dbc01ce:subtopic:1",
+              "topic-c23cdbdb-b460-4e04-a4af-63db9dbc01ce:subtopic:2",
+              "topic-c23cdbdb-b460-4e04-a4af-63db9dbc01ce:subtopic:3",
+              "topic-c23cdbdb-b460-4e04-a4af-63db9dbc01ce:subtopic:4",
+              "topic-c23cdbdb-b460-4e04-a4af-63db9dbc01ce:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-7d4a45bc-a3d2-4734-a1df-0886f8da3b37",
+            "code": "11.1.3",
+            "title": "Browser Performance",
+            "hours": 6.0,
+            "subtopics": [
+              "Web Workers for heavy computation",
+              "Service Workers + caching strategies",
+              "Intersection Observer for lazy loading",
+              "Core Web Vitals (LCP, FID, CLS) + measurement",
+              "Performance profiling workflows"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-7d4a45bc-a3d2-4734-a1df-0886f8da3b37:subtopic:1",
+              "topic-7d4a45bc-a3d2-4734-a1df-0886f8da3b37:subtopic:2",
+              "topic-7d4a45bc-a3d2-4734-a1df-0886f8da3b37:subtopic:3",
+              "topic-7d4a45bc-a3d2-4734-a1df-0886f8da3b37:subtopic:4",
+              "topic-7d4a45bc-a3d2-4734-a1df-0886f8da3b37:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-9eb034a2-b6d4-4e36-bdb9-d67d2f6c1357",
+            "code": "11.1.4",
+            "title": "PWA & Accessibility Testing",
+            "hours": 6.0,
+            "subtopics": [
+              "PWA: manifest, offline mode, install prompt",
+              "axe DevTools audit",
+              "Screen reader testing (VoiceOver / NVDA)",
+              "WCAG 2.2 AA compliance checklist"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-9eb034a2-b6d4-4e36-bdb9-d67d2f6c1357:subtopic:1",
+              "topic-9eb034a2-b6d4-4e36-bdb9-d67d2f6c1357:subtopic:2",
+              "topic-9eb034a2-b6d4-4e36-bdb9-d67d2f6c1357:subtopic:3",
+              "topic-9eb034a2-b6d4-4e36-bdb9-d67d2f6c1357:subtopic:4"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      }
+    ],
+    "trackId": "fullstack"
+  },
+  {
+    "num": 12,
+    "name": "DSA Intensive (Extension)",
+    "part": "extension",
+    "track": "parallel",
+    "extension": true,
+    "weeks": [
+      40,
+      48
+    ],
+    "hours": 40,
+    "modules": [
+      {
+        "id": "12.1",
+        "name": "FAANG-Level DSA Mastery",
+        "weeks": [
+          40,
+          48
+        ],
+        "hours": 40,
+        "levelName": "Expert",
+        "build": "200+ total problems solved (150 core + 50 extension)",
+        "buildLabel": "Target",
+        "topics": [
+          {
+            "id": "topic-4573cca5-7e1c-47c1-b026-97bc53b1a694",
+            "code": "12.1.1",
+            "title": "Advanced Patterns",
+            "hours": 15.0,
+            "subtopics": [
+              "Advanced sliding window",
+              "Monotonic stack/queue",
+              "Union-Find (DSU) with path compression",
+              "Dijkstra's shortest path",
+              "Topological sort (Kahn's + DFS)",
+              "Bit manipulation techniques"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-4573cca5-7e1c-47c1-b026-97bc53b1a694:subtopic:1",
+              "topic-4573cca5-7e1c-47c1-b026-97bc53b1a694:subtopic:2",
+              "topic-4573cca5-7e1c-47c1-b026-97bc53b1a694:subtopic:3",
+              "topic-4573cca5-7e1c-47c1-b026-97bc53b1a694:subtopic:4",
+              "topic-4573cca5-7e1c-47c1-b026-97bc53b1a694:subtopic:5",
+              "topic-4573cca5-7e1c-47c1-b026-97bc53b1a694:subtopic:6"
+            ]
+          },
+          {
+            "id": "topic-c0a7c1ca-5747-430e-bd1e-9bf5e6d11b9b",
+            "code": "12.1.2",
+            "title": "DP Deep Dive",
+            "hours": 10.0,
+            "subtopics": [
+              "DP on trees",
+              "DP on strings (edit distance, palindromic partitions)",
+              "Interval DP",
+              "Bitmask DP",
+              "State compression"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-c0a7c1ca-5747-430e-bd1e-9bf5e6d11b9b:subtopic:1",
+              "topic-c0a7c1ca-5747-430e-bd1e-9bf5e6d11b9b:subtopic:2",
+              "topic-c0a7c1ca-5747-430e-bd1e-9bf5e6d11b9b:subtopic:3",
+              "topic-c0a7c1ca-5747-430e-bd1e-9bf5e6d11b9b:subtopic:4",
+              "topic-c0a7c1ca-5747-430e-bd1e-9bf5e6d11b9b:subtopic:5"
+            ]
+          },
+          {
+            "id": "topic-a173da16-890c-495a-8c50-04a6df5c92b4",
+            "code": "12.1.3",
+            "title": "Problem Practice",
+            "hours": 10.0,
+            "subtopics": [
+              "50+ additional problems",
+              "Focus: medium-hard LeetCode / Codeforces",
+              "Topic-wise mixed sets"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-a173da16-890c-495a-8c50-04a6df5c92b4:subtopic:1",
+              "topic-a173da16-890c-495a-8c50-04a6df5c92b4:subtopic:2",
+              "topic-a173da16-890c-495a-8c50-04a6df5c92b4:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-5ad4fab7-f630-4db3-ba7d-8bcebd9a18e6",
+            "code": "12.1.4",
+            "title": "Contests & Mocks",
+            "hours": 5.0,
+            "subtopics": [
+              "Weekly LeetCode/Codeforces contests",
+              "Post-contest analysis of missed patterns",
+              "2 timed mock interviews with feedback"
+            ],
+            "trackId": "dsa",
+            "subtopicIds": [
+              "topic-5ad4fab7-f630-4db3-ba7d-8bcebd9a18e6:subtopic:1",
+              "topic-5ad4fab7-f630-4db3-ba7d-8bcebd9a18e6:subtopic:2",
+              "topic-5ad4fab7-f630-4db3-ba7d-8bcebd9a18e6:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "dsa"
+      }
+    ],
+    "trackId": "dsa"
+  },
+  {
+    "num": 13,
+    "name": "Open Source Contribution",
+    "part": "extension",
+    "track": "parallel",
+    "extension": true,
+    "weeks": [
+      42,
+      48
+    ],
+    "hours": 30,
+    "modules": [
+      {
+        "id": "13.1",
+        "name": "Real Collaboration",
+        "weeks": [
+          42,
+          48
+        ],
+        "hours": 30,
+        "levelName": "Advanced",
+        "build": "1–2 merged PRs in real open source repositories",
+        "buildLabel": "Deliverable",
+        "topics": [
+          {
+            "id": "topic-c6174572-c56f-46a3-89ce-56b794eb7b08",
+            "code": "13.1.1",
+            "title": "Finding Your Project",
+            "hours": 4.0,
+            "subtopics": [
+              "Explore good-first-issue labels",
+              "Choose project aligned with stack (React/Next/Node ecosystems)",
+              "Read CONTRIBUTING.md, code of conduct, issue templates"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-c6174572-c56f-46a3-89ce-56b794eb7b08:subtopic:1",
+              "topic-c6174572-c56f-46a3-89ce-56b794eb7b08:subtopic:2",
+              "topic-c6174572-c56f-46a3-89ce-56b794eb7b08:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-8c38c1c9-a308-4283-8f6f-c809fd68fdcf",
+            "code": "13.1.2",
+            "title": "Understanding the Codebase",
+            "hours": 6.0,
+            "subtopics": [
+              "Clone, install, run, test locally",
+              "Read source code architecture",
+              "Understand build system + CI pipeline",
+              "Ask good clarifying questions"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-8c38c1c9-a308-4283-8f6f-c809fd68fdcf:subtopic:1",
+              "topic-8c38c1c9-a308-4283-8f6f-c809fd68fdcf:subtopic:2",
+              "topic-8c38c1c9-a308-4283-8f6f-c809fd68fdcf:subtopic:3",
+              "topic-8c38c1c9-a308-4283-8f6f-c809fd68fdcf:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-2bb57b4a-be1b-4bb6-9092-af59b7b52983",
+            "code": "13.1.3",
+            "title": "First Pull Request",
+            "hours": 10.0,
+            "subtopics": [
+              "Pick issue, discuss scope with maintainer",
+              "Write focused fix/feature",
+              "Write clear PR description with context",
+              "Add/update tests"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-2bb57b4a-be1b-4bb6-9092-af59b7b52983:subtopic:1",
+              "topic-2bb57b4a-be1b-4bb6-9092-af59b7b52983:subtopic:2",
+              "topic-2bb57b4a-be1b-4bb6-9092-af59b7b52983:subtopic:3",
+              "topic-2bb57b4a-be1b-4bb6-9092-af59b7b52983:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-71bd5294-8099-478f-8ca9-e1200487cc42",
+            "code": "13.1.4",
+            "title": "Review Cycle",
+            "hours": 6.0,
+            "subtopics": [
+              "Respond to maintainer feedback",
+              "Iterate on changes",
+              "Get merged — celebrate"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-71bd5294-8099-478f-8ca9-e1200487cc42:subtopic:1",
+              "topic-71bd5294-8099-478f-8ca9-e1200487cc42:subtopic:2",
+              "topic-71bd5294-8099-478f-8ca9-e1200487cc42:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-62ef7c43-0b3f-489e-9dc8-36e766271cc5",
+            "code": "13.1.5",
+            "title": "Second Contribution",
+            "hours": 4.0,
+            "subtopics": [
+              "Target: 1–2 merged PRs in external repos",
+              "Document the journey in a blog post"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-62ef7c43-0b3f-489e-9dc8-36e766271cc5:subtopic:1",
+              "topic-62ef7c43-0b3f-489e-9dc8-36e766271cc5:subtopic:2"
+            ]
+          }
+        ],
+        "trackId": "career"
+      }
+    ],
+    "trackId": "career"
+  },
+  {
+    "num": 14,
+    "name": "Technical Presence",
+    "part": "extension",
+    "track": "parallel",
+    "extension": true,
+    "weeks": [
+      40,
+      48
+    ],
+    "hours": 20,
+    "modules": [
+      {
+        "id": "14.1",
+        "name": "Visibility & Community",
+        "weeks": [
+          40,
+          48
+        ],
+        "hours": 20,
+        "levelName": "Intermediate",
+        "build": "4+ blog posts published · LinkedIn 300+ connections · polished GitHub profile",
+        "buildLabel": "Deliverable",
+        "topics": [
+          {
+            "id": "topic-7a416145-970b-440d-8e36-0b7d6a369885",
+            "code": "14.1.1",
+            "title": "Blog Writing",
+            "hours": 10.0,
+            "subtopics": [
+              "4–5 blog posts total",
+              "Topics: capstone learnings, OSS journey, deep-dive tech",
+              "Publish on personal blog / dev.to / Medium",
+              "Structure: hook, problem, approach, learnings, code"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-7a416145-970b-440d-8e36-0b7d6a369885:subtopic:1",
+              "topic-7a416145-970b-440d-8e36-0b7d6a369885:subtopic:2",
+              "topic-7a416145-970b-440d-8e36-0b7d6a369885:subtopic:3",
+              "topic-7a416145-970b-440d-8e36-0b7d6a369885:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-a75e5c84-3575-4fe9-a33a-221b0104c97f",
+            "code": "14.1.2",
+            "title": "LinkedIn Presence",
+            "hours": 4.0,
+            "subtopics": [
+              "Profile optimisation (headline, about, featured)",
+              "300+ relevant connections",
+              "Regular posts about learnings"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-a75e5c84-3575-4fe9-a33a-221b0104c97f:subtopic:1",
+              "topic-a75e5c84-3575-4fe9-a33a-221b0104c97f:subtopic:2",
+              "topic-a75e5c84-3575-4fe9-a33a-221b0104c97f:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-0be15355-3f01-46b1-803a-a9bc03f4af92",
+            "code": "14.1.3",
+            "title": "GitHub Profile",
+            "hours": 3.0,
+            "subtopics": [
+              "Pinned repos (capstone, best projects)",
+              "README with stats + skills",
+              "Active contribution graph"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-0be15355-3f01-46b1-803a-a9bc03f4af92:subtopic:1",
+              "topic-0be15355-3f01-46b1-803a-a9bc03f4af92:subtopic:2",
+              "topic-0be15355-3f01-46b1-803a-a9bc03f4af92:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-def834dc-0968-4322-8a50-3e61eebbccec",
+            "code": "14.1.4",
+            "title": "Community Participation",
+            "hours": 3.0,
+            "subtopics": [
+              "Join dev communities (Discord, Twitter/X, dev.to)",
+              "Help others, ask good questions",
+              "Share wins and learnings"
+            ],
+            "trackId": "career",
+            "subtopicIds": [
+              "topic-def834dc-0968-4322-8a50-3e61eebbccec:subtopic:1",
+              "topic-def834dc-0968-4322-8a50-3e61eebbccec:subtopic:2",
+              "topic-def834dc-0968-4322-8a50-3e61eebbccec:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "career"
+      }
+    ],
+    "trackId": "career"
+  },
+  {
+    "num": 15,
+    "name": "Career Launch & Final Sprint",
+    "part": "extension",
+    "track": "main",
+    "extension": true,
+    "weeks": [
+      46,
+      52
+    ],
+    "hours": 30,
+    "modules": [
+      {
+        "id": "15.1",
+        "name": "Job Search & Interview Mastery",
+        "weeks": [
+          46,
+          52
+        ],
+        "hours": 30,
+        "levelName": "Advanced",
+        "build": "20+ applications sent · 5+ mock interviews done · negotiation-ready",
+        "buildLabel": "Deliverable",
+        "topics": [
+          {
+            "id": "topic-6e96423e-02b8-4def-8b1a-b0874ca16c1d",
+            "code": "15.1.1",
+            "title": "Resume Optimisation",
+            "hours": 4.0,
+            "subtopics": [
+              "ATS-friendly formatting",
+              "Quantifiable impact (metrics, numbers)",
+              "Role-specific project summaries",
+              "Tailored to target companies"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-6e96423e-02b8-4def-8b1a-b0874ca16c1d:subtopic:1",
+              "topic-6e96423e-02b8-4def-8b1a-b0874ca16c1d:subtopic:2",
+              "topic-6e96423e-02b8-4def-8b1a-b0874ca16c1d:subtopic:3",
+              "topic-6e96423e-02b8-4def-8b1a-b0874ca16c1d:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-461e78dc-2327-44de-aee9-c25d11015de2",
+            "code": "15.1.2",
+            "title": "Networking & Cold Outreach",
+            "hours": 6.0,
+            "subtopics": [
+              "LinkedIn outreach templates that work",
+              "Warm referral requests (from mutual connections)",
+              "Direct outreach to hiring managers / tech leads",
+              "Follow-up sequences"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-461e78dc-2327-44de-aee9-c25d11015de2:subtopic:1",
+              "topic-461e78dc-2327-44de-aee9-c25d11015de2:subtopic:2",
+              "topic-461e78dc-2327-44de-aee9-c25d11015de2:subtopic:3",
+              "topic-461e78dc-2327-44de-aee9-c25d11015de2:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-31cb8d84-1ed4-4291-a6a3-ee6da37a55cb",
+            "code": "15.1.3",
+            "title": "Applications",
+            "hours": 8.0,
+            "subtopics": [
+              "20+ targeted applications",
+              "Track in spreadsheet (Notion / Airtable)",
+              "Iterate on rejections — improve materials"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-31cb8d84-1ed4-4291-a6a3-ee6da37a55cb:subtopic:1",
+              "topic-31cb8d84-1ed4-4291-a6a3-ee6da37a55cb:subtopic:2",
+              "topic-31cb8d84-1ed4-4291-a6a3-ee6da37a55cb:subtopic:3"
+            ]
+          },
+          {
+            "id": "topic-4d963852-e127-4143-b5e7-3a189a506ef0",
+            "code": "15.1.4",
+            "title": "Final Mock Interviews",
+            "hours": 8.0,
+            "subtopics": [
+              "5+ full mock rounds",
+              "Rotate: DSA + LLD + HLD + behavioral",
+              "Feedback-driven improvement",
+              "Record + review for self-assessment"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-4d963852-e127-4143-b5e7-3a189a506ef0:subtopic:1",
+              "topic-4d963852-e127-4143-b5e7-3a189a506ef0:subtopic:2",
+              "topic-4d963852-e127-4143-b5e7-3a189a506ef0:subtopic:3",
+              "topic-4d963852-e127-4143-b5e7-3a189a506ef0:subtopic:4"
+            ]
+          },
+          {
+            "id": "topic-8dc6f1d2-b556-4fcb-84fd-3d81e72aefe1",
+            "code": "15.1.5",
+            "title": "Salary Negotiation",
+            "hours": 4.0,
+            "subtopics": [
+              "Market research (levels.fyi, Glassdoor, Blind)",
+              "Negotiation scripts for common scenarios",
+              "Multiple offer handling strategy"
+            ],
+            "trackId": "fullstack",
+            "subtopicIds": [
+              "topic-8dc6f1d2-b556-4fcb-84fd-3d81e72aefe1:subtopic:1",
+              "topic-8dc6f1d2-b556-4fcb-84fd-3d81e72aefe1:subtopic:2",
+              "topic-8dc6f1d2-b556-4fcb-84fd-3d81e72aefe1:subtopic:3"
+            ]
+          }
+        ],
+        "trackId": "fullstack"
+      }
+    ],
+    "trackId": "fullstack"
+  }
+]

@@ -1,0 +1,295 @@
+{
+  "overview": [
+    [
+      "Core Program",
+      "39 weeks (~9 months) · ~715 hours"
+    ],
+    [
+      "Standout Extension (optional)",
+      "+13 weeks (~3 months) · ~190 hours"
+    ],
+    [
+      "Full Program",
+      "52 weeks (~12 months) · ~905 hours"
+    ],
+    [
+      "Daily Target (Core)",
+      "3–3.5 h (average; varies by week)"
+    ],
+    [
+      "Daily Target (Extension)",
+      "3.5–4 h (average; varies by week)"
+    ],
+    [
+      "Phases",
+      "15 total — 9 Core + 6 Extension"
+    ],
+    [
+      "Core Focus",
+      "Full-Stack (Phases 1–4) → Advanced (Phases 5–8)"
+    ],
+    [
+      "Parallel Track",
+      "DSA (Phase 9 → Phase 12)"
+    ],
+    [
+      "Embedded Design Awareness",
+      "~8.5 h woven across Phases 1–4"
+    ]
+  ],
+  "philosophy": [
+    "Months 1–6: Full-stack development is the priority. DSA runs light (2 h/week). System design and generative-AI concepts are woven in as embedded design-awareness segments inside existing modules, not run as separate tracks.",
+    "Months 7–9 (Core completion): Full-stack curriculum is complete. Capstone, system design, GenAI, and interview preparation take center stage, while DSA shifts into an intensive 8 h/week. Core graduates are job-ready for junior roles at this point.",
+    "Months 10–12 (Optional Extension): For candidates who want to stand out — real users, open-source contributions, technical writing, advanced engineering, and FAANG-level DSA. Everything here layers on top of the Core Program without altering it.",
+    "All 15 phases share equal structural rigor. The program configuration marks Phases 6–9 and 12–14 as side or parallel tracks relative to the main sequence.",
+    "Built for flexible pacing. Miss a day and the plan shifts forward; an exam week compresses the schedule; finishing early unlocks the next day's material immediately.",
+    "The Core Program is never altered by the Extension. Students who stop at 9 months are fully job-ready. Those who continue to 12 months become genuinely competitive for top-tier roles."
+  ],
+  "weeklyCore": [
+    [
+      "Weeks",
+      "Main",
+      "Side",
+      "Total"
+    ],
+    [
+      "---",
+      "---",
+      "---",
+      "---"
+    ],
+    [
+      "W1–4",
+      "17 h",
+      "0",
+      "17 h"
+    ],
+    [
+      "W5",
+      "15 h",
+      "2 h (DSA)",
+      "17 h"
+    ],
+    [
+      "W6–26",
+      "15–17 h",
+      "2 h (DSA)",
+      "17–19 h"
+    ],
+    [
+      "W27–30",
+      "11 h",
+      "8 h (DSA)",
+      "19 h"
+    ],
+    [
+      "W31–34",
+      "10 h",
+      "8 h (DSA)",
+      "18 h"
+    ],
+    [
+      "W35–39",
+      "12 h",
+      "8 h (DSA)",
+      "20 h"
+    ]
+  ],
+  "weeklyExt": [
+    [
+      "Weeks",
+      "Main",
+      "Parallel",
+      "Total"
+    ],
+    [
+      "---",
+      "---",
+      "---",
+      "---"
+    ],
+    [
+      "W40–42",
+      "11 h (Capstone)",
+      "5 h (DSA) + 2 h (Presence)",
+      "18 h"
+    ],
+    [
+      "W42–43",
+      "11 h (Capstone)",
+      "6 h (OSS) + 5 h (DSA) + 2 h (Presence)",
+      "24 h *(peak load)*"
+    ],
+    [
+      "W43–46",
+      "8 h (Advanced)",
+      "6 h (OSS) + 5 h (DSA) + 2 h (Presence)",
+      "21 h"
+    ],
+    [
+      "W46–48",
+      "6 h (Career Launch)",
+      "6 h (OSS) + 5 h (DSA) + 2 h (Presence)",
+      "19 h"
+    ],
+    [
+      "W48–52",
+      "6 h (Final Sprint)",
+      "5 h (DSA)",
+      "11 h"
+    ]
+  ],
+  "milestones": [
+    [
+      "Week",
+      "Milestone"
+    ],
+    [
+      "---",
+      "---"
+    ],
+    [
+      "W5",
+      "DSA parallel track begins (light)"
+    ],
+    [
+      "W13",
+      "Typed React + Next.js full-stack app"
+    ],
+    [
+      "W19",
+      "PostgreSQL + MongoDB integrated"
+    ],
+    [
+      "W26",
+      "Full-Stack core complete — junior-ready"
+    ],
+    [
+      "W30",
+      "Capstone deployed"
+    ],
+    [
+      "W34",
+      "System Design complete (LLD + HLD)"
+    ],
+    [
+      "W37",
+      "GenAI feature shipped"
+    ],
+    [
+      "W39",
+      "Core Program complete — job-ready junior"
+    ],
+    [
+      "W43",
+      "Capstone shipped to real users"
+    ],
+    [
+      "W46",
+      "200+ DSA problems · Advanced topics done"
+    ],
+    [
+      "W48",
+      "OSS PRs merged · 4+ blog posts live"
+    ],
+    [
+      "W52",
+      "Standout Program complete — FAANG-competitive"
+    ]
+  ],
+  "hours": [
+    [
+      "Component",
+      "Core",
+      "Extension",
+      "Total"
+    ],
+    [
+      "---",
+      "---",
+      "---",
+      "---"
+    ],
+    [
+      "Full-Stack modules (M1.1–M4.4)",
+      "~422 h",
+      "—",
+      "~422 h"
+    ],
+    [
+      "Capstone (M5.1)",
+      "~45 h",
+      "—",
+      "~45 h"
+    ],
+    [
+      "System Design (M6.1–M6.2)",
+      "~40 h",
+      "—",
+      "~40 h"
+    ],
+    [
+      "GenAI (M7.1–M7.2)",
+      "~35 h",
+      "—",
+      "~35 h"
+    ],
+    [
+      "Interview Prep (M8.1)",
+      "~25 h",
+      "—",
+      "~25 h"
+    ],
+    [
+      "DSA (M9.1–M9.7)",
+      "~148 h",
+      "—",
+      "~148 h"
+    ],
+    [
+      "Extended Capstone (M10.1)",
+      "—",
+      "~45 h",
+      "~45 h"
+    ],
+    [
+      "Advanced Topics (M11.1)",
+      "—",
+      "~25 h",
+      "~25 h"
+    ],
+    [
+      "DSA Intensive (M12.1)",
+      "—",
+      "~40 h",
+      "~40 h"
+    ],
+    [
+      "Open Source (M13.1)",
+      "—",
+      "~30 h",
+      "~30 h"
+    ],
+    [
+      "Technical Presence (M14.1)",
+      "—",
+      "~20 h",
+      "~20 h"
+    ],
+    [
+      "Career Launch (M15.1)",
+      "—",
+      "~30 h",
+      "~30 h"
+    ],
+    [
+      "Total",
+      "~715 h",
+      "~190 h",
+      "~905 h"
+    ]
+  ],
+  "programVersion": "7.0",
+  "title": "Zero-to-Job-Ready: The Full-Stack Software Engineer Curriculum",
+  "subtitle": "An AI-Balanced, Industry-Driven Path from First Principles to a Junior Engineering Role"
+}
