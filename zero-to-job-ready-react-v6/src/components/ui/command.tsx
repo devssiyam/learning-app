@@ -67,17 +67,19 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-9 items-center gap-2 border-b px-3"
+      className="flex h-9 items-center border-b px-3"
     >
-      <SearchIcon className="size-4 shrink-0 opacity-50" />
-      <CommandPrimitive.Input
-        data-slot="command-input"
-        className={cn(
-          "flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-          className
-        )}
-        {...props}
-      />
+      <span className="relative flex w-full items-center">
+        <SearchIcon aria-hidden="true" className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 size-4 shrink-0 opacity-50" />
+        <CommandPrimitive.Input
+          data-slot="command-input"
+          className={cn(
+            "flex h-10 w-full rounded-md bg-transparent py-3 pl-7 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+            className
+          )}
+          {...props}
+        />
+      </span>
     </div>
   )
 }

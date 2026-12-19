@@ -13,7 +13,7 @@ body,#root,.demo-stage,.phone-shell,.phone-screen,.first-launch-screen{backgroun
 .demo-stage .phone-shell,.phone-shell .phone-screen,.phone-screen .app-shell{height:100%!important;width:100%!important;max-width:none!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .device-status,.first-launch-glow{display:none!important}
 h1,h2,h3,.page-name h1,.main-track-numbers b,.first-launch-brand b{font-family:Geist,sans-serif;letter-spacing:-.035em;font-weight:620}
-.focus-time,.agenda-clock,.eyebrow,.hub-eyebrow,.dialog-eyebrow{font-family:'Geist Mono',monospace}
+.focus-time,.agenda-clock,.eyebrow,.dialog-eyebrow{font-family:'Geist Mono',monospace}
 button{cursor:pointer;transition:color var(--speed),background-color var(--speed),transform var(--speed)}
 button:disabled{opacity:.55;cursor:not-allowed}button:active:not(:disabled){transform:scale(.98)}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(1.12)}}
@@ -128,7 +128,6 @@ body .side-track-heading h3{font-size:17px}
 body .side-track-card b{font-size:13px}
 body .side-track-card small{color:var(--muted);font-size:12px}
 body .side-track-block .side-track-card{background:none;border:0;border-radius:0;padding:10px 0}
-body .main-track-card .hub-eyebrow{color:var(--secondary)}
 body .focus-plan-card{background:var(--panel-2)!important;gap:10px;padding:18px;border:1px solid var(--line);border-radius:var(--radius)}
 body .focus-plan-card button{color:var(--ink);background:var(--elevated);font-size:14px;min-height:40px}
 .main-column .undo-banner{background:var(--raised);color:var(--ink);font-size:12px}
@@ -138,8 +137,6 @@ body [data-slot=tooltip-content] svg{fill:var(--elevated);background:var(--eleva
 body [data-slot=empty]{padding:24px 14px;gap:10px;border:1px dashed var(--line-strong);border-radius:var(--radius);color:var(--muted);font-size:13px}
 body [data-slot=empty] b{color:var(--ink);font-size:16px}
 body [data-slot=empty]>svg{color:var(--secondary)}
-.plan-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-body .plan-filters .session-filter-label{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:12px}
 body .plan-agenda .plan-session{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-2);padding:var(--pad)}
 body .plan-session-copy .topic-title-link{font:600 16px/1.3 Geist;text-align:left;white-space:normal}
 body .day-strip .is-today{border-color:var(--secondary)}
@@ -149,6 +146,6 @@ body .phase-title b,body .topic-open b{font-size:14px;white-space:normal;overflo
 body .notes-view-tabs button,body .notes-screen .note-toolbar button{min-height:40px;font-size:13px}
 body .top-actions>button[aria-expanded=true]{color:var(--accent);background:var(--accent-soft)}
 @media(min-width:940px){.phone-screen .app-shell{grid-template-rows:minmax(0,1fr)}.app-shell .sidebar{min-height:0;overflow-y:auto}.sidebar .side-focus{gap:8px;padding:16px}.sidebar .side-focus strong{font:24px 'Geist Mono'}.sidebar .side-focus button{height:40px;background:var(--elevated);color:var(--ink);border-radius:12px}.view-area .settings-sections{grid-auto-rows:auto}.settings-sections>.profile-card{grid-column:1/-1}}
-@media(max-width:370px){.plan-filters{grid-template-columns:minmax(0,1fr)}.date-time-group input[data-slot=input]{padding-inline:4px;font-size:12px}}
+@media(max-width:370px){.date-time-group input[data-slot=input]{padding-inline:4px;font-size:12px}}
 .pdf-recovery{display:grid;gap:8px;background:var(--raised);padding:14px;border-radius:12px;overflow-wrap:anywhere;min-width:0}
 .pdf-recovery b{color:var(--warning)}.pdf-recovery label{min-width:0;color:var(--ink)}

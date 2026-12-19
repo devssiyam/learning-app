@@ -36,7 +36,7 @@ body .view-area {padding: var(--space) var(--gutter) 40px!important; scrollbar-w
 .main-column .view-area>.page-stack {max-width:var(--measure); gap:var(--space)}
 .main-column .topbar {padding-inline:max(var(--gutter), calc((100% - var(--measure))/2));gap:8px}
 body .topbar .page-name h1,.view-area .home-heading h2,.topic-hub .hub-header .topic-title {font:var(--title);letter-spacing:-.035em;margin:0;text-wrap:balance}
-.home-heading .eyebrow,.topic-hub .hub-header .hub-eyebrow,.app-dialog .dialog-eyebrow,.plan-session-copy .module-kicker {font:var(--meta);letter-spacing:.01em;color:var(--muted);text-transform:none}
+.home-heading .eyebrow,.app-dialog .dialog-eyebrow {font:var(--meta);letter-spacing:.01em;color:var(--muted);text-transform:none}
 .app-shell .sidebar {background:var(--panel);border-color:var(--line)}
 .sidebar .nav-link,.sidebar .brand b,.app-dialog .dialog-actions button,.page-stack .text-link {font:var(--label)}
 .sidebar .nav-link{min-height:44px;color:var(--muted)}
@@ -52,7 +52,7 @@ body .mobile-nav button svg{width:19px;height:19px}
 .view-area :is(.section-heading p,.setting-head p):empty{display:none}
 .view-area :is(.setting-panel,.hub-panel,.side-track-block,.progress-signal,.note-card){padding:var(--pad)}
 .view-area :is(.phase-title small,.topic-code,.module-id,.hub-resource small,.setting-row small,.setting-row-title small,.plan-session-meta,.side-track-card small,.agenda-copy span,.track-progress-list small,.hub-note-item small){font:var(--meta);color:var(--muted);letter-spacing:normal}
-.first-launch-panel .onboarding-label,.app-dialog .field-label,.hub-panel .hub-resource-form label,.view-area :is(.setting-panel .field-label,.setting-row-title b,.hub-subtopic-select,.curriculum-filters label,.note-filter-panel label,.session-filter-label){font:var(--label);color:var(--muted)}
+.first-launch-panel .onboarding-label,.app-dialog .field-label,.hub-panel .hub-resource-form label,.view-area :is(.setting-panel .field-label,.setting-row-title b,.hub-subtopic-select,.curriculum-filters label,.note-filter-panel label){font:var(--label);color:var(--muted)}
 body .app-dialog [data-slot=dialog-title]{font:var(--title);padding-right:28px}
 body .app-dialog{gap:var(--gap);padding:var(--pad);overscroll-behavior:contain}
 body .app-dialog .dialog-form{margin-top:0;gap:8px}
@@ -151,8 +151,7 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .topic-hub .hub-subtopic-list{gap:0}
 .topic-hub .hub-subtopic-list .hub-subtopic{background:none;border:0;border-radius:0;border-top:var(--edge);padding:12px 0}
 .topic-hub .hub-subtopic-open b,.topic-hub .hub-resource b,.topic-hub .hub-note-item b{font:var(--label);color:var(--ink)}
-.topic-hub .hub-side-panel,.topic-hub .hub-resource-form,.topic-hub .hub-note-editor{background:none;border:none;padding:0;box-shadow:none;gap:12px}
-.topic-hub .hub-side-panel{align-self:start;padding:12px}
+.topic-hub .hub-resource-form,.topic-hub .hub-note-editor{background:none;border:none;padding:0;box-shadow:none;gap:12px}
 .topic-hub .hub-resource-form .primary,.topic-hub .hub-file-picker,.topic-hub .hub-actions button{font:var(--label);min-height:44px}
 .topic-hub .hub-resource-list,.topic-hub .hub-note-list{margin-top:var(--gap)}
 .app-dialog.note-dialog[data-slot=dialog-content]{width:min(620px,calc(100vw - 28px))!important}
@@ -178,7 +177,7 @@ body .shared-note-fields .note-textarea[data-slot=textarea]{min-height:clamp(160
 .settings-page .setting-panel :is(.setting-row button:not([data-slot=switch]),.backup-actions button,.import-button,.theme-choice button){min-height:40px;font:var(--label);white-space:normal}
 .settings-page .track-settings-list article{background:none;border:0;border-radius:0;border-top:var(--edge)}
 @media(min-width:760px){.topic-hub .hub-resource-layout,.topic-hub .hub-notes-layout{max-width:760px;width:100%;margin-inline:auto}.analytics .insight-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.analytics .track-progress-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:559px){.app-dialog.note-dialog[data-slot=dialog-content]{width:100%!important}.topic-hub .hub-header{grid-template-columns:1fr}.topic-hub .hub-progress{display:flex;align-items:center;gap:8px;padding:0;background:none}.topic-hub .hub-progress strong{font:var(--heading)}.topic-hub .hub-progress .hub-meter{flex:1}.topic-hub .hub-progress span{white-space:nowrap}.topic-hub .hub-side-panel{padding:0}.analytics .progress-signals{grid-template-columns:minmax(0,1fr)}.analytics .insight-grid{grid-template-columns:minmax(0,1fr)}.analytics .insight-grid>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}.analytics .insight-grid small{grid-column:1/-1}.progress-facts>div{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.progress-facts dd{text-align:right;font:var(--label)}}
+@media(max-width:559px){.app-dialog.note-dialog[data-slot=dialog-content]{width:100%!important}.topic-hub .hub-header{grid-template-columns:1fr}.topic-hub .hub-progress{display:flex;align-items:center;gap:8px;padding:0;background:none}.topic-hub .hub-progress strong{font:var(--heading)}.topic-hub .hub-progress .hub-meter{flex:1}.topic-hub .hub-progress span{white-space:nowrap}.analytics .progress-signals{grid-template-columns:minmax(0,1fr)}.analytics .insight-grid{grid-template-columns:minmax(0,1fr)}.analytics .insight-grid>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}.analytics .insight-grid small{grid-column:1/-1}.progress-facts>div{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.progress-facts dd{text-align:right;font:var(--label)}}
 
 /* Small controls stay usable when their labels wrap. */
 .plan-screen .plan-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -198,9 +197,6 @@ body .shared-note-fields .note-textarea[data-slot=textarea]{min-height:clamp(160
 .analytics .progress-heading{flex-direction:row;gap:8px;min-height:40px}
 .analytics .progress-heading .quiet-pill{min-height:36px;font:var(--meta)}
 .topic-hub .hub-overview{grid-template-columns:minmax(0,1fr)}
-.topic-hub .hub-side-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:0}
-.topic-hub .hub-side-panel :is(h3,button){font:var(--label);margin:0}
-.topic-hub .hub-side-panel button{color:var(--ink);min-height:40px}
 .topic-hub .hub-subtopic .hub-review{min-height:36px;font:var(--meta)}
 .topic-hub .hub-actions{display:flex;flex-wrap:wrap;gap:8px}
 .topic-hub .hub-actions button{flex:1 1 auto;white-space:normal}
@@ -231,7 +227,7 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .view-area .phase-progress-row .phase-progress-label{font:var(--label)}
 .view-area .phase-progress-row .phase-meter-wrap span{font:var(--meta)}
 .view-area .study-column .agenda-check:active,.view-area .plan-done:active,.view-area .week-switcher button:active{transform:scale(.98)}
-@media(max-width:430px){.home-section .agenda-card{padding:12px;gap:8px}.home-section .agenda-card .agenda-check{width:40px;height:40px;flex:none}.plan-screen .plan-session-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.plan-screen .plan-session-copy{display:contents}.plan-screen .plan-session-actions{grid-column:2;grid-row:1/3}.plan-screen .plan-session-copy .module-kicker,.plan-screen .plan-session-copy h3{grid-column:1;margin:0}.plan-screen .plan-session-meta{grid-column:1/-1}}
+@media(max-width:430px){.home-section .agenda-card{padding:12px;gap:8px}.home-section .agenda-card .agenda-check{width:40px;height:40px;flex:none}}
 
 /* PR #5 — Profile & Settings, centered header, review queue, hub self-assessment. */
 .profile-card{display:flex;align-items:center;gap:14px}
@@ -247,7 +243,6 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .about-rows small{font:var(--meta);color:var(--muted);text-align:right}
 .review-filter-link{flex:none;white-space:nowrap}
 .hub-assess{margin-top:13px;padding-top:13px;border-top:var(--edge);display:grid;gap:8px}
-.hub-assess p{font:var(--secondary-copy);color:var(--muted);margin:0}
 .hub-assess-chips{display:flex;flex-wrap:wrap;gap:8px}
 .hub-assess-chips button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:var(--label);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s ease,border-color .2s ease,color .2s ease}
 .hub-assess-chips button:hover{color:var(--ink);border-color:var(--line-strong)}
