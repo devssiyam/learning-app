@@ -100,6 +100,36 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .home-screen .home-empty>button{min-width:36px;height:36px}
 .home-section .agenda-copy .agenda-topic-link{white-space:normal;text-align:left;overflow-wrap:anywhere;color:var(--ink)}
 .study-column .focus-panel{padding:16px;gap:12px}
+.home-screen .side-track-card .side-track-stats{display:flex;justify-content:space-between;gap:8px;font:var(--meta);color:var(--muted)}
+.manage-track-list{display:grid;gap:10px}
+.manage-track{border:var(--edge);border-radius:15px;background:var(--panel);padding:12px 14px;display:grid;gap:8px}
+.manage-track.selected{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))}
+.manage-track-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.manage-track-copy{min-width:0;display:grid;gap:2px}
+.manage-track-copy b{font:var(--label);color:var(--ink)}
+.manage-track-copy small{font:var(--meta);color:var(--muted)}
+.manage-focus{height:30px;flex:none;border:1px solid var(--line-strong);border-radius:9px;background:transparent;color:var(--ink);padding:0 11px;font:var(--meta);display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.manage-focus:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line));color:var(--primary)}
+.manage-focus.is-selected{border-color:var(--primary);color:var(--primary);background:var(--accent-soft);cursor:default}
+.manage-focus:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.manage-track-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font:var(--meta);color:var(--muted);padding-top:8px;border-top:var(--edge)}
+.manage-track-details>summary::-webkit-details-marker{display:none}
+.manage-track-details>summary svg{transition:transform .15s ease}
+.manage-track-details[open]>summary svg{transform:rotate(180deg)}
+.manage-phase-list{display:grid;gap:8px;padding-top:8px}
+.manage-phase{display:grid;gap:6px}
+.manage-phase-name{font:var(--meta);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.manage-module{display:grid;gap:4px}
+.manage-module>b{font-size:11px;font-weight:620;color:var(--ink)}
+.manage-module ul{list-style:none;margin:0;padding:0;display:grid}
+.manage-topic{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.manage-topic:first-child{border-top:0}
+.manage-topic-code{font:9px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft);flex:none}
+.manage-topic-title{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.manage-topic.done .manage-topic-title{color:var(--ink)}
+.manage-topic-dot{width:6px;height:6px;border-radius:50%;margin-left:auto;flex:none}
+.manage-topic-dot.done{background:var(--green)}
+.manage-topic-dot.doing{background:var(--primary)}
 @media(max-width:859px){.home-layout,.study-column,.summary-column{display:contents}.home-screen .home-heading{order:0}.home-screen .main-track-card{order:1}.home-screen .home-section{order:2}.home-screen .behind-schedule-card{order:3}.home-screen .study-summary{order:4}.home-screen .side-track-block{order:5}.home-screen .focus-panel{order:6}}
 @media(min-width:860px){.home-layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}.study-column .focus-panel{order:6}.study-column .behind-schedule-card{order:1}.study-column .home-section{order:0}}
 
@@ -164,7 +194,6 @@ body .shared-note-fields .note-textarea[data-slot=textarea]{min-height:clamp(160
 .plan-screen .plan-session-meta .status-completed{color:var(--primary);background:var(--accent-soft)}
 .plan-screen .plan-session-meta .status-missed,.analytics .recovery-suggestion b{color:var(--warning)}
 .plan-screen .session-conflict,.app-dialog .dialog-conflict{font:var(--secondary-copy);color:var(--warning)}
-.study-summary .home-plan-metrics>span{font:var(--meta);color:var(--soft)}
 .study-summary .home-plan-metrics b{font-family:var(--mono)}
 .analytics .progress-heading{flex-direction:row;gap:8px;min-height:40px}
 .analytics .progress-heading .quiet-pill{min-height:36px;font:var(--meta)}
