@@ -291,7 +291,11 @@ try {
     await nav(4)
     assert.match(
       await p.locator('.progress-signals').innerText(),
-      /Not enough data/,
+      /Topics completed/,
+    )
+    assert.match(
+      await p.locator('.finish-forecast').innerText(),
+      /Pending/,
     )
   })
   await run('setup', async ({ p, click, goto, shot }) => {
@@ -341,8 +345,8 @@ try {
     await p.reload()
     await nav(4)
     assert.match(
-      await p.locator('.progress-signal.forecast').innerText(),
-      /Estimate based on 5 days/,
+      await p.locator('.finish-forecast').innerText(),
+      /\w{3} \d{1,2}, \d{4}/,
     )
     await p.clock.fastForward(2 * 86400000)
     await p.reload()
@@ -977,23 +981,41 @@ try {
     st = await state()
     assert.equal(st.confidence[topicId], 'understood', 'confidence persists across refresh')
     assert.equal(st.reviewNeeded[topicCode], true, 'review markers persist across refresh')
-    // Progress now shows the learner-selected revision queue, not completed topics.
+    // PR #10 removed the Next review section from Progress; the learner-selected
+    // revision queue now lives in the Syllabus "Needs review" filter + topic chips.
     await nav(4)
-    await p.waitForSelector('.review-card')
-    const rows = await p.$$eval('.review-row', (els) => els.map((e) => e.textContent))
-    assert.equal(rows.length, 2, 'queue lists the topic and the subtopic the learner marked')
-    assert(rows.join(' ').includes(topicCode), 'queue rows link to real curriculum codes')
-    // Queue rows open the real Topic Learning Hub destination.
-    await p.locator('.review-row').first().click()
-    await p.waitForSelector('.topic-hub')
-    await nav(4)
-    // The review filter in the Syllabus is reachable from the queue.
-    await text('Open review filter')
-    await p.waitForTimeout(200)
+    await p.waitForSelector('.analytics')
+    assert.equal(
+      await p.locator('.review-card, .review-row, .review-filter-link').count(),
+      0,
+      'Next review queue removed from Progress',
+    )
+    const progressH2s = await p.locator('.analytics h2').allTextContents()
+    assert.equal(progressH2s.length, 6, 'progress keeps exactly the six refined sections')
+    assert(progressH2s[5] === 'Curriculum Progress', 'curriculum section keeps its renamed heading')
+    // The marked queue is reachable through the Syllabus Status filter.
+    await nav(2)
+    await p.waitForSelector('.curriculum-tools')
     assert.equal(await p.locator('.page-name h1').textContent(), 'Syllabus')
+    await p.selectOption('.curriculum-filters select[aria-label="Filter syllabus by status"]', 'review')
+    await p.waitForTimeout(250)
     await click('.phase-trigger')
     await p.waitForTimeout(150)
+    assert((await p.locator('.topic-entry').count()) >= 1, 'review filter lists marked content')
+    const entryText = await p.locator('.topic-entry').first().innerText()
+    assert(entryText.includes(topicCode), 'filtered entry links to real curriculum codes')
     assert((await p.locator('.review-chip').count()) >= 1, 'syllabus shows review chips for marked content')
+    // Filtered entries open the real Topic Learning Hub destination.
+    await p.locator('.topic-open').first().click()
+    await p.waitForSelector('.topic-hub')
+    await nav(2)
+    await p.waitForSelector('.curriculum-tools')
+    await click('.phase-trigger')
+    await p.waitForTimeout(150)
+    assert(
+      (await p.locator('.topic-entry').count()) >= 1,
+      'review filter persists across visits',
+    )
     // Still not completed after the whole flow.
     st = await state()
     assert.notEqual(st.topics[topicCode], 'done', 'completion semantics unchanged')
