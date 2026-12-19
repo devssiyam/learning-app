@@ -1,6 +1,6 @@
 import { Checkbox } from './components/ui/checkbox'
 import { NativeSelect } from './components/ui/native-select'
-import {BookOpen,Search,Zap,ArrowRight,RotateCcw} from 'lucide-react'
+import {Zap,ArrowRight} from 'lucide-react'
 import {Accordion,AccordionItem,AccordionTrigger,AccordionContent} from './components/ui/accordion'
 import {Input} from './components/ui/input'
 import {Switch} from './components/ui/switch'
@@ -10,7 +10,7 @@ import {memo} from 'react'
 
 type Status='todo'|'doing'|'done'
 type Filter='all'|'todo'|'doing'|'done'|'review'
-type Props={phases:Phase[];search:string;setSearch:(s:string)=>void;includeExt:boolean;setIncludeExt:(b:boolean)=>void;status:(code:string)=>Status;subs:Record<string,boolean[]>;onSub:(code:string,index:number,value:boolean)=>void;onDone:(code:string,done:boolean)=>void;onAddNote:(code:string,title:string)=>void;dark:boolean;statusFilter:Filter;setStatusFilter:(f:Filter)=>void;reviewNeeded:Record<string,boolean>;onReview:(code:string)=>void;continueCode?:string;continueTitle:string;onContinue:()=>void;onTopicViewed:(id:string)=>void;activeTracks:string[];trackFilter:string;setTrackFilter:(id:string)=>void;onOpenTopic:(id:string)=>void}
+type Props={phases:Phase[];search:string;setSearch:(s:string)=>void;includeExt:boolean;setIncludeExt:(b:boolean)=>void;status:(code:string)=>Status;subs:Record<string,boolean[]>;onSub:(code:string,index:number,value:boolean)=>void;onDone:(code:string,done:boolean)=>void;onAddNote:(code:string,title:string)=>void;dark:boolean;statusFilter:Filter;setStatusFilter:(f:Filter)=>void;reviewNeeded:Record<string,boolean>;onReview:(code:string)=>void;onTopicViewed:(id:string)=>void;activeTracks:string[];trackFilter:string;setTrackFilter:(id:string)=>void;onOpenTopic:(id:string)=>void}
 const EMPTY_CHECKED:boolean[]=[]
 export default function CurriculumScreen(p:Props){
  const needsReview=(code:string)=>{const t=p.phases.flatMap(ph=>ph.modules.flatMap(m=>m.topics)).find(topic=>topic.code===code);return Boolean(p.reviewNeeded[code]||t?.subtopics.some((_,i)=>p.reviewNeeded[t.subtopicIds?.[i]||`${t.id}:subtopic:${i+1}`]))}
@@ -20,13 +20,7 @@ export default function CurriculumScreen(p:Props){
  const belongs=(phase:Phase)=>p.trackFilter==='all'||p.trackFilter===trackFor(phase)
  const trackLabels:[string,string][]=[['fullstack','Main · Full-Stack'],['dsa','DSA'],['generative-ai','Generative AI'],['system-design','System Design'],['career','Career & Practice']]
  const shown=p.phases.filter(x=>!x.extension||p.includeExt).filter(belongs).filter(searchMatch).filter(ph=>ph.modules.some(m=>m.topics.some(t=>matches(t.code))))
- const includedPhases=p.phases.filter(x=>!x.extension||p.includeExt).filter(belongs)
- const visible=includedPhases.flatMap(ph=>ph.modules.flatMap(m=>m.topics))
- const moduleCount=includedPhases.reduce((sum,phase)=>sum+phase.modules.length,0)
- const complete=visible.filter(t=>p.status(t.code)==='done').length
  return <section className="page-stack">
-  <button className="continue-topic-card" type="button" onClick={p.onContinue}><span className="continue-topic-icon"><RotateCcw size={17}/></span><span><small>Continue learning</small><b>{p.continueTitle||'Start your first topic'}</b><em>{p.continueCode?`Topic ${p.continueCode}`: 'Begin with your next unfinished topic'}</em></span><ArrowRight size={17}/></button>
-  <div className="syllabus-summary-row"><span>{visible.length} topics <i/> {includedPhases.length} phases <i/> {moduleCount} modules <i/> {complete} complete</span></div>
   <div className="curriculum-tools"><SearchField className="curr-search" aria-label="Filter curriculum" placeholder="Find a phase, module, or topic…" value={p.search} onChange={p.setSearch}/><div className="curriculum-filters"><label>Track<NativeSelect aria-label="Filter syllabus by track" value={p.trackFilter} onChange={e=>p.setTrackFilter(e.target.value)}><option value="all">All active tracks</option>{trackLabels.map(([id,label])=><option key={id} value={id}>{label}{p.activeTracks.includes(id)?' · Active':' · Paused'}</option>)}</NativeSelect></label><label>Status<NativeSelect aria-label="Filter syllabus by status" value={p.statusFilter} onChange={e=>p.setStatusFilter(e.target.value as Filter)}><option value="all">All topics</option><option value="todo">Not started</option><option value="doing">In progress</option><option value="done">Done</option><option value="review">Needs review</option></NativeSelect></label><div className="ext-toggle"><Switch checked={p.includeExt} onCheckedChange={p.setIncludeExt} aria-label="Extensions" size="sm"/> Extensions</div></div></div>
   <Accordion className="curriculum-accordion" type="multiple">
    <div className="phase-list">{shown.map(phase=>{const phaseTopics=phase.modules.flatMap(m=>m.topics).filter(t=>matches(t.code));const done=phaseTopics.filter(t=>p.status(t.code)==='done').length;return <AccordionItem key={phase.num} value={`phase-${phase.num}`} className="phase-accordion-item">

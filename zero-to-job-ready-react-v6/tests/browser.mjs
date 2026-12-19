@@ -397,7 +397,7 @@ try {
       await nav(2)
       await click('.phase-trigger')
       await check('syll')
-      await click('.continue-topic-card')
+      await click('.topic-open')
       await check('topic')
       await click('[role=tab]:has-text("Resources")')
       await check('resources')
