@@ -84,7 +84,7 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .home-screen .main-track-card>.track-progress{margin:0 0 4px}
 .home-screen .track-next-milestone button{justify-content:space-between;padding-inline:16px;font:var(--label);overflow-wrap:anywhere}
 .home-screen .track-next-milestone button span{font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
-.study-summary,.progress-facts{padding:var(--pad);border:var(--edge);border-radius:var(--radius);background:var(--panel)}
+.study-summary{padding:var(--pad);border:var(--edge);border-radius:var(--radius);background:var(--panel)}
 .study-summary .home-metrics{gap:8px;margin:16px 0}
 .study-summary :is(.home-metrics .metric-tile,.home-plan-metrics>div){border:0!important;background:none!important;padding:0;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
 .study-summary .home-metrics .metric-tile{display:block}
@@ -162,8 +162,7 @@ body .shared-note-fields .note-textarea[data-slot=textarea]{min-height:clamp(160
 .analytics .progress-heading{display:flex;align-items:center;justify-content:space-between;margin:0}
 .analytics .progress-signal{background:var(--panel);box-shadow:none}
 .analytics .progress-signal.current{background:var(--panel-2)}
-.analytics .progress-signal strong{font:var(--section);letter-spacing:-.025em}
-.analytics .current strong{font:var(--metric)}
+.analytics .progress-signal strong{font:var(--metric);letter-spacing:-.03em}
 .analytics .progress-signal>span,.analytics .insight-grid span,.progress-facts dt{font:var(--label);color:var(--muted)}
 .analytics .insight-grid small,.progress-facts small{font:var(--meta);color:var(--soft)}
 .analytics .insight-grid b{font:var(--section)}
@@ -308,3 +307,79 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .app-dialog.note-dialog .secondary-dialog-button:hover{background:var(--panel-2);border-color:color-mix(in srgb,var(--accent) 38%,var(--line-strong));color:var(--ink)}
 .app-dialog.note-dialog .secondary-dialog-button:active{transform:translateY(1px)}
 .app-dialog.note-dialog .secondary-dialog-button:focus-visible,.app-dialog.note-dialog .black-action:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+/* ===== PR #10 — Progress screen refinement (presentation only) ===== */
+
+/* §3 Overview: two prominent metrics, compact scope lines. */
+.analytics .progress-signals{gap:var(--gap)}
+.analytics .progress-signal{gap:8px}
+.analytics .progress-signal p{font-size:11.5px;line-height:1.45}
+.analytics .progress-signal strong{font-variant-numeric:tabular-nums}
+.analytics .progress-signal.tracks strong{color:var(--accent)}
+
+/* §4 Recent activity: compact, readable rows (real toggle/menu behavior kept). */
+.recent-activity-section .session-row{min-height:56px;gap:11px}
+.recent-activity-section .session-done .session-copy b{text-decoration:none;color:var(--ink)}
+.recent-activity-section .session-copy b{font-size:12px}
+.recent-activity-section .session-copy span{font-size:10.5px}
+
+/* §5 Finish Forecast: date (or Pending) as the single prominent value. */
+.finish-forecast .forecast-card{padding:18px 20px}
+.forecast-card strong{font:var(--metric);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+
+/* §6 Weekly focus chart — actual Focus Timer minutes by calendar day. */
+.focus-chart{border:1px solid var(--line);border-radius:19px;background:var(--panel);padding:16px 16px 12px;box-shadow:var(--shadow)}
+.focus-chart-body{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px}
+.focus-chart-scale{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;height:168px;font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.focus-chart-plot{position:relative;height:168px;min-height:168px}
+.focus-chart-grid{position:absolute;inset:0;pointer-events:none}
+.focus-chart-grid i{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.focus-chart-grid i:nth-child(1){top:0}
+.focus-chart-grid i:nth-child(2){top:50%}
+.focus-chart-grid i:nth-child(3){bottom:0}
+.focus-chart-bars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.focus-chart-col{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.focus-chart-bar{width:min(56%,26px);min-height:3px;padding:0;border:0;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--secondary) 72%,var(--panel));cursor:default;transition:filter .15s ease}
+.focus-chart-bar:hover{filter:brightness(1.12)}
+.focus-chart-bar.is-today{background:var(--accent)}
+.focus-chart-bar.is-zero{background:var(--line-strong);border-radius:3px}
+.focus-chart-bar.is-zero.is-today{background:var(--accent)}
+.focus-chart-bar:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.focus-chart-tip{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:9px;padding:4px 9px;font-size:10.5px;color:var(--ink);white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
+.focus-chart-labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px;padding-left:42px;font-size:10px;color:var(--muted);text-align:center}
+.focus-chart-labels span.is-today{color:var(--accent);font-weight:750}
+.focus-chart-empty{border:1px dashed var(--line-strong);border-radius:19px;padding:30px 16px;text-align:center;font-size:11.5px;color:var(--muted)}
+@media(max-width:480px){
+  .focus-chart{padding:14px 12px 10px}
+  .focus-chart-body{grid-template-columns:28px minmax(0,1fr);gap:6px}
+  .focus-chart-scale{height:150px;font-size:9px}
+  .focus-chart-plot{height:150px;min-height:150px}
+  .focus-chart-bars{gap:4px}
+  .focus-chart-labels{padding-left:34px;gap:4px;font-size:9.5px}
+}
+
+/* §7 Track Progress: Main Track primary, Side Tracks secondary. */
+.track-groups{display:grid;gap:16px}
+.track-group{display:grid;gap:8px;min-width:0}
+.track-group-label{font-size:10px;letter-spacing:.12em;font-weight:750;text-transform:uppercase;color:var(--muted)}
+.track-group-cards{display:grid;gap:9px;min-width:0}
+.track-card{display:grid;gap:9px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);min-width:0}
+.track-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.track-card-top b{font-size:13px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-card-top strong{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.track-card-main{background:var(--panel-2);padding:16px 18px;border-radius:18px}
+.track-card-main .track-card-top b{font-size:14.5px}
+.track-card-main .track-card-top strong{font-size:19px}
+.track-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;row-gap:6px;min-width:0}
+.track-card-bottom small{font-size:11px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-continue{flex:none}
+.track-card .track-progress{height:7px;background:color-mix(in srgb,var(--muted) 15%,transparent)}
+.track-group-side .track-group-cards{gap:7px}
+.track-card-side{padding:11px 14px;gap:7px}
+.track-card-side .track-card-top b{font-size:12px}
+.track-card-side .track-card-top strong{font-size:13px}
+@media(max-width:480px){
+  .track-card-main{padding:14px 15px}
+  .track-card-main .track-card-top b{font-size:13.5px}
+  .track-card-main .track-card-top strong{font-size:17px}
+}
