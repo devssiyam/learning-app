@@ -47,7 +47,7 @@ body .mobile-nav button:active{transform:scale(.98)}
 body .mobile-nav button svg{width:19px;height:19px}
 .view-area :is(.section-heading,.setting-head,.hub-section-head,.plan-day-header,.progress-heading) h2,
 .view-area :is(.side-track-heading,.focus-head) h3,.study-summary h2 {font:var(--section);letter-spacing:-.025em;margin:0}
-.view-area :is(.module-head h3,.agenda-topic-link,.note-card h3,.track-progress-list b,.plan-session-copy h3,.continue-topic-card b) {font:var(--heading);letter-spacing:-.015em}
+.view-area :is(.module-head h3,.agenda-topic-link,.note-card h3,.track-progress-list b,.plan-session-copy h3) {font:var(--heading);letter-spacing:-.015em}
 .view-area :is(.section-heading p,.setting-head p,.hub-panel p,.note-card p,.privacy-note,.progress-signal p,.hub-empty span),.first-launch-panel :is(.local-only-note,.step-description){font:var(--secondary-copy);color:var(--muted)}
 .view-area :is(.section-heading p,.setting-head p):empty{display:none}
 .view-area :is(.setting-panel,.hub-panel,.side-track-block,.progress-signal,.note-card){padding:var(--pad)}
@@ -134,9 +134,7 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 @media(min-width:860px){.home-layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}.study-column .focus-panel{order:6}.study-column .behind-schedule-card{order:1}.study-column .home-section{order:0}}
 
 /* Reading and writing surfaces */
-.view-area .continue-topic-card {padding:var(--pad);background:var(--panel-2);border:var(--edge);box-shadow:none}
-.view-area .continue-topic-card small,.view-area .continue-topic-card em,.view-area .syllabus-summary-row span{font:var(--meta);letter-spacing:normal;text-transform:none;color:var(--muted)}
-.view-area .curriculum-tools{gap:12px;align-items:end}
+.view-area .curriculum-tools{gap:14px;align-items:end}
 .view-area .curriculum-tools .curr-search,.notes-screen .note-search {background:none;border:none;padding:0}
 .view-area .phase-list,.view-area .settings-sections,.view-area .notes-grid,.analytics .progress-signals{gap:var(--gap)}
 .view-area .phase-title b{font:var(--heading)}
@@ -264,3 +262,49 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :root[data-theme] body .mobile-nav{background:color-mix(in srgb,var(--panel) 90%,transparent)}
 }
+
+/* ===== PR #9 — Syllabus & Notes UI refinement (presentation only) ===== */
+
+/* §3 Syllabus: keep the Track selector distinct without extra chrome. */
+.view-area .curriculum-filters>label:first-child{color:var(--ink);font-weight:650}
+.view-area .curriculum-filters>label:first-child select{border-color:color-mix(in srgb,var(--accent) 32%,var(--line-strong))}
+
+/* §5a Notes — All notes / By topic view tabs: balanced, readable, clear selected state. */
+.view-area .notes-view-tabs{gap:8px}
+.view-area .notes-view-tabs button{min-height:40px;padding:0 14px;border-radius:12px;font-size:12px;font-weight:650;letter-spacing:.01em}
+.view-area .notes-view-tabs button.active{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 42%,transparent);font-weight:700}
+
+/* §5b Notes — filter panel: Track and Topic get room for full names; five filters stay visible. */
+.view-area .note-filter-panel{gap:9px;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr)}
+@media(max-width:620px){.view-area .note-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container app-phone (max-width:620px){.view-area .note-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.view-area .note-filter-panel select{font-size:11px;padding:0 10px}
+
+/* §5c Notes — browse tree: Track → Module → Topic hierarchy without compressed names. */
+.view-area .notes-browse-tree{gap:11px}
+.view-area .notes-browse-track>summary,.view-area .notes-browse-module>summary{flex-wrap:wrap;row-gap:4px;column-gap:8px}
+.view-area .notes-browse-track>summary>b{min-width:0;white-space:normal;font-size:12px;font-weight:680;line-height:1.4}
+.view-area .notes-browse-module>summary>span{min-width:0;white-space:normal}
+.view-area .notes-browse-topic>button:first-child{align-items:flex-start}
+.view-area .notes-browse-topic>button:first-child>span{min-width:0}
+.view-area .notes-browse-topic b{white-space:normal;line-height:1.4}
+.view-area .notes-browse-topic small{white-space:normal}
+
+/* §6 Notes — note cards: deliberate spacing, readable hierarchy, compact. */
+.view-area .notes-grid{gap:16px}
+@media(min-width:1200px){.view-area .notes-grid{gap:20px}}
+.view-area .note-card{padding:18px}
+.view-area .note-card h3{margin:14px 0 7px;line-height:1.3}
+.view-area .note-card>p{line-height:1.6}
+.view-area .note-top{gap:8px}
+.view-area .note-footer{padding-top:14px;font:var(--meta);flex-wrap:wrap;row-gap:4px}
+.view-area .note-footer span{white-space:normal}
+.view-area .note-footer>small{flex:none;margin-left:auto}
+
+/* §8 Notes — editor footer: filled Save, outlined Cancel, matched dimensions. */
+.app-dialog.note-dialog .dialog-actions{gap:10px;margin-top:20px}
+.app-dialog.note-dialog .dialog-actions>*{height:44px!important;min-height:44px!important;padding:0 18px!important;border-radius:12px!important;font-size:12px!important;font-weight:660!important;letter-spacing:.01em}
+.app-dialog.note-dialog .secondary-dialog-button{background:var(--panel);border:1px solid var(--line-strong);color:var(--ink);box-shadow:none}
+.app-dialog.note-dialog .secondary-dialog-button:hover{background:var(--panel-2);border-color:color-mix(in srgb,var(--accent) 38%,var(--line-strong));color:var(--ink)}
+.app-dialog.note-dialog .secondary-dialog-button:active{transform:translateY(1px)}
+.app-dialog.note-dialog .secondary-dialog-button:focus-visible,.app-dialog.note-dialog .black-action:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
