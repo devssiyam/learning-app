@@ -204,3 +204,30 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .view-area .phase-progress-row .phase-meter-wrap span{font:var(--meta)}
 .view-area .study-column .agenda-check:active,.view-area .plan-done:active,.view-area .week-switcher button:active{transform:scale(.98)}
 @media(max-width:430px){.home-section .agenda-card{padding:12px;gap:8px}.home-section .agenda-card .agenda-check{width:40px;height:40px;flex:none}.plan-screen .plan-session-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.plan-screen .plan-session-copy{display:contents}.plan-screen .plan-session-actions{grid-column:2;grid-row:1/3}.plan-screen .plan-session-copy .module-kicker,.plan-screen .plan-session-copy h3{grid-column:1;margin:0}.plan-screen .plan-session-meta{grid-column:1/-1}}
+
+/* PR #5 — Profile & Settings, centered header, review queue, hub self-assessment. */
+.profile-card{display:flex;align-items:center;gap:14px}
+.profile-avatar{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent);font:600 16px/1 var(--display);letter-spacing:.02em}
+.profile-identity{min-width:0;display:grid;gap:3px}
+.profile-identity h2{font:var(--heading);color:var(--ink);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-identity p{font:var(--meta);color:var(--muted);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-method-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.about-rows{display:grid;gap:8px}
+.about-rows>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-top:8px;border-top:var(--edge)}
+.about-rows>div:first-child{border-top:0;padding-top:0}
+.about-rows b{font:var(--label);color:var(--ink)}
+.about-rows small{font:var(--meta);color:var(--muted);text-align:right}
+.review-filter-link{flex:none;white-space:nowrap}
+.hub-assess{margin-top:13px;padding-top:13px;border-top:var(--edge);display:grid;gap:8px}
+.hub-assess p{font:var(--secondary-copy);color:var(--muted);margin:0}
+.hub-assess-chips{display:flex;flex-wrap:wrap;gap:8px}
+.hub-assess-chips button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:var(--label);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.hub-assess-chips button:hover{color:var(--ink);border-color:var(--line-strong)}
+.hub-assess-chips button.selected{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--ink)}
+/* Centered header at every mobile width: title size and action size are budgeted
+   together so LEFT | CENTER | RIGHT never collides or overflows (measured per band). */
+@media(max-width:340px){body .topbar .page-name h1{font-size:13px}.topbar-left .top-back{width:34px;height:34px}.topbar{gap:8px}.top-icon,.profile-trigger{width:26px!important;height:26px!important;min-width:26px!important}}
+@media(min-width:341px) and (max-width:369px){body .topbar .page-name h1{font-size:14px}.top-icon,.profile-trigger{width:28px!important;height:28px!important;min-width:28px!important}}
+@media(min-width:370px) and (max-width:400px){body .topbar .page-name h1{font-size:15px}.top-icon,.profile-trigger{width:32px!important;height:32px!important;min-width:32px!important}}
+@media(min-width:401px) and (max-width:480px){body .topbar .page-name h1{font-size:18px}.top-icon,.profile-trigger{width:34px!important;height:34px!important;min-width:34px!important}}
+@media(min-width:481px) and (max-width:600px){body .topbar .page-name h1{font-size:18px}}

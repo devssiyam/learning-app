@@ -76,7 +76,8 @@ try {
         }
       }
       await click('.profile-trigger')
-      await text('Sign in')
+      await p.waitForSelector('.settings-page')
+      await text('Sign-in options')
       for (let i = 0; i < 2; i++)
         await p.locator('.auth-provider').nth(i).click()
       await text('Admin')
@@ -90,6 +91,7 @@ try {
       await esc()
       console.log('demo auth')
       await p.waitForTimeout(2700)
+      await nav(0)
       await click('.track-next-milestone button')
       await click('.hub-subtopic-check')
       assert.equal(
@@ -165,10 +167,8 @@ try {
       console.log('focus logged')
       await click('.profile-trigger')
       dl = p.waitForEvent('download')
-      await text('Export backup')
+      await text('Export JSON backup')
       await (await dl).saveAs(path.join(output, 'backup.json'))
-      await click('.profile-trigger')
-      await text('Settings')
       await text('Review progress reset')
       await text('Keep my data')
       assert(Object.keys((await state()).topics).length)
@@ -186,7 +186,7 @@ try {
       await p.waitForSelector('.welcome-copy')
       await click('.skip-setup-link')
       await click('.profile-trigger')
-      await text('Settings')
+      await p.waitForSelector('.settings-page')
       await p
         .locator('.import-button input')
         .setInputFiles(path.join(output, 'backup.json'))
@@ -414,8 +414,8 @@ try {
       await check('alerts')
       await esc()
       await click('.profile-trigger')
+      await p.waitForSelector('.settings-page')
       await check('profile')
-      await text('Settings')
       await check('settings')
       await text('Review progress reset')
       await check('reset')
@@ -619,6 +619,10 @@ try {
       },
       topics: { '1.1.1': 'done', '9.9.9': 'yes' },
       reviewNeeded: {},
+      confidence: {
+        'topic-b4489546-7225-4c9f-8477-bb768a775538': 'understood',
+        'bogus-confidence': 'sure',
+      },
       subs: {},
       subtopicProgress: {},
       sessions: [
@@ -673,7 +677,7 @@ try {
     const file = path.join(output, 'engine-backup.json')
     fs.writeFileSync(file, JSON.stringify(backup))
     await click('.profile-trigger')
-    await text('Settings')
+    await p.waitForSelector('.settings-page')
     await p.locator('.import-button input').setInputFiles(file)
     await p.waitForTimeout(500)
     const restored = await state()
@@ -699,6 +703,16 @@ try {
     // Topic status values are restricted to the app's own vocabulary.
     assert.equal(restored.topics['1.1.1'], 'done')
     assert.equal(restored.topics['9.9.9'], undefined)
+    // Self-assessment confidence is additive: valid entries restore, invalid values drop.
+    assert.equal(
+      restored.confidence['topic-b4489546-7225-4c9f-8477-bb768a775538'],
+      'understood',
+    )
+    assert.equal(
+      restored.confidence['bogus-confidence'],
+      undefined,
+      'invalid confidence values must be dropped',
+    )
     // Session hardening: invalid durations, times and dates repaired; no data dropped.
     assert.equal(restored.sessions.length, 3)
     const bad = restored.sessions.find((s) => s.title === 'Bad values')
@@ -734,6 +748,7 @@ try {
     // to the current 9-month default without losing data.
     const legacy = {
       ...backup,
+      confidence: undefined,
       profile: {
         ...backup.profile,
         startDate: '2026-01-01',
@@ -749,7 +764,7 @@ try {
     const legacyFile = path.join(output, 'engine-legacy-backup.json')
     fs.writeFileSync(legacyFile, JSON.stringify(legacy))
     await click('.profile-trigger')
-    await text('Settings')
+    await p.waitForSelector('.settings-page')
     await p.locator('.import-button input').setInputFiles(legacyFile)
     await p.waitForTimeout(500)
     const legacyState = await state()
@@ -758,7 +773,229 @@ try {
       '2026-10-01',
       'legacy 7-month target must migrate to the 9-month default',
     )
+    assert.deepEqual(
+      legacyState.confidence,
+      {},
+      'pre-confidence backups restore with an empty confidence map',
+    )
     console.log('persistence hardening + legacy format')
+  })
+
+  await run('profile-settings', async ({ p, click, text, esc, goto, shot, state }) => {
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await text('Start demo')
+    for (let i = 0; i < 3; i++) await click('.onboarding-next')
+    await p.waitForTimeout(600)
+    // The profile icon opens a dedicated screen — never a dropdown or popover.
+    await click('.profile-trigger')
+    await p.waitForSelector('.settings-page')
+    assert.equal(await p.locator('.page-name h1').textContent(), 'Profile & Settings')
+    assert.equal(await p.locator('.profile-menu').count(), 0, 'profile dropdown must be gone')
+    // Every supported settings group exists exactly where the app implements it.
+    for (const heading of ['Account', 'Learning preferences', 'Study preferences', 'Appearance & accessibility', 'Data & storage', 'Danger Zone', 'About']) {
+      assert((await p.locator('.setting-head h2', { hasText: heading }).count()) >= 1, `missing settings group: ${heading}`)
+    }
+    // No notifications settings — notifications are not implemented as settings.
+    assert.equal(await p.getByRole('heading', { name: 'Notifications' }).count(), 0)
+    // Profile header shows real app data: editing the display name persists and feeds the initials.
+    await p.fill('#profileName', 'Ada Lovelace')
+    await p.waitForTimeout(200)
+    assert.equal((await state()).profile.name, 'Ada Lovelace')
+    assert.equal((await p.locator('.profile-avatar').textContent()).trim(), 'AL')
+    // About carries the real app version from package.json.
+    assert((await p.locator('.about-rows').textContent()).includes('0.6.0'))
+    // Appearance control flips and persists the theme.
+    const themeBefore = (await state()).theme
+    await p.locator('.theme-choice button[aria-pressed="false"]').click()
+    await p.waitForTimeout(200)
+    assert.notEqual((await state()).theme, themeBefore, 'theme choice must persist')
+    // Sign-in options and Admin access keep working from the canonical screen.
+    await text('Sign-in options')
+    await p.waitForSelector('.auth-provider')
+    await esc()
+    await text('Admin access')
+    await p.waitForSelector('#adminEmail')
+    await esc()
+    // Export backup lives here too.
+    assert.equal(await p.locator('.backup-actions button', { hasText: 'Export JSON backup' }).count(), 1)
+    assert.equal(await p.locator('.import-button').count(), 1)
+    // Back navigation returns to the screen the learner came from.
+    await click('.top-back')
+    await p.waitForTimeout(150)
+    assert.equal(await p.locator('.page-name h1').textContent(), 'Home')
+    await shot('profile-settings')
+    console.log('canonical profile settings screen')
+  })
+
+  await run('nav-dock', async ({ p, click, text, goto, shot, state }) => {
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await text('Start demo')
+    for (let i = 0; i < 3; i++) await click('.onboarding-next')
+    await p.waitForTimeout(600)
+    const labels = ['Home', 'Plan', 'Syllabus', 'Notes', 'Progress']
+    const items = await p.$$eval('.mobile-nav button', (bs) =>
+      bs.map((b) => ({
+        label: b.querySelector('span')?.textContent,
+        active: b.classList.contains('active'),
+        w: b.getBoundingClientRect().width,
+        iconTop: b.querySelector('svg').getBoundingClientRect().top,
+        labelTop: b.querySelector('span').getBoundingClientRect().top,
+      })),
+    )
+    assert.equal(items.length, 5, 'exactly five navigation items')
+    assert.deepEqual(items.map((i) => i.label), labels, 'nav labels and order preserved')
+    assert(items.every((i) => i.iconTop < i.labelTop), 'icon renders above label')
+    const ws = items.map((i) => i.w)
+    assert(Math.max(...ws) - Math.min(...ws) < 1.5, 'five equal-width items')
+    // Strictly no Plus button, FAB, or sixth destination in the dock.
+    assert.equal(await p.locator('.mobile-nav svg.lucide-plus').count(), 0, 'no Plus icon in the dock')
+    assert.equal(await p.locator('.mobile-nav button').count(), 5, 'no sixth dock item')
+    // Moving active pill: starts at Home, animates to the selected item.
+    const pillHome = await p.$eval('.mobile-nav-pill', (el) => getComputedStyle(el).transform)
+    assert.equal(pillHome, 'matrix(1, 0, 0, 1, 0, 0)')
+    await p.locator('.mobile-nav button').nth(2).click()
+    await p.waitForTimeout(450)
+    const pillSyllabus = await p.$eval('.mobile-nav-pill', (el) => getComputedStyle(el).transform)
+    assert.notEqual(pillSyllabus, pillHome, 'pill must move with the active item')
+    assert(await p.locator('.mobile-nav button').nth(2).evaluate((el) => el.classList.contains('active')))
+    assert(!(await p.locator('.mobile-nav button').nth(0).evaluate((el) => el.classList.contains('active'))))
+    // Profile round-trip: no dock item is active while Profile & Settings is open; pill hides and restores.
+    await click('.profile-trigger')
+    await p.waitForSelector('.settings-page')
+    assert.equal(await p.$eval('.mobile-nav-pill', (el) => getComputedStyle(el).opacity), '0', 'pill hidden off-dock')
+    await click('.top-back')
+    await p.waitForTimeout(200)
+    assert(await p.locator('.mobile-nav button').nth(2).evaluate((el) => el.classList.contains('active')), 'active state survives the settings round-trip')
+    // Refresh: active state always matches the loaded route.
+    await p.reload()
+    await p.waitForTimeout(500)
+    assert(await p.locator('.mobile-nav button').nth(0).evaluate((el) => el.classList.contains('active')), 'refresh lands on Home with Home active')
+    assert.equal(await p.$eval('.mobile-nav-pill', (el) => getComputedStyle(el).transform), 'matrix(1, 0, 0, 1, 0, 0)')
+    // 320px: every label stays readable and the page never scrolls sideways.
+    await p.setViewportSize({ width: 320, height: 844 })
+    await p.waitForTimeout(250)
+    const clipped = await p.$$eval('.mobile-nav button span', (spans) => spans.map((s) => s.scrollWidth > s.clientWidth + 1))
+    assert(clipped.every((c) => !c), 'all five labels fit at 320px')
+    assert(!(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), 'no horizontal scroll at 320px')
+    await shot('nav-dock-320')
+    console.log('five-item floating dock')
+  })
+
+  await run('header-centering', async ({ p, click, nav, goto, shot, state }) => {
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await click('text=Start demo')
+    for (let i = 0; i < 3; i++) await click('.onboarding-next')
+    await p.waitForTimeout(600)
+    const measure = () =>
+      p.evaluate(() => {
+        const tb = document.querySelector('.topbar').getBoundingClientRect()
+        const t = document.querySelector('.page-name h1').getBoundingClientRect()
+        return {
+          delta: Math.round((t.left + t.width / 2) - (tb.left + tb.width / 2)),
+          title: document.querySelector('.page-name h1').textContent,
+          overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        }
+      })
+    // Mobile: every primary screen stays exactly centered.
+    for (let i = 0; i < 5; i++) {
+      await nav(i)
+      await p.waitForTimeout(80)
+      const m = await measure()
+      assert(Math.abs(m.delta) < 1, `mobile title "${m.title}" is off-center by ${m.delta}px`)
+      assert(!m.overflowX, `mobile ${m.title} overflows horizontally`)
+    }
+    await click('.profile-trigger')
+    await p.waitForSelector('.settings-page')
+    let m = await measure()
+    assert(Math.abs(m.delta) < 1, 'mobile Profile & Settings title off-center')
+    assert.equal(m.title, 'Profile & Settings')
+    await click('.top-back')
+    // Desktop: same three-region header with unequal side controls.
+    await p.setViewportSize({ width: 1280, height: 800 })
+    await p.waitForTimeout(200)
+    for (let i = 0; i < 5; i++) {
+      await nav(i)
+      await p.waitForTimeout(80)
+      const dm = await measure()
+      assert(Math.abs(dm.delta) < 1, `desktop title "${dm.title}" is off-center by ${dm.delta}px`)
+      assert(!dm.overflowX, `desktop ${dm.title} overflows horizontally`)
+    }
+    await click('.profile-trigger')
+    await p.waitForSelector('.settings-page')
+    m = await measure()
+    assert(Math.abs(m.delta) < 1, 'desktop Profile & Settings title off-center')
+    await shot('header-centering-desktop')
+    console.log('centered header on all primary screens')
+  })
+
+  await run('review-queue', async ({ p, click, text, nav, goto, shot, state }) => {
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await text('Start demo')
+    for (let i = 0; i < 3; i++) await click('.onboarding-next')
+    await p.waitForTimeout(600)
+    // Open a real topic from Home and mark it for review.
+    await click('.track-next-milestone button')
+    await p.waitForSelector('.topic-hub')
+    let st = await state()
+    const topicId = st.lastViewedTopicId
+    assert(topicId, 'hub records the viewed topic')
+    await p.locator('.hub-actions button').filter({ hasText: 'Mark for review' }).click()
+    await p.waitForTimeout(150)
+    st = await state()
+    const topicCode = Object.keys(st.reviewNeeded).find((k) => !k.includes(':subtopic:'))
+    assert(topicCode, 'topic review marker stored')
+    assert.notEqual(st.topics[topicCode], 'done', 'review must never complete a topic')
+    // Optional self-assessment: learner-reported only.
+    await p.locator('.hub-assess-chips button').nth(1).click() // Needs review
+    await p.waitForTimeout(150)
+    st = await state()
+    assert.equal(st.confidence[topicId], 'needs-review', 'confidence is stored')
+    assert.equal(st.reviewNeeded[topicCode], true, 'needs-review assessment links into the review marker')
+    await p.locator('.hub-assess-chips button').nth(0).click() // Understood
+    await p.waitForTimeout(150)
+    st = await state()
+    assert.equal(st.confidence[topicId], 'understood')
+    assert.notEqual(st.topics[topicCode], 'done', 'assessment must not auto-complete the topic')
+    assert.equal(st.sessions.filter((s) => s.actualMinutes > 0).length, 0, 'assessment must not add study time')
+    // Re-mark the topic, then mark one subtopic for revision too.
+    await p.locator('.hub-actions button').filter({ hasText: 'Mark for review' }).click()
+    await p.locator('.hub-review').first().click()
+    await p.waitForTimeout(150)
+    st = await state()
+    const subKeys = Object.keys(st.reviewNeeded).filter((k) => k.includes(':subtopic:'))
+    assert.equal(subKeys.length, 1, 'subtopic review marker stored')
+    // Self-assessment survives a refresh; backup export keeps it (state is on the AppState).
+    await p.reload()
+    await p.waitForTimeout(500)
+    st = await state()
+    assert.equal(st.confidence[topicId], 'understood', 'confidence persists across refresh')
+    assert.equal(st.reviewNeeded[topicCode], true, 'review markers persist across refresh')
+    // Progress now shows the learner-selected revision queue, not completed topics.
+    await nav(4)
+    await p.waitForSelector('.review-card')
+    const rows = await p.$$eval('.review-row', (els) => els.map((e) => e.textContent))
+    assert.equal(rows.length, 2, 'queue lists the topic and the subtopic the learner marked')
+    assert(rows.join(' ').includes(topicCode), 'queue rows link to real curriculum codes')
+    // Queue rows open the real Topic Learning Hub destination.
+    await p.locator('.review-row').first().click()
+    await p.waitForSelector('.topic-hub')
+    await nav(4)
+    // The review filter in the Syllabus is reachable from the queue.
+    await text('Open review filter')
+    await p.waitForTimeout(200)
+    assert.equal(await p.locator('.page-name h1').textContent(), 'Syllabus')
+    await click('.phase-trigger')
+    await p.waitForTimeout(150)
+    assert((await p.locator('.review-chip').count()) >= 1, 'syllabus shows review chips for marked content')
+    // Still not completed after the whole flow.
+    st = await state()
+    assert.notEqual(st.topics[topicCode], 'done', 'completion semantics unchanged')
+    await shot('review-queue')
+    console.log('learner-selected revision queue')
   })
 } finally {
   await browser.close()
