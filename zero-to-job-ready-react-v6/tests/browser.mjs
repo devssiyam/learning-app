@@ -62,15 +62,17 @@ try {
       const wait = () => p.waitForTimeout(550)
       await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
       await goto()
-      for (let name of ['Sign in', 'Sign up', 'Start demo']) {
+      for (let name of ['Sign in', 'Create account']) {
         await text(name)
+        await p.fill('#onboardName', 'Ada Lovelace')
+        await click('.onboarding-next')
         await click('.onboarding-next')
         await click('.onboarding-next')
         await click('.onboarding-next')
         await wait()
         assert((await state()).sessions.length > 0)
         console.log(name, 'onboarded')
-        if (name != 'Start demo') {
+        if (name != 'Create account') {
           await p.evaluate(() => localStorage.clear())
           await p.reload()
         }
@@ -86,7 +88,8 @@ try {
       await click('.auth-submit')
       await esc()
       await click('.profile-trigger')
-      await text('Admin access')
+      await text('Sign-in options')
+      await text('Admin')
       await p.waitForSelector('#adminEmail')
       await esc()
       console.log('demo auth')
@@ -181,6 +184,7 @@ try {
       await p
         .locator('.import-button input')
         .setInputFiles(path.join(output, 'backup.json'))
+      await click('.import-confirm')
       await wait()
       assert(Object.keys((await state()).topics).length)
       await text('Review workspace reset')
@@ -192,6 +196,7 @@ try {
       await p
         .locator('.import-button input')
         .setInputFiles(path.join(output, 'backup.json'))
+      await click('.import-confirm')
       await wait()
       await nav(0)
       await click('.track-next-milestone button')
@@ -302,7 +307,7 @@ try {
     await goto()
     for (const width of widths) {
       await p.setViewportSize({ width, height: 750 })
-      for (const step of ['welcome', 'rhythm', 'timeline', 'review']) {
+      for (const step of ['welcome', 'profile', 'learning', 'study', 'review']) {
         assert(
           await p
             .locator('.first-launch-panel')
@@ -311,9 +316,12 @@ try {
         )
         if (width === 320) await shot(step + width)
         if (step === 'welcome') await click('.welcome-choice.primary')
-        else if (step !== 'review') await click('.onboarding-next')
+        else {
+          if (step === 'profile') await p.fill('#onboardName', 'Ada')
+          if (step !== 'review') await click('.onboarding-next')
+        }
       }
-      for (let i = 0; i < 3; i++) await click('.onboarding-back')
+      for (let i = 0; i < 4; i++) await click('.onboarding-back')
     }
   })
   await run('history', async ({ p, click, text, nav, goto, state }) => {
@@ -686,6 +694,7 @@ try {
     await click('.profile-trigger')
     await p.waitForSelector('.settings-page')
     await p.locator('.import-button input').setInputFiles(file)
+    await click('.import-confirm')
     await p.waitForTimeout(500)
     const restored = await state()
     // Profile hardening: usable, consistent schedule settings.
@@ -773,6 +782,7 @@ try {
     await click('.profile-trigger')
     await p.waitForSelector('.settings-page')
     await p.locator('.import-button input').setInputFiles(legacyFile)
+    await click('.import-confirm')
     await p.waitForTimeout(500)
     const legacyState = await state()
     assert.equal(
@@ -791,23 +801,27 @@ try {
   await run('profile-settings', async ({ p, click, text, esc, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Start demo')
-    for (let i = 0; i < 3; i++) await click('.onboarding-next')
+    await text('Create account')
+    await p.fill('#onboardName', 'Ada Lovelace')
+    for (let i = 0; i < 4; i++) await click('.onboarding-next')
     await p.waitForTimeout(600)
     // The profile icon opens a dedicated screen — never a dropdown or popover.
     await click('.profile-trigger')
     await p.waitForSelector('.settings-page')
-    assert.equal(await p.locator('.page-name h1').textContent(), 'Profile & Settings')
+    assert.equal(await p.locator('.page-name h1').textContent(), 'Profile')
     assert.equal(await p.locator('.profile-menu').count(), 0, 'profile dropdown must be gone')
     // Every supported settings group exists exactly where the app implements it.
-    for (const heading of ['Account', 'Learning preferences', 'Study preferences', 'Appearance & accessibility', 'Data & storage', 'Danger Zone', 'About']) {
+    for (const heading of ['Account', 'Appearance', 'Data & Storage', 'Danger Zone', 'About']) {
       assert((await p.locator('.setting-head h2', { hasText: heading }).count()) >= 1, `missing settings group: ${heading}`)
     }
+    // Preference sections were removed from Profile (their data stays intact).
+    for (const removed of ['Learning preferences', 'Study preferences', 'Appearance & accessibility']) {
+      assert.equal(await p.locator('.setting-head h2', { hasText: removed }).count(), 0, `removed settings group still present: ${removed}`)
+    }
+    assert.equal(await p.locator('.settings-link-row').count(), 1, 'single Sign-in options entry')
     // No notifications settings — notifications are not implemented as settings.
     assert.equal(await p.getByRole('heading', { name: 'Notifications' }).count(), 0)
-    // Profile header shows real app data: editing the display name persists and feeds the initials.
-    await p.fill('#profileName', 'Ada Lovelace')
-    await p.waitForTimeout(200)
+    // Profile header shows the display name collected during onboarding.
     assert.equal((await state()).profile.name, 'Ada Lovelace')
     assert.equal((await p.locator('.profile-avatar').textContent()).trim(), 'AL')
     // About carries the real app version from package.json.
@@ -821,7 +835,8 @@ try {
     await text('Sign-in options')
     await p.waitForSelector('.auth-provider')
     await esc()
-    await text('Admin access')
+    await text('Sign-in options')
+    await text('Admin')
     await p.waitForSelector('#adminEmail')
     await esc()
     // Export backup lives here too.
@@ -838,8 +853,9 @@ try {
   await run('nav-dock', async ({ p, click, text, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Start demo')
-    for (let i = 0; i < 3; i++) await click('.onboarding-next')
+    await text('Create account')
+    await p.fill('#onboardName', 'Ada Lovelace')
+    for (let i = 0; i < 4; i++) await click('.onboarding-next')
     await p.waitForTimeout(600)
     const labels = ['Home', 'Plan', 'Syllabus', 'Notes', 'Progress']
     const items = await p.$$eval('.mobile-nav button', (bs) =>
@@ -893,8 +909,9 @@ try {
   await run('header-centering', async ({ p, click, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('text=Start demo')
-    for (let i = 0; i < 3; i++) await click('.onboarding-next')
+    await click('text=Create account')
+    await p.fill('#onboardName', 'Ada Lovelace')
+    for (let i = 0; i < 4; i++) await click('.onboarding-next')
     await p.waitForTimeout(600)
     const measure = () =>
       p.evaluate(() => {
@@ -917,8 +934,8 @@ try {
     await click('.profile-trigger')
     await p.waitForSelector('.settings-page')
     let m = await measure()
-    assert(Math.abs(m.delta) < 1, 'mobile Profile & Settings title off-center')
-    assert.equal(m.title, 'Profile & Settings')
+    assert(Math.abs(m.delta) < 1, 'mobile Profile title off-center')
+    assert.equal(m.title, 'Profile')
     await click('.top-back')
     // Desktop: same three-region header with unequal side controls.
     await p.setViewportSize({ width: 1280, height: 800 })
@@ -933,7 +950,7 @@ try {
     await click('.profile-trigger')
     await p.waitForSelector('.settings-page')
     m = await measure()
-    assert(Math.abs(m.delta) < 1, 'desktop Profile & Settings title off-center')
+    assert(Math.abs(m.delta) < 1, 'desktop Profile title off-center')
     await shot('header-centering-desktop')
     console.log('centered header on all primary screens')
   })
@@ -941,8 +958,9 @@ try {
   await run('review-queue', async ({ p, click, text, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Start demo')
-    for (let i = 0; i < 3; i++) await click('.onboarding-next')
+    await text('Create account')
+    await p.fill('#onboardName', 'Ada Lovelace')
+    for (let i = 0; i < 4; i++) await click('.onboarding-next')
     await p.waitForTimeout(600)
     // Open a real topic from Home and mark it for review.
     await click('.track-next-milestone button')
