@@ -1,0 +1,31 @@
+{
+  "rect": {
+    "x": 325,
+    "y": 399.1875,
+    "width": 32,
+    "height": 40,
+    "top": 399.1875,
+    "right": 357,
+    "bottom": 439.1875,
+    "left": 325
+  },
+  "bg": "rgba(40, 40, 44, 0.17)",
+  "radius": "3.35544e+07px",
+  "thumb": {
+    "w": "16px",
+    "h": "16px",
+    "bg": "rgb(240, 242, 246)",
+    "tr": "none"
+  },
+  "rowRect": {
+    "x": 33,
+    "y": 391.203125,
+    "width": 324,
+    "height": 55.96875,
+    "top": 391.203125,
+    "right": 357,
+    "bottom": 447.171875,
+    "left": 33
+  },
+  "label": "Optional extensions52-week path; off is the complete 39-week core."
+}

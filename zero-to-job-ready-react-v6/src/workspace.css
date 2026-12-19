@@ -42,7 +42,6 @@ body .topbar .page-name h1,.view-area .home-heading h2,.topic-hub .hub-header .t
 .sidebar .nav-link{min-height:44px;color:var(--muted)}
 .sidebar .nav-link.selected{box-shadow:none!important}
 .sidebar .side-footer,.sidebar .side-focus small{font:var(--meta)}
-body .mobile-nav{backdrop-filter:none!important; -webkit-backdrop-filter:none!important}
 body .mobile-nav button{transition:color var(--speed), background-color var(--speed)}
 body .mobile-nav button:active{transform:scale(.98)}
 body .mobile-nav button svg{width:19px;height:19px}
@@ -146,7 +145,7 @@ body .shared-note-fields .note-textarea[data-slot=textarea]{min-height:clamp(160
 .settings-page .setting-panel .setting-head{align-items:start;gap:12px;margin-bottom:16px}
 .settings-page .setting-panel .setting-head p{margin-top:4px}
 .settings-page .setting-panel :is(.setting-row b,.track-setting-top b,.setting-row-title b){font:var(--label);color:var(--ink)}
-.settings-page .setting-panel :is(.setting-row button,.backup-actions button,.import-button,.theme-choice button){min-height:40px;font:var(--label);white-space:normal}
+.settings-page .setting-panel :is(.setting-row button:not([data-slot=switch]),.backup-actions button,.import-button,.theme-choice button){min-height:40px;font:var(--label);white-space:normal}
 .settings-page .track-settings-list article{background:none;border:0;border-radius:0;border-top:var(--edge)}
 @media(min-width:760px){.topic-hub .hub-resource-layout,.topic-hub .hub-notes-layout{max-width:760px;width:100%;margin-inline:auto}.analytics .insight-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.analytics .track-progress-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:559px){.app-dialog.note-dialog[data-slot=dialog-content]{width:100%!important}.topic-hub .hub-header{grid-template-columns:1fr}.topic-hub .hub-progress{display:flex;align-items:center;gap:8px;padding:0;background:none}.topic-hub .hub-progress strong{font:var(--heading)}.topic-hub .hub-progress .hub-meter{flex:1}.topic-hub .hub-progress span{white-space:nowrap}.topic-hub .hub-side-panel{padding:0}.analytics .progress-signals{grid-template-columns:minmax(0,1fr)}.analytics .insight-grid{grid-template-columns:minmax(0,1fr)}.analytics .insight-grid>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}.analytics .insight-grid small{grid-column:1/-1}.progress-facts>div{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.progress-facts dd{text-align:right;font:var(--label)}}
@@ -231,3 +230,13 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 @media(min-width:370px) and (max-width:400px){body .topbar .page-name h1{font-size:15px}.top-icon,.profile-trigger{width:32px!important;height:32px!important;min-width:32px!important}}
 @media(min-width:401px) and (max-width:480px){body .topbar .page-name h1{font-size:18px}.top-icon,.profile-trigger{width:34px!important;height:34px!important;min-width:34px!important}}
 @media(min-width:481px) and (max-width:600px){body .topbar .page-name h1{font-size:18px}}
+
+/* ============================================================
+   PR #6 — Liquid glass dock support & single scroll context
+   ============================================================ */
+/* Clear the floating dock wherever it is visible (≤939px). */
+@media(max-width:939px){body .view-area{padding-bottom:104px!important}}
+/* Browsers without backdrop-filter get a readable, still-translucent dock. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root[data-theme] body .mobile-nav{background:color-mix(in srgb,var(--panel) 90%,transparent)}
+}
