@@ -15,7 +15,7 @@ body{color:var(--ink)}
 .device-status i{height:20px;width:86px;border-radius:20px;background:#030504;justify-self:center;box-shadow:inset 0 1px 2px rgba(255,255,255,.07)}
 .device-status .status-marks{text-align:right;font-size:10px;letter-spacing:1px}
 .app-shell{height:calc(100% - 34px);min-height:0;overflow:hidden;background:transparent;}
-.topbar{height:60px;min-height:60px;padding:0 15px;gap:0;border-bottom:1px solid var(--line);background:rgba(8,17,14,.38);backdrop-filter:blur(24px);z-index:20;}
+.topbar{height:60px;min-height:60px;padding:0 15px;gap:0;z-index:20;}
 .page-name{min-width:0;max-width:100%;text-align:center;white-space:nowrap;}
 .page-name strong{font-size:15px;letter-spacing:-.02em;font-weight:680;}
 .top-actions{gap:8px;}
@@ -63,8 +63,8 @@ h2{font-size:15px;letter-spacing:-.02em;}
 .roadmap-track i{display:block;background:linear-gradient(90deg,#5168dc,#a6b2ff);box-shadow:0 0 12px rgba(163,188,208,.35);}
 .roadmap-meta{display:flex;justify-content:space-between;color:#a1b2a8;font-size:11px;}
 .home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
-.metric-tile{min-width:0;padding:12px 10px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(243,240,233,.055),rgba(243,240,233,.018));box-shadow:inset 0 1px rgba(255,255,255,.035);}
-.metric-tile>span{display:block;font-size:11px;color:#9ba9a1;letter-spacing:.1em;white-space:nowrap;}
+.metric-tile{min-width:0;padding:12px 10px;border:1px solid var(--line);border-radius:17px;background:var(--panel-2);}
+.metric-tile>span{display:block;font-size:11px;color:var(--muted);letter-spacing:.1em;white-space:nowrap;}
 .metric-tile>b{display:block;margin-top:5px;font-size:19px;line-height:1.15;letter-spacing:-.04em;}
 .metric-tile b small{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0;}
 .home-section{display:grid;gap:10px;}
@@ -87,7 +87,7 @@ h2{font-size:15px;letter-spacing:-.02em;}
 .empty-icon{width:31px;height:31px;margin:0;}
 /* Dark-theme glass gradient for the Focus Timer card; the light theme keeps the token-based surface from index.css. */
 :root[data-theme="dark"] .focus-panel{padding:15px 16px!important;border:1px solid rgba(243,240,233,.11)!important;border-radius:20px!important;background:linear-gradient(125deg,rgba(44,44,48,.45),rgba(17,28,22,.68))!important;}
-.focus-head p,.focus-caption{display:none!important;}
+.focus-head p{display:none!important;}
 .focus-head h3{font-size:12px;}
 .focus-time{font-size:30px;margin:7px 0;}
 .focus-controls{display:flex;gap:8px;}
@@ -215,12 +215,10 @@ h2{font-size:15px;letter-spacing:-.02em;}
 :root[data-theme="dark"]{--bg:#0a0c12;--panel:#131620;--panel-2:#1a1d28;--ink:#f2f4f8;--muted:#a5aab6;--soft:#777f91;--line:rgba(243,240,233,.085);--line-strong:rgba(243,240,233,.15);--accent:#a3bcd0;--accent-soft:rgba(163,188,208,.15);--green:#65d1a9}
 :root[data-theme="light"]{--bg:#f0f2f6;--panel:#f8f9fc;--panel-2:#e9ebf2;--ink:#181b25;--muted:#6e7483;--soft:#9298a7;--line:rgba(40,40,44,.1);--line-strong:rgba(40,40,44,.17);--accent:#5368d8;--accent-soft:rgba(163,188,208,.12);--green:#248f6c;--shadow:0 18px 45px -34px rgba(27,27,31,.35);--glass-white:rgba(255,255,255,.72)}
 html,body,#root{background:#07080c}
-.topbar{background:rgba(16,16,20,.38)}
 .mobile-nav{border-color:rgba(243,240,233,.11)}
 .mobile-nav button:active{background:rgba(243,240,233,.08)}
 .roadmap-head .eyebrow{color:var(--secondary)}
 .roadmap-meta{color:#a8aec0}
-.metric-tile>span{color:#a5aaba}
 .home-empty>button{background:rgba(163,188,208,.13)}
 :root[data-theme="dark"] .focus-panel{border-color:rgba(243,240,233,.13)!important;background:linear-gradient(125deg,rgba(62,62,66,.43),rgba(24,24,28,.75))!important}
 .week-switcher{background:rgba(243,240,233,.035)}
@@ -274,7 +272,7 @@ html,body,#root{background:#07080c}
 .mobile-nav button{transition:color .22s ease,background-color .22s ease,transform .18s cubic-bezier(.2,.8,.2,1);}
 .mobile-nav button:active{transform:scale(.94);}
 .mobile-nav button.active::after{transition:width .22s ease,opacity .22s ease;}
-.topbar{flex-shrink:0;backdrop-filter:blur(24px) saturate(1.15);-webkit-backdrop-filter:blur(24px) saturate(1.15);}
+.topbar{flex-shrink:0;}
 .device-status{flex-shrink:0;position:relative;z-index:21;}
 .view-area{scroll-padding-top:8px;}
 @media(max-width:480px){
@@ -363,7 +361,7 @@ button,a,input,select,textarea{touch-action:manipulation}
 .schedule-state{padding:5px 9px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:700}.schedule-state.on-track{color:#8de0bd;border-color:rgba(163,188,208,.25);background:rgba(163,188,208,.07)}.schedule-state.behind{color:#efbd88;border-color:rgba(230,167,105,.25);background:rgba(230,167,105,.07)}
 .track-progress{height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}.track-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#546bd8,#9daaff)}
 .main-track-card>.track-progress{margin:12px 0}.track-next-milestone{display:grid;gap:5px}.track-next-milestone>span{font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}.track-next-milestone>b{font-size:10px;color:#8de0bd}.track-browse{margin-top:13px;min-height:40px;padding:0 11px;border:1px solid rgba(163,188,208,.24);border-radius:12px;background:rgba(163,188,208,.12);color:var(--secondary);font-size:11px;font-weight:650}
-.side-track-block{display:grid;align-content:start;gap:9px;background:rgba(255,255,255,.025)}.side-track-heading{display:flex;align-items:center;justify-content:space-between}.side-track-heading h3{font-size:12px}.side-track-heading button{min-height:38px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035);color:var(--ink);padding:0 9px;font-size:11px}.side-track-card{display:grid;gap:6px;padding:9px 10px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}.side-track-card>div:first-child{display:grid;gap:3px}.side-track-card b{font-size:11px}.side-track-card small,.paused-track-caption{font-size:11px;color:var(--muted)}.paused-track-caption{line-height:1.4}
+.side-track-block{display:grid;align-content:start;gap:9px;background:rgba(255,255,255,.025)}.side-track-heading{display:flex;align-items:center;justify-content:space-between}.side-track-heading h3{font-size:12px}.side-track-heading button{min-height:32px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035);color:var(--ink);padding:0 12px;font-size:11px}.side-track-card{display:grid;gap:6px;padding:9px 10px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}.side-track-card>div:first-child{display:grid;gap:3px}.side-track-card b{font-size:11px}.side-track-card small,.paused-track-caption{font-size:11px;color:var(--muted)}.paused-track-caption{line-height:1.4}
 .agenda-topic-link,.topic-title-link,.note-topic-link{padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.agenda-topic-link{text-decoration:underline;text-decoration-color:rgba(243,240,233,.3);text-underline-offset:3px}.topic-title-link{color:var(--ink);font-weight:700}.topic-title-link:hover,.agenda-topic-link:hover,.note-topic-link:hover{color:#b9c4ff}
 .plan-subtopics{display:block}.plan-subtopics>summary{min-height:42px;display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer}.plan-subtopics>summary::-webkit-details-marker{display:none}.plan-subtopics>summary small{font-size:11px;color:var(--muted);margin-left:auto}.plan-subtopics[open]>summary svg{transform:rotate(180deg)}.plan-subtopic-list{display:grid;gap:7px;padding:5px 0 2px}.plan-subtopic-list label{display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.4;color:var(--soft)}.plan-subtopic-list label.checked span{text-decoration:line-through;color:var(--muted)}.plan-subtopic-list input{width:16px;height:16px;flex:none;accent-color:#6678e9;margin:0}
 .session-filter-label{justify-content:flex-start;flex-wrap:wrap}.session-filter-label select{margin-left:auto;min-width:130px}.plan-session-footer span:first-child{margin-right:auto}
@@ -623,7 +621,6 @@ button:disabled{cursor:not-allowed}
    Light theme: keep the same glass surfaces legible when the
    workspace is switched to its light palette.
    ============================================================ */
-:root[data-theme="light"] .topbar{background:rgba(247,249,253,.78);border-bottom-color:var(--line)}
 :root[data-theme="light"] .top-icon,:root[data-theme="light"] .profile-trigger{border-color:rgba(40,40,44,.12);background:rgba(40,40,44,.04);color:var(--ink)}
 :root[data-theme="light"] .top-icon:hover,:root[data-theme="light"] .profile-trigger:hover{background:rgba(163,188,208,.1);border-color:rgba(163,188,208,.26)}
 :root[data-theme="light"] .mobile-nav{background:color-mix(in srgb,var(--panel) 64%,transparent);border-color:rgba(40,40,44,.09);backdrop-filter:blur(16px) saturate(1.35);box-shadow:0 14px 34px -18px rgba(46,46,50,.35),inset 0 1px rgba(255,255,255,.8)}

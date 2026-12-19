@@ -997,6 +997,189 @@ try {
     await shot('review-queue')
     console.log('learner-selected revision queue')
   })
+  await run('home-refine', async ({ p, click, esc, goto, shot }) => {
+    await goto()
+    await click('.skip-setup-link')
+    // Global header is part of the page: no divider, no background, not fixed.
+    const head = await p.locator('.topbar').evaluate((el) => {
+      const s = getComputedStyle(el)
+      return { border: s.borderBottomWidth, bg: s.backgroundColor, pos: s.position }
+    })
+    assert.equal(head.border, '0px', 'header divider removed')
+    assert.equal(head.bg, 'rgba(0, 0, 0, 0)', 'header background removed')
+    assert.equal(head.pos, 'relative', 'header is not fixed or sticky')
+    const scrolled = await p.evaluate(() => {
+      const mc = document.querySelector('.main-column')
+      const before = document.querySelector('.topbar').getBoundingClientRect().top
+      mc.scrollTop = 400
+      return new Promise((r) =>
+        requestAnimationFrame(() =>
+          r({
+            before,
+            after: document.querySelector('.topbar').getBoundingClientRect().top,
+            st: mc.scrollTop,
+          }),
+        ),
+      )
+    })
+    assert(scrolled.st > 0 && scrolled.after < scrolled.before, 'header scrolls away with content')
+    // Personalized greeting: real first name, "Hi there" fallback.
+    await p.evaluate(() => {
+      const k = 'zero-job-ready-react-v1'
+      const s = JSON.parse(localStorage.getItem(k))
+      s.profile.name = 'Siyam Rahman'
+      localStorage.setItem(k, JSON.stringify(s))
+    })
+    await p.reload()
+    await p.waitForTimeout(250)
+    assert.equal((await p.locator('.home-heading h2').innerText()).trim(), 'Hi, Siyam')
+    await p.evaluate(() => {
+      const k = 'zero-job-ready-react-v1'
+      const s = JSON.parse(localStorage.getItem(k))
+      s.profile.name = ''
+      localStorage.setItem(k, JSON.stringify(s))
+    })
+    await p.reload()
+    await p.waitForTimeout(250)
+    assert.equal((await p.locator('.home-heading h2').innerText()).trim(), 'Hi there')
+    // Add action: text only, original location, original behavior.
+    const add = await p.locator('.home-add').evaluate((el) => ({
+      text: el.innerText.trim(),
+      icons: el.querySelectorAll('svg').length,
+      inHeading: Boolean(el.closest('.home-heading')),
+    }))
+    assert.equal(add.text, 'Add')
+    assert.equal(add.icons, 0, 'Add has no Plus icon')
+    assert(add.inHeading, 'Add stays in the greeting row')
+    await click('.home-add')
+    assert.equal(await p.locator('.session-dialog').count(), 1, 'Add still opens the session dialog')
+    await esc()
+    await p.waitForTimeout(150)
+    // Activity: metrics kept, generic stray label removed.
+    const act = await p.locator('.study-summary').innerText()
+    assert(!act.includes('Completed / planned'), 'stray Activity label removed')
+    assert(
+      act.includes('Streak') && act.includes('Today’s sessions') && act.includes('This week’s sessions'),
+      'activity metrics kept',
+    )
+    // Only the focused Side Track appears on Home.
+    assert.equal(
+      await p.locator('.side-track-block .side-track-card').count(),
+      1,
+      'exactly one Side Track card',
+    )
+    await shot('home-refine')
+    console.log('home header, greeting, add, activity, single side track')
+  })
+  await run('side-manage', async ({ p, click, esc, goto, shot, state }) => {
+    await goto()
+    await click('.skip-setup-link')
+    const first = (await p.locator('.side-track-block .side-track-card b').innerText()).trim()
+    await click('.side-track-heading button')
+    assert.equal(await p.locator('.manage-tracks-dialog').count(), 1, 'Manage opens the contextual overlay')
+    assert.equal(await p.locator('.top-back').count(), 0, 'Manage does not navigate to Settings')
+    assert.equal(
+      await p.locator('.manage-tracks-dialog .manage-track').count(),
+      4,
+      'complete Side Track list',
+    )
+    // Expandable curriculum hierarchy.
+    await click('.manage-tracks-dialog .manage-track-details summary')
+    await p.waitForTimeout(150)
+    assert(
+      (await p.locator('.manage-tracks-dialog .manage-track').first().locator('.manage-topic').count()) > 0,
+      'modules and topics shown',
+    )
+    assert(
+      (await p.locator('.manage-tracks-dialog .manage-track').first().locator('.manage-module').count()) > 0,
+      'module grouping shown',
+    )
+    const before = await state()
+    const second = (await p.locator('.manage-tracks-dialog .manage-track-copy b').nth(1).innerText()).trim()
+    await p.locator('.manage-tracks-dialog .manage-focus').nth(1).click()
+    await p.waitForTimeout(150)
+    assert.equal(
+      await p.locator('.manage-tracks-dialog .manage-focus').nth(1).getAttribute('aria-pressed'),
+      'true',
+      'selected state announced',
+    )
+    assert.equal(
+      await p.locator('.manage-tracks-dialog .manage-track.selected').count(),
+      1,
+      'exactly one selected track',
+    )
+    await esc()
+    await p.waitForTimeout(250)
+    assert.equal(await p.locator('.manage-tracks-dialog').count(), 0, 'Escape closes the overlay')
+    assert.equal(
+      (await p.locator('.side-track-block .side-track-card b').innerText()).trim(),
+      second,
+      'Home shows the selected Side Track',
+    )
+    await p.reload()
+    await p.waitForTimeout(250)
+    assert.equal(
+      (await p.locator('.side-track-block .side-track-card b').innerText()).trim(),
+      second,
+      'selection persists across reload',
+    )
+    const after = await state()
+    const strip = (s) => {
+      const c = structuredClone(s)
+      delete c.profile.homeSideTrack
+      return JSON.stringify(c)
+    }
+    assert.equal(strip(after), strip(before), 'sessions, notes and progress unchanged by selection')
+    assert.equal(typeof after.profile.homeSideTrack, 'string', 'selection stored as a single field')
+    assert.notEqual(second, first)
+    await shot('side-manage')
+    console.log('side track overlay, selection, persistence')
+  })
+  await run('focus-ui', async ({ p, click, goto, shot }) => {
+    await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
+    await goto()
+    await click('.skip-setup-link')
+    const order = await p
+      .locator('.focus-panel')
+      .evaluate((el) => [...el.children].map((c) => c.className.split(' ')[0]))
+    assert.deepEqual(
+      order,
+      ['focus-head', 'focus-time', 'focus-caption', 'focus-controls'],
+      'focus hierarchy: heading, timer, status label, actions',
+    )
+    const read = () =>
+      p.evaluate(() => ({
+        t: document.querySelector('.focus-time').innerText.replace(/\s/g, ''),
+        c: document.querySelector('.focus-caption').innerText,
+        b: document.querySelector('.focus-controls button').innerText,
+      }))
+    let s = await read()
+    assert.equal(s.t, '25:00')
+    assert.equal(s.c, '25 minutes per session')
+    assert.equal(s.b, 'Start focus')
+    await click('.focus-controls button')
+    await p.waitForTimeout(120)
+    s = await read()
+    assert.equal(s.c, 'In progress')
+    assert.equal(s.b, 'Pause focus')
+    await p.clock.fastForward(60_000)
+    await p.waitForTimeout(250)
+    assert.equal((await read()).t, '24:00')
+    await click('.focus-controls button')
+    await p.waitForTimeout(120)
+    s = await read()
+    assert.equal(s.c, 'Paused')
+    assert.equal(s.b, 'Start focus')
+    await click('.focus-controls button')
+    await p.clock.fastForward(24 * 60_000 + 1000)
+    await p.waitForTimeout(400)
+    s = await read()
+    assert.equal(s.t, '00:00')
+    assert.equal(s.c, 'Session complete')
+    assert.equal(s.b, 'Start focus')
+    await shot('focus-ui')
+    console.log('focus idle/running/paused/completed labels')
+  })
 } finally {
   await browser.close()
 }
