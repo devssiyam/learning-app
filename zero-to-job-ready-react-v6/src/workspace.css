@@ -46,12 +46,12 @@ body .mobile-nav button{transition:color var(--speed), background-color var(--sp
 body .mobile-nav button:active{transform:scale(.98)}
 body .mobile-nav button svg{width:19px;height:19px}
 .view-area :is(.section-heading,.setting-head,.hub-section-head,.plan-day-header,.progress-heading) h2,
-.view-area :is(.side-track-heading,.focus-head) h3,.study-summary h2 {font:var(--section);letter-spacing:-.025em;margin:0}
+.view-area :is(.side-track-heading,.plan-group-heading,.focus-head) h3,.study-summary h2 {font:var(--section);letter-spacing:-.025em;margin:0}
 .view-area :is(.module-head h3,.agenda-topic-link,.note-card h3,.track-progress-list b,.plan-session-copy h3) {font:var(--heading);letter-spacing:-.015em}
 .view-area :is(.section-heading p,.setting-head p,.hub-panel p,.note-card p,.privacy-note,.progress-signal p,.hub-empty span),.first-launch-panel :is(.local-only-note,.step-description){font:var(--secondary-copy);color:var(--muted)}
 .view-area :is(.section-heading p,.setting-head p):empty{display:none}
 .view-area :is(.setting-panel,.hub-panel,.side-track-block,.progress-signal,.note-card){padding:var(--pad)}
-.view-area :is(.phase-title small,.topic-code,.module-id,.hub-resource small,.setting-row small,.setting-row-title small,.plan-session-meta,.side-track-card small,.agenda-copy span,.track-progress-list small,.hub-note-item small){font:var(--meta);color:var(--muted);letter-spacing:normal}
+.view-area :is(.phase-title small,.topic-code,.module-id,.hub-resource small,.setting-row small,.setting-row-title small,.plan-session-meta,.side-track-card small,.agenda-subtopic,.track-progress-list small,.hub-note-item small){font:var(--meta);color:var(--muted);letter-spacing:normal}
 .first-launch-panel .onboarding-label,.app-dialog .field-label,.hub-panel .hub-resource-form label,.view-area :is(.setting-panel .field-label,.setting-row-title b,.hub-subtopic-select,.curriculum-filters label,.note-filter-panel label){font:var(--label);color:var(--muted)}
 body .app-dialog [data-slot=dialog-title]{font:var(--title);padding-right:28px}
 body .app-dialog{gap:var(--gap);padding:var(--pad);overscroll-behavior:contain}
@@ -59,7 +59,7 @@ body .app-dialog .dialog-form{margin-top:0;gap:8px}
 body .app-dialog :is(.dialog-actions,.format-tools){flex-wrap:wrap;gap:8px}
 body .app-dialog button[data-slot=dialog-close]:not(.secondary-dialog-button,.auth-close){width:36px;height:36px;right:10px;top:10px}
 body :is(.app-dialog,.view-area,.first-launch-panel) :is([data-slot=input],[data-slot=native-select],[data-slot=textarea]){font:var(--copy);border-radius:var(--control-radius);min-width:0;line-height:1.4}
-body .view-area :is(.mini-menu-trigger,.hub-subtopic-check,.agenda-check,.note-filter-toggle,.day-strip button,.week-switcher button){min-height:40px;min-width:36px}
+body .view-area :is(.mini-menu-trigger,.hub-subtopic-check,.note-filter-toggle,.day-strip button,.week-switcher button){min-height:40px;min-width:36px}
 body .app-dialog :is([data-slot=input],[data-slot=textarea]):focus-visible,.view-area [data-slot=input]:focus-visible{outline-offset:-2px!important}
 .header-panel[tabindex]:focus-visible,.app-dialog[tabindex]:focus-visible{outline:none!important}
 body .app-dialog [data-slot=dialog-description],body .header-panel .notification-item small{font:var(--secondary-copy);color:var(--muted)}
@@ -85,14 +85,11 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .home-screen .track-next-milestone button{justify-content:space-between;padding-inline:16px;font:var(--label);overflow-wrap:anywhere}
 .home-screen .track-next-milestone button span{font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
 .study-summary{padding:var(--pad);border:var(--edge);border-radius:var(--radius);background:var(--panel)}
-.study-summary .home-metrics{gap:8px;margin:16px 0}
-.study-summary :is(.home-metrics .metric-tile,.home-plan-metrics>div){border:0!important;background:none!important;padding:0;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
-.study-summary .home-metrics .metric-tile{display:block}
-.study-summary .metric-tile :is(span,small),.study-summary .home-plan-metrics span{font:var(--meta);color:var(--muted);letter-spacing:normal;text-transform:none}
-.study-summary .metric-tile b{font:var(--section);margin-top:4px}
-.study-summary .home-plan-metrics{border-top:var(--edge);padding-top:12px;display:grid;grid-template-columns:1fr}
-.study-summary .home-plan-metrics>div{justify-content:space-between}
-.study-summary .home-plan-metrics b,.agenda-card .agenda-clock b,.plan-session-meta span:first-child{font:500 13px/1.4 var(--mono)}
+.study-summary .home-plan-metrics{border-top:var(--edge);padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.study-summary .home-plan-metrics>div{display:grid;gap:6px;align-content:start;padding:14px;border:var(--edge);border-radius:calc(var(--radius) - 5px);background:var(--panel-2)}
+.study-summary .home-plan-metrics span{font:var(--meta);color:var(--muted);letter-spacing:normal;text-transform:none}
+.study-summary .home-plan-metrics b{font:500 20px/1.25 var(--mono);letter-spacing:-.02em;color:var(--ink);margin-top:2px}
+.agenda-card .agenda-duration,.plan-session-meta span:first-child{font:500 13px/1.4 var(--mono)}
 .home-screen .side-track-card{padding:12px 0}
 .home-screen .side-track-card b,.home-screen .home-empty b{font:var(--label);color:var(--ink)}
 .home-screen .side-track-heading button,.home-screen .home-empty small{font:var(--meta);color:var(--muted)}
@@ -108,6 +105,7 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .manage-track-copy{min-width:0;display:grid;gap:2px}
 .manage-track-copy b{font:var(--label);color:var(--ink)}
 .manage-track-copy small{font:var(--meta);color:var(--muted)}
+.manage-track-head .manage-visibility{width:36px;height:20px;flex:none;cursor:pointer}
 .manage-focus{height:30px;flex:none;border:1px solid var(--line-strong);border-radius:9px;background:transparent;color:var(--ink);padding:0 11px;font:var(--meta);display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
 .manage-focus:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line));color:var(--primary)}
 .manage-focus.is-selected{border-color:var(--primary);color:var(--primary);background:var(--accent-soft);cursor:default}
@@ -130,8 +128,8 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .manage-topic-dot{width:6px;height:6px;border-radius:50%;margin-left:auto;flex:none}
 .manage-topic-dot.done{background:var(--green)}
 .manage-topic-dot.doing{background:var(--primary)}
-@media(max-width:859px){.home-layout,.study-column,.summary-column{display:contents}.home-screen .home-heading{order:0}.home-screen .main-track-card{order:1}.home-screen .home-section{order:2}.home-screen .behind-schedule-card{order:3}.home-screen .study-summary{order:4}.home-screen .side-track-block{order:5}.home-screen .focus-panel{order:6}}
-@media(min-width:860px){.home-layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}.study-column .focus-panel{order:6}.study-column .behind-schedule-card{order:1}.study-column .home-section{order:0}}
+@media(max-width:859px){.home-layout,.study-column,.summary-column{display:contents}.home-screen .home-heading{order:0}.home-screen .main-track-card{order:1}.home-screen .home-section{order:2}.home-screen .study-summary{order:3}.home-screen .focus-panel{order:4}}
+@media(min-width:860px){.home-layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}}
 
 /* Reading and writing surfaces */
 .view-area .curriculum-tools{gap:14px;align-items:end}
@@ -209,11 +207,21 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 @media(prefers-reduced-motion:reduce){.main-column .mobile-nav button,.app-dialog,.header-panel{transition:none!important;animation:none!important}}
 
 /* Preserve full session context instead of ellipsizing the state at phone widths. */
-.home-section .agenda-copy>span{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
+.agenda-subtopic{display:block;font:var(--meta);color:var(--muted);letter-spacing:normal;white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .home-section .agenda-card.session-done{opacity:1;filter:none}
 .home-section .session-done .agenda-topic-link{color:var(--muted);text-decoration:line-through}
-.home-section .agenda-clock{color:var(--secondary)}
+.home-section .agenda-duration{color:var(--secondary);flex:none;white-space:nowrap}
 .home-section .agenda-card .agenda-copy>b{font:var(--heading);overflow-wrap:anywhere}
+.plan-track-group{display:grid;gap:9px;align-content:start}
+.plan-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plan-side-group{display:grid;gap:7px}
+.plan-side-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.plan-side-heading h4{font:650 12.5px/1.4 var(--ui);color:var(--ink);letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
+.plan-side-meta{font:var(--meta);color:var(--muted);white-space:nowrap}
+.plan-group-empty{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:var(--meta);color:var(--muted);padding:2px}
+.plan-group-empty .text-link{color:var(--accent)}
+.agenda-check{position:relative}
+.agenda-check::after{content:'';position:absolute;inset:-12px}
 .plan-screen .plan-agenda .plan-session-meta>span:not(.status-pill){border:none;background:none;padding:0;color:var(--muted);font:var(--meta)}
 .plan-screen .plan-session-meta .status-pill{border:0;padding:0;font:var(--meta)}
 .plan-screen .plan-session-meta .status-completed{background:none}
@@ -224,7 +232,7 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .view-area .phase-progress-row .phase-progress-label{font:var(--label)}
 .view-area .phase-progress-row .phase-meter-wrap span{font:var(--meta)}
 .view-area .study-column .agenda-check:active,.view-area .plan-done:active,.view-area .week-switcher button:active{transform:scale(.98)}
-@media(max-width:430px){.home-section .agenda-card{padding:12px;gap:8px}.home-section .agenda-card .agenda-check{width:40px;height:40px;flex:none}}
+@media(max-width:430px){.home-section .agenda-card{padding:12px;gap:8px}.home-section .agenda-card .agenda-check{width:22px;height:22px;flex:none}}
 
 /* PR #5 — Profile & Settings, centered header, review queue, hub self-assessment. */
 .profile-card{display:flex;align-items:center;gap:14px}
@@ -303,8 +311,8 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 /* §8 Notes — editor footer: filled Save, outlined Cancel, matched dimensions. */
 .app-dialog.note-dialog .dialog-actions{gap:10px;margin-top:20px}
 .app-dialog.note-dialog .dialog-actions>*{height:44px!important;min-height:44px!important;padding:0 18px!important;border-radius:12px!important;font-size:12px!important;font-weight:660!important;letter-spacing:.01em}
-.app-dialog.note-dialog .secondary-dialog-button{background:var(--panel);border:1px solid var(--line-strong);color:var(--ink);box-shadow:none}
-.app-dialog.note-dialog .secondary-dialog-button:hover{background:var(--panel-2);border-color:color-mix(in srgb,var(--accent) 38%,var(--line-strong));color:var(--ink)}
+.app-dialog.note-dialog .secondary-dialog-button,.app-dialog.session-dialog .secondary-dialog-button,.app-dialog.manage-tracks-dialog .secondary-dialog-button{background:var(--panel);border:1px solid var(--line-strong);color:var(--ink);box-shadow:none}
+.app-dialog.note-dialog .secondary-dialog-button:hover,.app-dialog.session-dialog .secondary-dialog-button:hover,.app-dialog.manage-tracks-dialog .secondary-dialog-button:hover{background:var(--panel-2);border-color:color-mix(in srgb,var(--accent) 38%,var(--line-strong));color:var(--ink)}
 .app-dialog.note-dialog .secondary-dialog-button:active{transform:translateY(1px)}
 .app-dialog.note-dialog .secondary-dialog-button:focus-visible,.app-dialog.note-dialog .black-action:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 

@@ -13,7 +13,7 @@ body,#root,.demo-stage,.phone-shell,.phone-screen,.first-launch-screen{backgroun
 .demo-stage .phone-shell,.phone-shell .phone-screen,.phone-screen .app-shell{height:100%!important;width:100%!important;max-width:none!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .device-status,.first-launch-glow{display:none!important}
 h1,h2,h3,.page-name h1,.main-track-numbers b,.first-launch-brand b{font-family:Geist,sans-serif;letter-spacing:-.035em;font-weight:620}
-.focus-time,.agenda-clock,.eyebrow,.dialog-eyebrow{font-family:'Geist Mono',monospace}
+.focus-time,.agenda-duration,.eyebrow,.dialog-eyebrow{font-family:'Geist Mono',monospace}
 button{cursor:pointer;transition:color var(--speed),background-color var(--speed),transform var(--speed)}
 button:disabled{opacity:.55;cursor:not-allowed}button:active:not(:disabled){transform:scale(.98)}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(1.12)}}
