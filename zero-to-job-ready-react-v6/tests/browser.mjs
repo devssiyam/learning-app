@@ -285,14 +285,10 @@ try {
     await text('Mark topic complete')
     await nav(0)
     await p.waitForTimeout(150)
-    console.log(
-      'stats',
-      await p.locator('.main-track-numbers,.side-track-card').allInnerTexts(),
-    )
-    assert(
-      (await p.locator('.side-track-card').first().innerText()).includes('1/'),
-    )
+    console.log('stats', await p.locator('.main-track-numbers').allInnerTexts())
     assert((await p.locator('.main-track-numbers').innerText()).startsWith('0'))
+    // PR12: Side Track progress is presented on Progress, not Home.
+    assert.equal(await p.locator('.side-track-card').count(), 0, 'no side track card on Home')
     await nav(4)
     assert.match(
       await p.locator('.progress-signals').innerText(),
@@ -1098,26 +1094,27 @@ try {
     assert.equal(await p.locator('.session-dialog').count(), 1, 'Add still opens the session dialog')
     await esc()
     await p.waitForTimeout(150)
-    // Activity: metrics kept, generic stray label removed.
+    // Activity: only the two plan metrics; stray label removed; legacy tiles gone.
     const act = await p.locator('.study-summary').innerText()
     assert(!act.includes('Completed / planned'), 'stray Activity label removed')
     assert(
-      act.includes('Streak') && act.includes('Today’s sessions') && act.includes('This week’s sessions'),
-      'activity metrics kept',
+      act.includes('Today’s sessions') && act.includes('This week’s sessions'),
+      'activity plan metrics kept',
     )
-    // Only the focused Side Track appears on Home.
-    assert.equal(
-      await p.locator('.side-track-block .side-track-card').count(),
-      1,
-      'exactly one Side Track card',
-    )
+    assert(!act.includes('Streak') && !act.includes('Study time') && !act.includes('Completed'), 'legacy Activity tiles removed')
+    // Today's Plan: Main Track group first, exactly one visible Side Track (DSA default).
+    assert.equal(await p.locator('.home-section .plan-group-main').count(), 1, 'Main Track group present')
+    assert.equal(await p.locator('.plan-side-group').count(), 1, 'exactly one Side Track group by default')
+    assert.match((await p.locator('.plan-side-group h4').innerText()).trim(), /Data Structures/, 'DSA visible by default')
     await shot('home-refine')
-    console.log('home header, greeting, add, activity, single side track')
+    console.log('home header, greeting, add, activity, grouped side tracks')
   })
   await run('side-manage', async ({ p, click, esc, goto, shot, state }) => {
     await goto()
     await click('.skip-setup-link')
-    const first = (await p.locator('.side-track-block .side-track-card b').innerText()).trim()
+    const groups = async () =>
+      (await p.locator('.plan-side-group h4').allInnerTexts()).map((t) => t.trim())
+    assert.deepEqual(await groups(), ['Data Structures & Algorithms'], 'DSA visible by default')
     await click('.side-track-heading button')
     assert.equal(await p.locator('.manage-tracks-dialog').count(), 1, 'Manage opens the contextual overlay')
     assert.equal(await p.locator('.top-back').count(), 0, 'Manage does not navigate to Settings')
@@ -1126,55 +1123,66 @@ try {
       4,
       'complete Side Track list',
     )
-    // Expandable curriculum hierarchy.
-    await click('.manage-tracks-dialog .manage-track-details summary')
-    await p.waitForTimeout(150)
+    // PR12 correction: Manage shows only Side Track names + switches (no curriculum browsing).
+    const browse = await p.locator('.manage-tracks-dialog').evaluate((el) => ({
+      details: el.querySelectorAll('details').length,
+      topics: el.querySelectorAll('.manage-topic').length,
+      modules: el.querySelectorAll('.manage-module').length,
+      rows: [...el.querySelectorAll('.manage-track')].map((r) => ({
+        name: !!r.querySelector('.manage-track-copy b'),
+        sw: !!r.querySelector('[role=switch]'),
+        extra: r.querySelectorAll('small, details').length,
+      })),
+    }))
+    assert.equal(browse.details + browse.topics + browse.modules, 0, 'no curriculum browsing UI in Manage')
+    assert.equal(browse.rows.length, 4, 'one row per Side Track')
     assert(
-      (await p.locator('.manage-tracks-dialog .manage-track').first().locator('.manage-topic').count()) > 0,
-      'modules and topics shown',
-    )
-    assert(
-      (await p.locator('.manage-tracks-dialog .manage-track').first().locator('.manage-module').count()) > 0,
-      'module grouping shown',
+      browse.rows.every((r) => r.name && r.sw && r.extra === 0),
+      'each row is name + switch only',
+      JSON.stringify(browse.rows),
     )
     const before = await state()
     const second = (await p.locator('.manage-tracks-dialog .manage-track-copy b').nth(1).innerText()).trim()
-    await p.locator('.manage-tracks-dialog .manage-focus').nth(1).click()
+    const switches = p.locator('.manage-tracks-dialog [role=switch]')
+    assert.equal(await switches.count(), 4, 'independent switch per Side Track')
+    assert.equal(await switches.nth(0).getAttribute('data-state'), 'checked', 'DSA on by default')
+    assert.equal(await switches.nth(1).getAttribute('data-state'), 'unchecked', 'Generative AI off by default')
+    assert.equal(await switches.nth(2).getAttribute('data-state'), 'unchecked', 'System Design off by default')
+    assert.equal(await switches.nth(3).getAttribute('data-state'), 'unchecked', 'Career off by default')
+    await switches.nth(1).click()
     await p.waitForTimeout(150)
-    assert.equal(
-      await p.locator('.manage-tracks-dialog .manage-focus').nth(1).getAttribute('aria-pressed'),
-      'true',
-      'selected state announced',
-    )
+    assert.equal(await switches.nth(1).getAttribute('data-state'), 'checked', 'second switch toggles on')
+    assert.equal(await switches.nth(0).getAttribute('data-state'), 'checked', 'first switch stays on (multi-select)')
     assert.equal(
       await p.locator('.manage-tracks-dialog .manage-track.selected').count(),
-      1,
-      'exactly one selected track',
+      2,
+      'both visible tracks visually marked',
     )
     await esc()
     await p.waitForTimeout(250)
     assert.equal(await p.locator('.manage-tracks-dialog').count(), 0, 'Escape closes the overlay')
-    assert.equal(
-      (await p.locator('.side-track-block .side-track-card b').innerText()).trim(),
-      second,
-      'Home shows the selected Side Track',
+    assert.deepEqual(
+      await groups(),
+      ['Data Structures & Algorithms', second],
+      'Home groups follow visibility',
     )
     await p.reload()
     await p.waitForTimeout(250)
-    assert.equal(
-      (await p.locator('.side-track-block .side-track-card b').innerText()).trim(),
-      second,
-      'selection persists across reload',
+    assert.deepEqual(
+      await groups(),
+      ['Data Structures & Algorithms', second],
+      'visibility persists across reload',
     )
     const after = await state()
     const strip = (s) => {
       const c = structuredClone(s)
       delete c.profile.homeSideTrack
+      delete c.profile.homeSideTracks
       return JSON.stringify(c)
     }
-    assert.equal(strip(after), strip(before), 'sessions, notes and progress unchanged by selection')
-    assert.equal(typeof after.profile.homeSideTrack, 'string', 'selection stored as a single field')
-    assert.notEqual(second, first)
+    assert.equal(strip(after), strip(before), 'sessions, notes and progress unchanged by visibility')
+    assert.equal(after.profile.homeSideTrack, undefined, 'legacy single-select field retired')
+    assert.deepEqual(after.profile.homeSideTracks, ['dsa', 'generative-ai'], 'multi-select array stored')
     await shot('side-manage')
     console.log('side track overlay, selection, persistence')
   })

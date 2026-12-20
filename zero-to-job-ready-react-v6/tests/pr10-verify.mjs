@@ -333,7 +333,9 @@ console.log('== responsive sweep ==')
 for (const theme of ['dark', 'light']) {
   for (const [w, h] of [[360, 780], [430, 860], [1024, 860], [1440, 900]]) {
     const label = `sweep-${w}-${theme}`
-    const p = await newPage(w, h)
+    // Pin the clock: the seeded week and the app's Dhaka-based week must agree
+    // regardless of the wall-clock hour the suite runs (PR12).
+    const p = await newPage(w, h, { clock: true })
     await setTheme(p, theme)
     await seed(p, weekSeeds)
     await nav(p)
