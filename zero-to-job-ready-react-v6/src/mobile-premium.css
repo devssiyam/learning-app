@@ -74,7 +74,6 @@ h2{font-size:15px;letter-spacing:-.02em;}
 .agenda-duration{flex:none;color:var(--accent);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .agenda-copy{display:grid;gap:3px;flex:1;min-width:0;}
 .agenda-copy b{font-size:11px;line-height:1.3;}
-.agenda-copy .agenda-subtopic{font-size:11px;line-height:1.35;color:var(--muted);white-space:normal;overflow-wrap:anywhere;}
 .agenda-check{position:relative;width:20px;height:20px;flex:none;border-radius:6px;cursor:pointer;}
 .agenda-check::after{content:'';position:absolute;inset:-12px;}
 .plan-done>span{width:12px;height:12px;border:1px solid rgba(243,240,233,.42);border-radius:50%;}

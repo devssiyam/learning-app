@@ -147,7 +147,12 @@ console.log('== today plan grouping + shared card ==')
   const deepCardText = await p.locator('.plan-group-main .agenda-card').nth(1).innerText()
   ok(anatomy.durationText === '1 hr' && /Internet Fundamentals/.test(deepCardText) && !/Deep work block/.test(deepCardText),
     'topic-linked card shows the topic name + actual duration (1 hr)', `${anatomy.durationText} | ${deepCardText.replace(/\n/g, ' / ')}`)
-  ok(anatomy.subtopic !== null, 'subtopic shown beneath the topic name', String(anatomy.subtopic))
+  const deepState = await state(p)
+  const deepCode = deepState.sessions.find((x) => x.title === 'Deep work block')?.topicCode
+  const deepChecks = (deepCode && deepState.subs[deepCode]) || []
+  ok(!deepChecks.some(Boolean), 'reference topic still has incomplete subtopics', JSON.stringify({ deepCode, deepChecks }))
+  ok(anatomy.subtopic === null, 'no subtopic line: no reliable session<->subtopic association in data', String(anatomy.subtopic))
+  ok(await p.locator('.agenda-subtopic').count() === 0, 'no first-incomplete-subtopic inference anywhere on Home')
   ok(/Complete Deep work block/.test(anatomy.label || ''), 'checkbox has an accessible label', anatomy.label)
   const dur45 = await p.locator('.plan-group-main .agenda-card').first().locator('.agenda-duration').innerText()
   ok(dur45 === '45 min', '45 min format preserved', dur45)
@@ -273,8 +278,11 @@ console.log('== manage multi-select ==')
       hasSwitch: !!el.querySelector('.manage-track-head [role=switch]'),
       label: el.querySelector('[role=switch]')?.getAttribute('aria-label'),
       state: el.querySelector('[role=switch]')?.getAttribute('data-state'),
+      extra: el.querySelectorAll('small, details, .manage-topic, .manage-module').length,
     })))
   ok(rows.every((r) => r.hasSwitch && r.name && /^Show .+ sessions on Home$/.test(r.label)), 'name beside switch with clear selected state', JSON.stringify(rows[0]))
+  ok(rows.every((r) => r.extra === 0), 'rows show only names + switches (no hierarchy/status browsing)', JSON.stringify(rows.map((r) => r.extra)))
+  ok(await p.locator('.manage-tracks-dialog details, .manage-track-details, .manage-topic').count() === 0, 'no expandable Module/Topic hierarchy in the dialog')
   ok(rows[0].state === 'checked' && rows.slice(1).every((r) => r.state === 'unchecked'), 'defaults: DSA ON, others OFF', JSON.stringify(rows.map((r) => r.state)))
   // independent toggling: two ON is valid
   await switches.nth(2).click()

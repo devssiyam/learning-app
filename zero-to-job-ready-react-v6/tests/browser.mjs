@@ -1123,16 +1123,23 @@ try {
       4,
       'complete Side Track list',
     )
-    // Expandable curriculum hierarchy (kept from PR7).
-    await click('.manage-tracks-dialog .manage-track-details summary')
-    await p.waitForTimeout(150)
+    // PR12 correction: Manage shows only Side Track names + switches (no curriculum browsing).
+    const browse = await p.locator('.manage-tracks-dialog').evaluate((el) => ({
+      details: el.querySelectorAll('details').length,
+      topics: el.querySelectorAll('.manage-topic').length,
+      modules: el.querySelectorAll('.manage-module').length,
+      rows: [...el.querySelectorAll('.manage-track')].map((r) => ({
+        name: !!r.querySelector('.manage-track-copy b'),
+        sw: !!r.querySelector('[role=switch]'),
+        extra: r.querySelectorAll('small, details').length,
+      })),
+    }))
+    assert.equal(browse.details + browse.topics + browse.modules, 0, 'no curriculum browsing UI in Manage')
+    assert.equal(browse.rows.length, 4, 'one row per Side Track')
     assert(
-      (await p.locator('.manage-tracks-dialog .manage-track').first().locator('.manage-topic').count()) > 0,
-      'modules and topics shown',
-    )
-    assert(
-      (await p.locator('.manage-tracks-dialog .manage-track').first().locator('.manage-module').count()) > 0,
-      'module grouping shown',
+      browse.rows.every((r) => r.name && r.sw && r.extra === 0),
+      'each row is name + switch only',
+      JSON.stringify(browse.rows),
     )
     const before = await state()
     const second = (await p.locator('.manage-tracks-dialog .manage-track-copy b').nth(1).innerText()).trim()

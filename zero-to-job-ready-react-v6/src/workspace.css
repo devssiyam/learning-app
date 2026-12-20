@@ -51,7 +51,7 @@ body .mobile-nav button svg{width:19px;height:19px}
 .view-area :is(.section-heading p,.setting-head p,.hub-panel p,.note-card p,.privacy-note,.progress-signal p,.hub-empty span),.first-launch-panel :is(.local-only-note,.step-description){font:var(--secondary-copy);color:var(--muted)}
 .view-area :is(.section-heading p,.setting-head p):empty{display:none}
 .view-area :is(.setting-panel,.hub-panel,.side-track-block,.progress-signal,.note-card){padding:var(--pad)}
-.view-area :is(.phase-title small,.topic-code,.module-id,.hub-resource small,.setting-row small,.setting-row-title small,.plan-session-meta,.side-track-card small,.agenda-subtopic,.track-progress-list small,.hub-note-item small){font:var(--meta);color:var(--muted);letter-spacing:normal}
+.view-area :is(.phase-title small,.topic-code,.module-id,.hub-resource small,.setting-row small,.setting-row-title small,.plan-session-meta,.side-track-card small,.track-progress-list small,.hub-note-item small){font:var(--meta);color:var(--muted);letter-spacing:normal}
 .first-launch-panel .onboarding-label,.app-dialog .field-label,.hub-panel .hub-resource-form label,.view-area :is(.setting-panel .field-label,.setting-row-title b,.hub-subtopic-select,.curriculum-filters label,.note-filter-panel label){font:var(--label);color:var(--muted)}
 body .app-dialog [data-slot=dialog-title]{font:var(--title);padding-right:28px}
 body .app-dialog{gap:var(--gap);padding:var(--pad);overscroll-behavior:contain}
@@ -104,30 +104,7 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .manage-track-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .manage-track-copy{min-width:0;display:grid;gap:2px}
 .manage-track-copy b{font:var(--label);color:var(--ink)}
-.manage-track-copy small{font:var(--meta);color:var(--muted)}
 .manage-track-head .manage-visibility{width:36px;height:20px;flex:none;cursor:pointer}
-.manage-focus{height:30px;flex:none;border:1px solid var(--line-strong);border-radius:9px;background:transparent;color:var(--ink);padding:0 11px;font:var(--meta);display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
-.manage-focus:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line));color:var(--primary)}
-.manage-focus.is-selected{border-color:var(--primary);color:var(--primary);background:var(--accent-soft);cursor:default}
-.manage-focus:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.manage-track-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font:var(--meta);color:var(--muted);padding-top:8px;border-top:var(--edge)}
-.manage-track-details>summary::-webkit-details-marker{display:none}
-.manage-track-details>summary svg{transition:transform .15s ease}
-.manage-track-details[open]>summary svg{transform:rotate(180deg)}
-.manage-phase-list{display:grid;gap:8px;padding-top:8px}
-.manage-phase{display:grid;gap:6px}
-.manage-phase-name{font:var(--meta);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.manage-module{display:grid;gap:4px}
-.manage-module>b{font-size:11px;font-weight:620;color:var(--ink)}
-.manage-module ul{list-style:none;margin:0;padding:0;display:grid}
-.manage-topic{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
-.manage-topic:first-child{border-top:0}
-.manage-topic-code{font:9px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft);flex:none}
-.manage-topic-title{color:var(--muted);min-width:0;overflow-wrap:anywhere}
-.manage-topic.done .manage-topic-title{color:var(--ink)}
-.manage-topic-dot{width:6px;height:6px;border-radius:50%;margin-left:auto;flex:none}
-.manage-topic-dot.done{background:var(--green)}
-.manage-topic-dot.doing{background:var(--primary)}
 @media(max-width:859px){.home-layout,.study-column,.summary-column{display:contents}.home-screen .home-heading{order:0}.home-screen .main-track-card{order:1}.home-screen .home-section{order:2}.home-screen .study-summary{order:3}.home-screen .focus-panel{order:4}}
 @media(min-width:860px){.home-layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}}
 
@@ -206,8 +183,6 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 @media(max-width:380px){.plan-screen .week-switcher span,.plan-screen .auto-plan-link{font-size:12px}.plan-screen .week-switcher button{min-width:32px}.plan-screen .day-strip button small{font-size:11px}.view-area .home-empty{padding:12px}.view-area .home-empty .empty-icon{display:none}.view-area .metric-tile span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.main-column .mobile-nav button,.app-dialog,.header-panel{transition:none!important;animation:none!important}}
 
-/* Preserve full session context instead of ellipsizing the state at phone widths. */
-.agenda-subtopic{display:block;font:var(--meta);color:var(--muted);letter-spacing:normal;white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .home-section .agenda-card.session-done{opacity:1;filter:none}
 .home-section .session-done .agenda-topic-link{color:var(--muted);text-decoration:line-through}
 .home-section .agenda-duration{color:var(--secondary);flex:none;white-space:nowrap}

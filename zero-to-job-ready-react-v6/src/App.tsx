@@ -333,14 +333,12 @@ export default function App(){
   const homeSessionCard=(session:Session)=>{
     const info=session.topicId?topicIdMap.get(session.topicId):session.topicCode?topicMap.get(session.topicCode):undefined
     const completed=statusOf(session)==='completed'
-    const checks=info?state.subs[info.topic.code]||[]:[]
-    const subIndex=info?info.topic.subtopics.findIndex((_,i)=>!checks[i]):-1
-    const subtopic=subIndex>=0?info!.topic.subtopics[subIndex]:null
+    // Sessions only carry a topic-level association (topicCode/topicId); the data model has no
+    // session->subtopic link, so no subtopic line is rendered (never inferred from ordering).
     return <article className={`agenda-card ${completed?'session-done':''}`} key={session.id}>
       <Checkbox className="agenda-check" checked={completed} onCheckedChange={()=>toggleSession(session)} aria-label={`${completed?'Reopen':'Complete'} ${session.title}`}/>
       <div className="agenda-copy">
         <b>{info?<button className="agenda-topic-link" onClick={()=>openTopicHub(info.topic.id,'dashboard')}>{info.topic.title}</button>:session.title}</b>
-        {subtopic&&<small className="agenda-subtopic">{subtopic}</small>}
       </div>
       <span className="agenda-duration">{fmtDuration(session.minutes)}</span>
     </article>
@@ -686,7 +684,7 @@ export default function App(){
        </CommandGroup>)}
       </CommandList>
     </Palette></Suspense></DialogContent></Dialog>
-    <Dialog open={manageTracksOpen} onOpenChange={setManageTracksOpen}><DialogContent className="app-dialog manage-tracks-dialog"><DialogTitle>Side Tracks</DialogTitle><DialogDescription className="sr-only">Choose which Side Tracks show their sessions on Home. Learning data, curriculum, and scheduling are never changed from here.</DialogDescription><div className="manage-track-list">{sideTracks.map(t=>{const stats=statsForTrack(t.id);const active=state.profile.activeTracks.includes(t.id);const visible=homeSideTrackIds.includes(t.id);const phaseNames=[...new Set(stats.list.map(r=>r.phase.name))];return <article className={`manage-track ${visible?'selected':''}`} key={t.id}><div className="manage-track-head"><div className="manage-track-copy"><b>{t.name}</b><small>{stats.done}/{stats.total} topics · {active?'Active':state.profile.pausedTracks.includes(t.id)?'Paused · progress preserved':'Not active'}</small></div><Switch className="manage-visibility" checked={visible} onCheckedChange={()=>toggleSideTrackVisibility(t.id)} aria-label={`Show ${t.name} sessions on Home`}/></div><details className="manage-track-details"><summary>Modules and topics<ChevronDown size={14}/></summary><div className="manage-phase-list">{phaseNames.map(pn=>{const rows=stats.list.filter(r=>r.phase.name===pn);const modNames=[...new Set(rows.map(r=>r.module.name))];return <div className="manage-phase" key={pn}>{phaseNames.length>1&&<span className="manage-phase-name">{pn}</span>}{modNames.map(mn=>{const mrows=rows.filter(r=>r.module.name===mn);return <div className="manage-module" key={mn}><b>{mn}</b><ul>{mrows.map(r=>{const st=topicStatus(r.topic.code);return <li key={r.topic.id} className={`manage-topic ${st}`}><span className="manage-topic-code">{r.topic.code}</span><span className="manage-topic-title">{r.topic.title}</span>{st!=='todo'&&<i className={`manage-topic-dot ${st}`} aria-label={st==='done'?'Completed':'In progress'}/>}</li>})}</ul></div>})}</div>})}</div></details></article>})}</div><div className="dialog-actions"><DialogClose className="secondary-dialog-button">Close</DialogClose></div></DialogContent></Dialog>
+    <Dialog open={manageTracksOpen} onOpenChange={setManageTracksOpen}><DialogContent className="app-dialog manage-tracks-dialog"><DialogTitle>Side Tracks</DialogTitle><DialogDescription className="sr-only">Choose which Side Tracks show their sessions on Home. Learning data, curriculum, and scheduling are never changed from here.</DialogDescription><div className="manage-track-list">{sideTracks.map(t=>{const visible=homeSideTrackIds.includes(t.id);return <article className={`manage-track ${visible?'selected':''}`} key={t.id}><div className="manage-track-head"><div className="manage-track-copy"><b>{t.name}</b></div><Switch className="manage-visibility" checked={visible} onCheckedChange={()=>toggleSideTrackVisibility(t.id)} aria-label={`Show ${t.name} sessions on Home`}/></div></article>})}</div><div className="dialog-actions"><DialogClose className="secondary-dialog-button">Close</DialogClose></div></DialogContent></Dialog>
     <Toaster position="top-right" theme={state.theme} offset={80} mobileOffset={{top:68,left:14,right:14}} duration={2400}/>
   </div></div></div></div>
 }
