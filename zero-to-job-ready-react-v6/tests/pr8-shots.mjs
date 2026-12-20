@@ -31,7 +31,11 @@ async function seed(p) {
   const add = async (title, topic, date) => {
     await p.locator('.home-add').click()
     await p.fill('#sessionTitle', title)
-    if (topic) await p.selectOption('#sessionTopic', topic)
+    if (topic) {
+      await p.locator('#sessionTopic').click()
+      await p.getByRole('menuitemradio', { name: new RegExp('^' + topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click()
+      await p.waitForTimeout(100)
+    }
     await p.fill('#sessionDate', date)
     await p.getByText('Add to plan', { exact: true }).click()
     await p.waitForTimeout(200)

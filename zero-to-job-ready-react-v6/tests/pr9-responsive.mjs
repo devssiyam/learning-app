@@ -33,7 +33,9 @@ for (const theme of ['dark','light']) {
     await p.locator('.notes-empty button').click()
     await p.fill('#noteTitle','DNS resolvers and caching')
     await p.fill('#noteBody','Recursive resolvers, root servers, and TTL trade-offs.')
-    await p.selectOption('#noteTopic','1.1.1')
+    await p.locator('#noteTopic').click()
+    await p.getByRole('menuitemradio', { name: /^1\.1\.1/ }).first().click()
+    await p.waitForTimeout(100)
     await p.getByText('Save note',{exact:true}).click()
     await p.waitForTimeout(250)
     m = await p.evaluate(()=>{

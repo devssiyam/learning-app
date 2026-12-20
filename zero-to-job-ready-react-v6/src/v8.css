@@ -128,8 +128,6 @@ body .side-track-heading h3{font-size:17px}
 body .side-track-card b{font-size:13px}
 body .side-track-card small{color:var(--muted);font-size:12px}
 body .side-track-block .side-track-card{background:none;border:0;border-radius:0;padding:10px 0}
-body .focus-plan-card{background:var(--panel-2)!important;gap:10px;padding:18px;border:1px solid var(--line);border-radius:var(--radius)}
-body .focus-plan-card button{color:var(--ink);background:var(--elevated);font-size:14px;min-height:40px}
 .main-column .undo-banner{background:var(--raised);color:var(--ink);font-size:12px}
 body [data-sonner-toaster] [data-sonner-toast]:not(:has(button)){pointer-events:none}
 body [data-slot=tooltip-content]{background:var(--elevated);color:var(--ink);border-radius:8px;z-index:120;padding:6px 10px;font-size:12px}
