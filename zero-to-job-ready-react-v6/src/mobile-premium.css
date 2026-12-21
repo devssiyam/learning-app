@@ -295,7 +295,7 @@ html,body,#root{background:#07080c}
 .progress-signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.progress-signal{min-width:0;min-height:133px;padding:13px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(243,240,233,.055),rgba(243,240,233,.02));display:flex;flex-direction:column;gap:7px}.progress-signal>span{font-size:11px;font-weight:750;letter-spacing:.07em;color:var(--muted)}.progress-signal strong{font-size:clamp(17px,4vw,25px);line-height:1.05;letter-spacing:-.035em;overflow-wrap:anywhere}.progress-signal p{font-size:11px;line-height:1.4;color:var(--muted);margin-top:auto}.progress-signal .phase-meter{margin-top:2px}.weekly-insights{display:grid;gap:10px}
 
 /* Independent review markers and true filters. */
-.curriculum-filters{display:flex;align-items:center;justify-content:space-between;gap:7px}.curriculum-filters>label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.curriculum-filters select{min-height:38px}.review-chip{padding:3px 6px;border-radius:999px;background:rgba(231,179,116,.12);color:#e8b879!important;font-size:11px!important}.review-action{min-height:36px}.review-action.selected{color:#e8b879;border-color:rgba(231,179,116,.3);background:rgba(231,179,116,.1)}
+.curriculum-filters{display:flex;align-items:center;justify-content:space-between;gap:7px}.curriculum-filters>.curriculum-filter{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.curriculum-filters select{min-height:38px}.review-chip{padding:3px 6px;border-radius:999px;background:rgba(231,179,116,.12);color:#e8b879!important;font-size:11px!important}.review-action{min-height:36px}.review-action.selected{color:#e8b879;border-color:rgba(231,179,116,.3);background:rgba(231,179,116,.1)}
 
 /* Stable-ID note links, type markers, multi-axis filtering and sort. */
 .note-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.note-filter-grid label{display:grid;gap:5px;color:var(--muted);font-size:11px}.note-filter-grid select{width:100%;min-width:0;font-size:11px;padding:0 6px}.note-type-label{font-size:11px;letter-spacing:.1em;color:var(--muted);margin-right:auto}.note-mark.linked{color:var(--accent);background:rgba(163,188,208,.11)}.note-mark.personal{color:#b2c5d8;background:rgba(243,240,233,.1)}.note-linked{border-left:2px solid rgba(163,188,208,.36)}.note-personal{border-left:2px solid rgba(243,240,233,.26)}
@@ -457,7 +457,7 @@ button,a,input,select,textarea{touch-action:manipulation}
 /* Glass canvases bleed past their host; clip input hosts and accordion tiles so that bleed never inflates ancestor scroll areas. */
 .phase-accordion-item{overflow:hidden!important}
 .curriculum-filters{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;gap:8px;width:100%}
-.curriculum-filters>label{flex:1 1 140px;min-width:0;display:grid;gap:4px;font-size:11px;color:var(--muted)}
+.curriculum-filters>.curriculum-filter{flex:1 1 140px;min-width:0;display:grid;gap:4px;font-size:11px;color:var(--muted)}
 .curriculum-filters select{width:100%;min-width:0;min-height:42px;padding:0 10px;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:10px}
 .curriculum-filters .ext-toggle{flex:0 0 auto;min-height:42px;padding:0 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);gap:8px}
 .curriculum-accordion,.phase-list,.phase-accordion-item,.phase-content,.module-grid,.module-card{min-width:0;max-width:100%}
@@ -468,7 +468,7 @@ button,a,input,select,textarea{touch-action:manipulation}
 .topic-entry{min-width:0}
 .topic-open b{overflow-wrap:anywhere}
 @media(max-width:360px){
-  .curriculum-filters>label{flex-basis:132px}
+  .curriculum-filters>.curriculum-filter{flex-basis:132px}
   .curriculum-filters select{font-size:11px;padding:0 7px}
 }
 
@@ -507,7 +507,6 @@ button,a,input,select,textarea{touch-action:manipulation}
 .notes-empty{grid-column:1/-1;width:100%;min-height:230px;padding:26px 18px;border:1px dashed var(--line-strong);border-radius:20px;background:rgba(255,255,255,.02)}
 .notes-empty b{font-size:13px}
 .notes-empty>span{font-size:10px;line-height:1.55;color:var(--muted);max-width:290px}
-.notes-empty .primary-button{margin-top:10px}
 .note-clear-empty{margin-top:10px}
 @keyframes filterPanelIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media(max-width:620px){

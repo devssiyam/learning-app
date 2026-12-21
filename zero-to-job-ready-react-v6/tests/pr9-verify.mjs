@@ -64,7 +64,7 @@ async function syllabusChecks(p, label) {
   ok(search.pad >= 30, `${label} search input padding-left contract`, String(search.pad))
   ok(search.iconLeft > search.inputLeft && search.iconLeft < search.inputLeft + 30, `${label} icon aligned inside input`)
   const track = await p.evaluate(() => {
-    const labels = [...document.querySelectorAll('.curriculum-filters > label')]
+    const labels = [...document.querySelectorAll('.curriculum-filters > .curriculum-filter')]
     const first = labels[0]
     const selects = [...document.querySelectorAll('.curriculum-filters .topic-picker-trigger')]
     return {

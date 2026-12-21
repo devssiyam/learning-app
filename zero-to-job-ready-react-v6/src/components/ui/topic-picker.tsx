@@ -22,6 +22,8 @@ type Props = {
   id?: string
   className?: string
   'aria-label'?: string
+  /** Optional visible-label association (e.g. syllabus filter group headings). */
+  'aria-labelledby'?: string
 }
 
 /**
@@ -40,6 +42,7 @@ export function TopicPicker({ value, onValueChange, options, groupLabel, id, cla
         id={id}
         className={cn('native-select topic-picker-trigger', className)}
         aria-label={aria['aria-label']}
+        aria-labelledby={aria['aria-labelledby']}
       >
         <span className="topic-picker-value">{current?.label ?? 'Select…'}</span>
         <ChevronDown size={15} className="topic-picker-chevron" aria-hidden="true" />
