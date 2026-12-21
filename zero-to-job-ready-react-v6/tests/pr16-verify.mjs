@@ -145,7 +145,7 @@ async function themeState(pg) {
 async function setTheme(pg, t) {
   await pg.locator('.profile-trigger').click()
   await pg.waitForSelector('.theme-choice')
-  await pg.locator('.theme-choice button', { hasText: t === 'light' ? 'Light' : 'Charcoal' }).click()
+  await pg.locator('.theme-choice button[aria-label="' + (t === 'light' ? 'Light theme' : 'Charcoal theme') + '"]').click()
   await pg.waitForTimeout(150)
   await pg.locator('.top-back').click()
   await pg.waitForTimeout(150)
