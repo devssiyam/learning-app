@@ -1,5 +1,6 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 
 // PR #18 targeted verification: consolidated UI refinement —
 // §2 abbreviated dates, §3 Home (topic list / Activity / focus 45),
@@ -90,6 +91,31 @@ console.log('== home (dates, topic list, activity, focus) ==')
   await p.waitForTimeout(400)
   const rec = (await state(p)).sessions.find((s) => s.title === 'Focus session')
   ok(rec && rec.actualMinutes === 45 && rec.done === true, 'focus completion logs 45 minutes', JSON.stringify(rec && { m: rec.actualMinutes }))
+  // code-only session (no topicId) must resolve through topicCode and appear in the Home list
+  const curriculum = JSON.parse(fs.readFileSync(new globalThis.URL('../src/curriculum.json', import.meta.url), 'utf8'))
+  const codeTopic = curriculum.filter((ph) => ph.track === 'main').flatMap((ph) => ph.modules).flatMap((m) => m.topics).find((t) => !items.includes(t.title))
+  ok(Boolean(codeTopic), 'fixture: an unresolved-by-id main topic exists', JSON.stringify(items))
+  await p.evaluate((t) => {
+    const k = 'zero-job-ready-react-v1'
+    const s = JSON.parse(localStorage.getItem(k))
+    s.sessions.push({ id: 'code-only-probe', title: 'Code only probe', date: '2026-12-18', startTime: '12:00', minutes: 45, topicCode: t.code, trackId: 'fullstack', protected: true, custom: true, done: false, status: 'upcoming', createdAt: 1 })
+    localStorage.setItem(k, JSON.stringify(s))
+  }, codeTopic)
+  // the STORED payload is a valid code-only session (topicId absent)
+  const rawFixture = await p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('zero-job-ready-react-v1'))
+    const x = (s.sessions || []).find((v) => v.id === 'code-only-probe')
+    return x ? { topicId: x.topicId ?? null, topicCode: x.topicCode ?? null } : null
+  })
+  ok(Boolean(rawFixture) && rawFixture.topicId === null && rawFixture.topicCode === codeTopic.code,
+    'stored fixture session is code-only (no topicId)', JSON.stringify(rawFixture))
+  await p.reload(); await p.waitForTimeout(300)
+  const injected = (await state(p)).sessions.find((s) => s.id === 'code-only-probe')
+  ok(Boolean(injected) && injected.topicCode === codeTopic.code, 'code-only session survives load', JSON.stringify(injected && { topicCode: injected.topicCode }))
+  const items2 = await p.locator('.track-today-list li').allInnerTexts()
+  ok(items2.includes(codeTopic.title), `code-only session's topic appears in Home list (${codeTopic.title})`, JSON.stringify(items2))
+  ok(items2.indexOf(codeTopic.title) > items2.indexOf(items[0]) && items2.indexOf(codeTopic.title) < items2.indexOf(items[1]),
+    'Main Track topics stay before visible Side Track topics', JSON.stringify(items2))
   // empty state
   await p.evaluate(() => {
     const k = 'zero-job-ready-react-v1'
@@ -160,6 +186,32 @@ console.log('== plan ==')
   ok(month === 'Dec 2026', `monthly label abbreviated (${month})`)
   await p.locator('[aria-label="Next month"]').click(); await p.waitForTimeout(150)
   ok((await p.locator('.week-switcher span').innerText()) === 'Jan 2027', 'next month rolls the year with abbreviations')
+  // toolbar stays on ONE row at 360 / 390 / 430 / desktop — no wrap, no overflow
+  for (const w of [360, 390, 430, 1280]) {
+    const pw = await newPage(w, 844)
+    await enter(pw)
+    await nav(pw, 1); await pw.waitForSelector('.plan-screen')
+    const row = await pw.evaluate(() => {
+      const tb = document.querySelector('.plan-toolbar')
+      const kids = [...tb.children].map((k) => k.getBoundingClientRect())
+      const centers = kids.map((r) => r.top + r.height / 2)
+      const btn = tb.querySelector('.plan-auto-button').getBoundingClientRect()
+      const range = tb.querySelector('span').getBoundingClientRect()
+      const tbr = tb.getBoundingClientRect()
+      return {
+        sameRow: kids.length === 2 && Math.abs(centers[0] - centers[1]) <= 4,
+        pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        tbOverflow: tb.scrollWidth > tb.clientWidth,
+        fits: Math.max(...kids.map((r) => r.right)) <= Math.round(tbr.right) + 1,
+        btnH: Math.round(btn.height), rangeW: Math.round(range.width),
+        dir: getComputedStyle(tb).flexDirection,
+      }
+    })
+    ok(row.sameRow && row.dir === 'row' && !row.pageOverflow && !row.tbOverflow && row.fits,
+      `toolbar one row @${w}px (no wrap/overflow)`, JSON.stringify(row))
+    ok(row.btnH >= 36 && row.rangeW >= 90, `touch target + readable range @${w}px`, JSON.stringify(row))
+    await pw.close()
+  }
   await p.close()
 }
 

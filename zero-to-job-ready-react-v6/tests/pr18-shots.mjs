@@ -190,6 +190,16 @@ for (const theme of ['dark', 'light']) {
   await p.close()
 }
 
+/* ---------------- Plan toolbar row check at extra widths ---------------- */
+for (const w of [360, 430]) {
+  const p = await newPage(w, 844)
+  await seedAll(p)
+  await p.locator('.mobile-nav button').nth(1).click()
+  await p.waitForSelector('.plan-screen')
+  await shot(p, `plan-${w}`)
+  await p.close()
+}
+
 console.log(`\npage errors: ${errors.length}`)
 errors.slice(0, 5).forEach((e) => console.log('  ', e))
 await browser.close()
