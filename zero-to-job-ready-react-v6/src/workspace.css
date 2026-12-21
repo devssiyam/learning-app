@@ -311,7 +311,13 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .analytics .progress-signal{gap:8px}
 .analytics .progress-signal p{font-size:11.5px;line-height:1.45}
 .analytics .progress-signal strong{font-variant-numeric:tabular-nums}
-.analytics .progress-signal.tracks strong{color:var(--accent)}
+/* PR #16: Topic Completed card — percentage on the left, existing count +
+   label on the right, existing progress bar below both groups. */
+.analytics .progress-signal .signal-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.analytics .progress-signal .signal-count{display:grid;gap:2px;text-align:right;min-width:0}
+.analytics .progress-signal .signal-count b{font-size:13px;font-weight:680;color:var(--ink);font-variant-numeric:tabular-nums}
+.analytics .progress-signal .signal-count small{font-size:10.5px;line-height:1.35;color:var(--muted)}
+.analytics .progress-signal .phase-meter{margin-top:auto}
 
 /* §4 Recent activity: compact, readable rows (real toggle/menu behavior kept). */
 .recent-activity-section .session-row{min-height:56px;gap:11px}
