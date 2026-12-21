@@ -102,7 +102,11 @@ async function notesChecks(p, label) {
     await p.locator('.notes-empty button, .note-new-button').first().click()
     await p.fill('#noteTitle', title)
     await p.fill('#noteBody', body)
-    if (topic) await p.selectOption('#noteTopic', topic)
+    if (topic) {
+      await p.locator('#noteTopic').click()
+      await p.getByRole('menuitemradio', { name: new RegExp('^' + topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click()
+      await p.waitForTimeout(100)
+    }
     await p.getByText('Save note', { exact: true }).click()
     await p.waitForTimeout(250)
   }

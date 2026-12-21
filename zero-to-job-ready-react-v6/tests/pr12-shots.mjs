@@ -44,14 +44,10 @@ async function addSession(p, { topic = false, title = 'Flashcard review', time =
   await p.locator('.home-add').click()
   await p.locator('#sessionTitle').fill(title)
   if (topic) {
-    const idx = await p.evaluate((mode) => {
-      const opts = [...document.querySelectorAll('#sessionTopic option')].slice(1)
-      const i = mode === 'side'
-        ? opts.findIndex((o) => /^9\./.test(o.value)) // Side Track (DSA) curriculum topic
-        : 0 // first Main Track curriculum topic
-      return i + 1
-    }, topic)
-    if (idx > 0) await p.locator('#sessionTopic').selectOption({ index: idx })
+    await p.locator('#sessionTopic').click()
+    if (topic === 'side') await p.getByRole('menuitemradio', { name: /^9\./ }).first().click()
+    else await p.getByRole('menuitemradio').nth(1).click() // first curriculum topic after the none-option
+    await p.waitForTimeout(120)
   }
   const today = await p.evaluate(() =>
     new Intl.DateTimeFormat('en-CA', {

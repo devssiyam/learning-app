@@ -98,8 +98,14 @@ try {
       await click('.track-next-milestone button')
       await click('.hub-subtopic-check')
       assert.equal(
-        await p.locator('.hub-meter').getAttribute('aria-valuenow'),
-        '25',
+        await p.locator('.hub-subtopic-check').first().getAttribute('aria-pressed'),
+        'true',
+        'subtopic check toggles on click',
+      )
+      assert.equal(
+        await p.locator('.hub-meter').count(),
+        0,
+        'header subtopics-checked bar removed in PR13',
       )
       await text('Mark topic complete')
       await wait()
@@ -162,8 +168,8 @@ try {
       await nav(1)
       await click('.plan-session-copy h3 button')
       await p.waitForSelector('.topic-hub')
-      await nav(1)
-      await click('.focus-plan-card button')
+      await nav(0)
+      await click('.focus-controls button')
       await p.clock.fastForward(1501000)
       await wait()
       assert(
@@ -247,12 +253,12 @@ try {
     )
     console.log('focus restored')
     await nav(1)
-    await click('.auto-plan-link')
+    await click('.plan-auto-button')
     await click('.action-preview-dialog .onboarding-next')
     await p.waitForTimeout(400)
     const original = (await state()).sessions
     assert(original.length > 0)
-    await click('.auto-plan-link')
+    await click('.plan-auto-button')
     if (await p.locator('.action-preview-dialog').count()) await esc()
     assert.deepEqual((await state()).sessions, original)
     console.log('preview preserved', original.length)
@@ -340,7 +346,7 @@ try {
     await p.keyboard.press('Enter')
     await text('Mark topic complete')
     await nav(1)
-    await click('.auto-plan-link')
+    await click('.plan-auto-button')
     await click('.action-preview-dialog .onboarding-next')
     await click('.plan-done')
     await p.waitForTimeout(250)
@@ -497,9 +503,9 @@ try {
     await p.locator('.plan-done').first().click()
     await p.waitForTimeout(300)
     assert.equal(
-      await p.locator('.plan-session .status-pill').first().innerText(),
-      'Completed',
-      'completed past session must show Completed (filters were removed in PR #8)',
+      await p.locator('.plan-session .plan-done').first().getAttribute('aria-pressed'),
+      'true',
+      'completed past session must show its completed control (status label removed in PR #13)',
     )
     await nav(0)
     await p.waitForTimeout(200)
@@ -594,7 +600,8 @@ try {
     )
     // Existing reload rule: an active timer resets on refresh without
     // leaving partial or duplicated activity behind.
-    await click('.focus-plan-card button')
+    await nav(0)
+    await click('.focus-controls button')
     await p.clock.fastForward(30_000)
     await p.waitForTimeout(250)
     await p.reload()
@@ -1239,7 +1246,9 @@ try {
     // Seed: session today, unfinished past session (overdue), completed past session.
     await click('.home-add')
     await p.fill('#sessionTitle', 'Hierarchy check')
-    await p.selectOption('#sessionTopic', '1.1.1')
+    await p.locator('#sessionTopic').click()
+    await p.getByRole('menuitemradio', { name: /^1\.1\.1/ }).first().click()
+    await p.waitForTimeout(120)
     await p.fill('#sessionDate', '2026-12-14')
     await text('Add to plan')
     await click('.home-add')
@@ -1259,14 +1268,14 @@ try {
     assert.equal(await p.locator('.plan-filters').count(), 0, 'filter row removed')
     assert.equal(await p.locator('[aria-label="Filter sessions by status"]').count(), 0)
     assert.equal(await p.locator('[aria-label="Filter sessions by track"]').count(), 0)
-    // Session card hierarchy: topic name → subtopics → duration → status; no clock ranges.
+    // Session card hierarchy: checkbox → topic name → duration/menu → subtopics; no clock ranges.
     const card = p.locator('.plan-session').first()
     const cardText = await card.innerText()
     assert.match(await card.locator('h3').innerText(), /Internet Fundamentals/, 'topic-linked card shows the topic name')
     assert.equal(await card.locator('.module-kicker').count(), 0, 'no track/module breadcrumb')
     assert(!/\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}/.test(cardText), `no clock ranges in card: ${cardText}`)
     assert.match(await card.locator('.plan-duration').innerText(), /^\d+ (min|hr)/)
-    assert.equal(await card.locator('.status-pill').count(), 1)
+    assert.equal(await card.locator('.status-pill').count(), 0, 'Upcoming/status label removed from plan cards (PR #13 §6)')
     const details = card.locator('details.plan-subtopics')
     assert.equal(await details.count(), 1, 'subtopics disclosure kept under the title')
     assert(!/Estimated/i.test(await p.locator('.plan-screen').innerText()), 'no Estimated copy in Plan')
