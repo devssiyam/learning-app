@@ -52,7 +52,7 @@ body .mobile-nav button svg{width:19px;height:19px}
 .view-area :is(.section-heading p,.setting-head p):empty{display:none}
 .view-area :is(.setting-panel,.hub-panel,.side-track-block,.progress-signal,.note-card){padding:var(--pad)}
 .view-area :is(.phase-title small,.topic-code,.module-id,.hub-resource small,.setting-row small,.setting-row-title small,.plan-session-meta,.side-track-card small,.track-progress-list small,.hub-note-item small){font:var(--meta);color:var(--muted);letter-spacing:normal}
-.first-launch-panel .onboarding-label,.app-dialog .field-label,.hub-panel .hub-resource-form label,.view-area :is(.setting-panel .field-label,.setting-row-title b,.hub-subtopic-select,.curriculum-filters label,.note-filter-panel label){font:var(--label);color:var(--muted)}
+.first-launch-panel .onboarding-label,.app-dialog .field-label,.hub-panel .hub-resource-form label,.view-area :is(.setting-panel .field-label,.setting-row-title b,.hub-subtopic-select,.curriculum-filters .curriculum-filter,.note-filter-panel label){font:var(--label);color:var(--muted)}
 body .app-dialog [data-slot=dialog-title]{font:var(--title);padding-right:28px}
 body .app-dialog{gap:var(--gap);padding:var(--pad);overscroll-behavior:contain}
 body .app-dialog .dialog-form{margin-top:0;gap:8px}
@@ -255,13 +255,14 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 /* §3 Syllabus: keep the Track selector distinct without extra chrome.
    PR #14: one connected label style for BOTH filter groups (consistent
    typography), while Track keeps its accent-bordered control. */
-.view-area .curriculum-filters>label:first-child .topic-picker-trigger{border-color:color-mix(in srgb,var(--accent) 32%,var(--line-strong))}
+.view-area .curriculum-filters>.curriculum-filter:first-child .topic-picker-trigger{border-color:color-mix(in srgb,var(--accent) 32%,var(--line-strong))}
 /* PR #14: Extensions row — label left reads as the row's label, switch right. */
 .view-area .ext-toggle span{color:var(--ink);font-weight:650}
-/* :first-child/:nth-child push specificity past the shared `.view-area :is(...)`
-   label map above (which resolves to 0-3-0); this lands at 0-3-1. */
-.view-area .curriculum-filters>label:first-child,
-.view-area .curriculum-filters>label:nth-child(2){color:var(--ink);font-weight:650}
+/* PR #15: filter groups are divs (no <label> around the dropdown trigger);
+   :first-child/:nth-child specificity (0-4-0) outranks the shared
+   `.view-area :is(...)` label map above (0-3-0). */
+.view-area .curriculum-filters>.curriculum-filter:first-child,
+.view-area .curriculum-filters>.curriculum-filter:nth-child(2){color:var(--ink);font-weight:650}
 
 /* §5a Notes — All notes / By topic view tabs: balanced, readable, clear selected state. */
 .view-area .notes-view-tabs{gap:8px}

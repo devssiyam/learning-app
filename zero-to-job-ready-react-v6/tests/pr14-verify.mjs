@@ -109,7 +109,7 @@ await toSyllabus()
 console.log('PR14 A — filter labels aligned & consistent')
 {
   const geo = await p.evaluate(() => {
-    const labels = [...document.querySelectorAll('.curriculum-filters > label')]
+    const labels = [...document.querySelectorAll('.curriculum-filters > .curriculum-filter')]
     const rangeBox = (node) => {
       const r = document.createRange()
       r.selectNodeContents(node)
@@ -153,14 +153,30 @@ console.log('PR14 A — filter labels aligned & consistent')
   ok(geo.ext.role === 'switch' && geo.ext.spanX < geo.ext.swX, 'Extensions label LEFT, switch RIGHT', geo.ext)
   ok(Math.abs(geo.ext.spanCY - geo.ext.swCY) <= 2, 'Extensions label and switch vertically centered', geo.ext)
   ok(geo.ext.spanColor === t.color && geo.ext.spanWeight === t.weight, 'Extensions label matches filter label typography', { ext: [geo.ext.spanColor, geo.ext.spanWeight], label: [t.color, t.weight] })
-  // Label association intact: the label's labeled control is its dropdown.
-  // (Radix menus open on pointerdown, so label activation focuses the control;
-  // the menu itself opens from the control or the keyboard.)
+  // PR #15 semantic structure: div group + visible span label associated via
+  // aria-labelledby (no <label> around the dropdown trigger), with the
+  // aria-label attribute kept for existing accessibility queries.
   const assoc = await p.evaluate(() => {
-    const lb = document.querySelector('.curriculum-filters > label')
-    return { control: lb.control?.getAttribute('aria-label') ?? null, text: lb.childNodes[0]?.textContent?.trim() }
+    const group = document.querySelector('.curriculum-filters > .curriculum-filter')
+    const span = group?.querySelector(':scope > span')
+    const trigger = group?.querySelector('button')
+    return {
+      text: span?.textContent?.trim() ?? null,
+      spanId: span?.id ?? null,
+      labelledBy: trigger?.getAttribute('aria-labelledby') ?? null,
+      ariaLabel: trigger?.getAttribute('aria-label') ?? null,
+      labelWrappers: document.querySelectorAll('.curriculum-filters > label').length,
+    }
   })
-  ok(assoc.text === 'Track' && assoc.control === 'Filter syllabus by track', 'Track label is associated with its dropdown control', assoc)
+  ok(
+    assoc.text === 'Track' &&
+      Boolean(assoc.spanId) &&
+      assoc.labelledBy === assoc.spanId &&
+      assoc.ariaLabel === 'Filter syllabus by track' &&
+      assoc.labelWrappers === 0,
+    'Track label associates its trigger via aria-labelledby (no label wrapper)',
+    assoc,
+  )
 }
 
 console.log('PR14 H — search unchanged')
@@ -455,7 +471,7 @@ await setTheme('dark')
 await toSyllabus()
 {
   const geo = await p.evaluate(() => {
-    const labels = [...document.querySelectorAll('.curriculum-filters > label')]
+    const labels = [...document.querySelectorAll('.curriculum-filters > .curriculum-filter')]
     const b0 = labels[0].getBoundingClientRect()
     const b1 = labels[1].getBoundingClientRect()
     const c0 = labels[0].querySelector('button').getBoundingClientRect()
@@ -476,7 +492,7 @@ await p.setViewportSize({ width: 390, height: 844 })
 await toSyllabus()
 {
   const geo = await p.evaluate(() => {
-    const labels = [...document.querySelectorAll('.curriculum-filters > label')]
+    const labels = [...document.querySelectorAll('.curriculum-filters > .curriculum-filter')]
     const rangeBox = (node) => {
       const r = document.createRange()
       r.selectNodeContents(node)
