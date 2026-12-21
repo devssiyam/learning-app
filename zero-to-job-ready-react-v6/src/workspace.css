@@ -252,9 +252,16 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 
 /* ===== PR #9 — Syllabus & Notes UI refinement (presentation only) ===== */
 
-/* §3 Syllabus: keep the Track selector distinct without extra chrome. */
-.view-area .curriculum-filters>label:first-child{color:var(--ink);font-weight:650}
-.view-area .curriculum-filters>label:first-child select{border-color:color-mix(in srgb,var(--accent) 32%,var(--line-strong))}
+/* §3 Syllabus: keep the Track selector distinct without extra chrome.
+   PR #14: one connected label style for BOTH filter groups (consistent
+   typography), while Track keeps its accent-bordered control. */
+.view-area .curriculum-filters>label:first-child .topic-picker-trigger{border-color:color-mix(in srgb,var(--accent) 32%,var(--line-strong))}
+/* PR #14: Extensions row — label left reads as the row's label, switch right. */
+.view-area .ext-toggle span{color:var(--ink);font-weight:650}
+/* :first-child/:nth-child push specificity past the shared `.view-area :is(...)`
+   label map above (which resolves to 0-3-0); this lands at 0-3-1. */
+.view-area .curriculum-filters>label:first-child,
+.view-area .curriculum-filters>label:nth-child(2){color:var(--ink);font-weight:650}
 
 /* §5a Notes — All notes / By topic view tabs: balanced, readable, clear selected state. */
 .view-area .notes-view-tabs{gap:8px}

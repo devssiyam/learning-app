@@ -66,7 +66,7 @@ async function syllabusChecks(p, label) {
   const track = await p.evaluate(() => {
     const labels = [...document.querySelectorAll('.curriculum-filters > label')]
     const first = labels[0]
-    const selects = [...document.querySelectorAll('.curriculum-filters select')]
+    const selects = [...document.querySelectorAll('.curriculum-filters .topic-picker-trigger')]
     return {
       firstLabel: first?.childNodes[0]?.textContent?.trim(),
       firstWeight: Number(getComputedStyle(first).fontWeight),
