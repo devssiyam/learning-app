@@ -122,19 +122,31 @@ await openSettings(p)
   })
   ok(g4.sq && g4.radius === '50%' && g4.inside, '#4 selected image renders inside the circular avatar', g4)
 
-  // C5 clicking again reopens selection (change photo); still one control
+  // C5 (PR18 §6B): with a photo, clicking the avatar opens the Profile Photo preview.
+  await p.locator('.profile-avatar').click()
+  await p.waitForSelector('.photo-preview-dialog')
+  const g5 = await p.evaluate(() => ({
+    inputs: document.querySelectorAll('.photo-preview-dialog input[type=file]').length,
+    avatarInputs: document.querySelectorAll('.profile-avatar input[type=file]').length,
+    imgs: document.querySelectorAll('.profile-avatar img').length,
+    dialogImgs: document.querySelectorAll('.photo-preview-dialog img').length,
+    actions: [...document.querySelectorAll('.photo-preview-actions > *')].map((el) => el.textContent.trim()),
+    second: document.body.innerText.includes('Add photo'),
+  }))
+  ok(g5.inputs === 1 && g5.avatarInputs === 0 && g5.imgs === 1 && g5.dialogImgs === 1 && !g5.second &&
+     g5.actions.join('|') === 'Upload New|Delete',
+    '#5 photo set: avatar opens preview with exactly Upload New + Delete (no inline picker)', g5)
   const [chooser2] = await Promise.all([
     p.waitForEvent('filechooser'),
-    p.locator('.profile-avatar').click(),
+    p.locator('.photo-upload-action').click(),
   ])
   await chooser2.setFiles({ name: 'me2.png', mimeType: 'image/png', buffer: png })
   await p.waitForTimeout(400)
-  const g5 = await p.evaluate(() => ({
-    inputs: document.querySelectorAll('.profile-card input[type=file]').length,
-    imgs: document.querySelectorAll('.profile-avatar img').length,
-    second: document.body.innerText.includes('Add photo'),
-  }))
-  ok(!!chooser2 && g5.inputs === 1 && g5.imgs === 1 && !g5.second, '#5 clicking again changes the photo; no second upload control', g5)
+  ok(await p.locator('.photo-preview-dialog img').count() === 1, '#5 Upload New replaces the photo and the preview updates')
+  await p.locator('.photo-preview-dialog .auth-close').click()
+  await p.waitForTimeout(150)
+  ok(await p.locator('.profile-avatar img').count() === 1 && await p.locator('.photo-preview-dialog').count() === 0,
+    '#5 preview closes; avatar shows the updated photo')
 
   // C6 persistence after reload + validation keeps existing photo
   await p.reload()
@@ -143,13 +155,17 @@ await openSettings(p)
   const persisted = await getState(p)
   ok(await p.locator('.profile-avatar img').count() === 1 && !!persisted.profile.photo,
     '#6 photo persists after reload', { img: await p.locator('.profile-avatar img').count() })
-  await p.locator('.profile-avatar input').setInputFiles({ name: 'bad.txt', mimeType: 'text/plain', buffer: Buffer.from('nope') })
+  await p.locator('.profile-avatar').click()
+  await p.waitForSelector('.photo-preview-dialog')
+  await p.locator('.photo-upload-action input').setInputFiles({ name: 'bad.txt', mimeType: 'text/plain', buffer: Buffer.from('nope') })
   await p.waitForTimeout(300)
   const g6 = await p.evaluate(() => ({
-    err: document.querySelectorAll('.profile-card .field-error').length,
+    err: document.querySelectorAll('.photo-preview-dialog .field-error').length,
     img: document.querySelectorAll('.profile-avatar img').length,
   }))
   ok(g6.err === 1 && g6.img === 1, '#6 invalid file rejected with error; existing photo kept', g6)
+  await p.locator('.photo-preview-dialog .auth-close').click()
+  await p.waitForTimeout(150)
 }
 
 // ===== Account (7) ==========================================================
@@ -432,11 +448,12 @@ console.log('PR17 C30–32 — unified feedback card')
     return {
       one: buttons === 1 && !!card, t, centered: r && textRect ? Math.abs((textRect.left + textRect.width / 2) - (r.left + r.width / 2)) <= 3 : false,
       arrows: document.querySelectorAll('.about-feedback svg').length, version, storage,
-      lastChild: about?.lastElementChild?.classList.contains('about-feedback'),
+      aboutClean: Boolean(about) && !about.querySelector('.about-feedback'),
+      lastPanel: Boolean(document.querySelector('.settings-sections > .setting-panel:last-child .about-feedback')),
     }
   }, PKG.version)
-  ok(g30.one && g30.t === 'Give Us Feedback' && g30.centered && g30.arrows === 0 && g30.version && g30.storage && g30.lastChild,
-    '#30 one unified centered "Give Us Feedback" card below About (version/storage kept, no extra icons/actions)', g30)
+  ok(g30.one && g30.t === 'Give Us Feedback' && g30.centered && g30.arrows === 0 && g30.version && g30.storage && g30.aboutClean && g30.lastPanel,
+    '#30 one unified "Give Us Feedback" action as the final section inside the surface (About kept, no extra icons/actions)', g30)
 
   await p.locator('.feedback-card').click()
   await p.waitForSelector('.feedback-dialog')
@@ -483,10 +500,10 @@ console.log('PR17 C38/C39/C41 — focus timer presentation')
       time: panel?.querySelector('.focus-time')?.innerText.replace(/\s/g, ''),
       caption: panel?.querySelector('.focus-caption')?.textContent,
       children: [...panel.children].map((c) => c.className.split(' ')[0]),
-      durationWords: /25 minutes per session|minutes of timer|25 min/.test(panel?.innerText || ''),
+      durationWords: /45 minutes per session|minutes of timer|45 min/.test(panel?.innerText || ''),
     }
   })
-  ok(g38.head === 'Focus session' && g38.time === '25:00' && g38.caption === '' && !g38.durationWords &&
+  ok(g38.head === 'Focus session' && g38.time === '45:00' && g38.caption === '' && !g38.durationWords &&
      g38.children.join(',') === 'focus-head,focus-time,focus-caption,focus-controls',
     '#38 idle duration subtitle removed; time display, heading and structure kept', g38)
 
@@ -512,8 +529,8 @@ console.log('PR17 C38/C39/C41 — focus timer presentation')
     caption: document.querySelector('.focus-caption').textContent,
   }))
   ok(running.caption === 'In progress' && running.btn === 'Pause focus' && paused.caption === 'Paused' && paused.btn === 'Start focus' &&
-     reset.time === '25:00' && reset.caption === '',
-    '#39 Start/Pause/Reset + status captions preserved; default duration 25:00', { running, paused, reset })
+     reset.time === '45:00' && reset.caption === '',
+    '#39 Start/Pause/Reset + status captions preserved; default duration 45:00', { running, paused, reset })
   const placement = await p.evaluate(() => ({
     inHome: document.querySelectorAll('.focus-panel').length,
     visible: (() => { const el = document.querySelector('.focus-controls'); if (!el) return false; el.scrollIntoView(); const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight })(),
@@ -784,13 +801,13 @@ console.log('PR17 C40 — focus session recording preserved')
   await p3.locator('.skip-setup-link').click()
   await p3.waitForTimeout(250)
   await p3.locator('.focus-controls button').first().click() // Start focus
-  await p3.clock.fastForward(25 * 60 * 1000 + 2000)
+  await p3.clock.fastForward(45 * 60 * 1000 + 2000)
   await p3.getByText('Focus session complete').waitFor({ timeout: 5000 })
   const st = await getState(p3)
   const rec = st.sessions.find((s) => s.title === 'Focus session')
   const caption = await p3.locator('.focus-caption').textContent()
-  ok(!!rec && rec.actualMinutes === 25 && rec.done === true && caption === 'Session complete',
-    '#40 focus-session recording + completion state preserved (25 min logged on completion)',
+  ok(!!rec && rec.actualMinutes === 45 && rec.done === true && caption === 'Session complete',
+    '#40 focus-session recording + completion state preserved (45 min logged on completion)',
     { rec: rec ? { minutes: rec.actualMinutes, done: rec.done } : null, caption })
   await p3.close()
 }

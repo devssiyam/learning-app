@@ -144,7 +144,7 @@ body .shared-note-fields .note-textarea[data-slot=textarea]{min-height:clamp(160
 .analytics .insight-grid b{font:var(--section)}
 .progress-facts{display:flex;flex-wrap:wrap;gap:var(--gap);justify-content:space-between}
 .progress-facts dd{font:var(--heading);margin:4px 0 0}
-.settings-page .setting-panel .setting-head{align-items:start;gap:12px;margin-bottom:16px}
+.settings-page .setting-panel .setting-head{align-items:center;gap:12px;margin-bottom:16px}
 .settings-page .setting-panel .setting-head p{margin-top:4px}
 .settings-page .setting-panel :is(.setting-row b,.track-setting-top b,.setting-row-title b){font:var(--label);color:var(--ink)}
 .settings-page .setting-panel :is(.setting-row button:not([data-slot=switch]),.backup-actions button,.import-button){min-height:40px;font:var(--label);white-space:normal}
@@ -440,17 +440,17 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .settings-link-row svg{flex:none;color:var(--muted)}
 .about-rows>div{align-items:center}
 .about-feedback{display:block;margin-top:4px}
-.feedback-card{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2);color:var(--ink);font-size:12.5px;font-weight:650;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.feedback-card{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2);color:var(--ink);font-size:12.5px;font-weight:650;cursor:pointer;transition:background .15s ease,border-color .15s ease}
 .feedback-card:hover{background:color-mix(in srgb,var(--accent) 8%,var(--panel-2));border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
 .feedback-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .backup-actions{display:flex;gap:9px;flex-wrap:nowrap}
 .backup-actions>*{flex:11 1;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:40px;border-radius:11px!important}
 .settings-page .backup-actions .import-button{padding:0 13px}
 .danger-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.danger-actions .danger-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:16px;border:1px solid rgba(243,114,114,.22);border-radius:16px;background:rgba(243,114,114,.035)}
+.danger-actions .danger-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0;border:0;border-radius:0;background:transparent}
 .danger-actions .danger-card small{font-size:10.5px;font-weight:650;color:var(--muted)}
 .danger-actions .danger-card .danger-outline{min-height:40px;width:100%;border-radius:11px;font-size:12px;font-weight:650}
-.danger-actions .danger-card-strong{border-color:rgba(221,88,109,.48);background:rgba(221,88,109,.06)}
+.danger-actions .danger-card-strong{border-color:transparent;background:transparent}
 @media(max-width:480px){
   .backup-actions{flex-wrap:wrap}
   .backup-actions>*{flex:1 1 100%}
@@ -536,3 +536,81 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .topic-hub .file-actions .secondary-action:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line-strong))}
 .topic-hub .file-actions .hub-file-picker{position:relative;overflow:hidden;border:1px dashed var(--line-strong);background:transparent;color:var(--muted);transition:border-color .15s ease,color .15s ease}
 .topic-hub .file-actions .hub-file-picker:hover{border-color:var(--accent);color:var(--ink)}
+
+
+/* ============ PR18 consolidated UI refinement ============ */
+
+/* §3A Home — expanded Main Track card: today's scheduled topics */
+.track-today{display:grid;gap:9px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.track-today-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.track-today-head h3{font:var(--label);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.track-today-head button{min-height:30px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);padding:0 11px;font-size:11px;font-weight:650;cursor:pointer}
+.track-today-head button:hover{color:var(--ink);border-color:var(--line-strong)}
+.track-today-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.track-today-list li{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.track-today-list li::before{content:'';width:5px;height:5px;margin-top:6px;border-radius:50%;background:var(--accent);flex:none}
+.track-today-empty{margin:0;font-size:12px;color:var(--muted)}
+
+/* §3B Activity — one coherent surface, no nested metric boxes */
+.study-summary .home-plan-metrics>div{border:0;background:transparent;padding:0;gap:4px;box-shadow:none}
+.study-summary .home-plan-metrics>div+div{border-left:1px solid var(--line);padding-left:16px}
+.study-summary .home-plan-metrics b{font-size:21px}
+
+/* §4 Plan — full-width view switch + compact toolbar + restrained day strip */
+.plan-screen .plan-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start}
+.plan-screen .plan-view-switch{display:flex;width:100%;flex:none}
+.plan-screen .plan-view-switch button{flex:1;min-height:40px;justify-content:center}
+.plan-screen .plan-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.plan-screen .plan-toolbar .week-switcher{border:0;background:transparent;padding:0;gap:2px}
+.plan-screen .plan-toolbar .week-switcher button{width:36px;height:36px;border-radius:10px}
+.plan-screen .plan-toolbar .week-switcher button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+.plan-screen .plan-toolbar .week-switcher span{min-width:0;padding:0 6px;font-size:12px;letter-spacing:.01em}
+.plan-screen .plan-toolbar .plan-auto-button{min-height:36px;padding:0 13px;border-radius:10px;font-size:12px;gap:6px;border:1px solid var(--line)}
+.plan-screen .day-strip button{background:transparent;border-color:transparent;color:var(--muted)}
+.plan-screen .day-strip button.selected{border-color:color-mix(in srgb,var(--accent) 32%,transparent);background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.plan-screen .day-strip button.selected b{color:var(--accent)}
+.plan-screen .day-strip button.selected small{color:inherit}
+.plan-screen .plan-done{border-radius:9px}
+.plan-screen .plan-done>span{border-radius:3px}
+.plan-screen .plan-done.done{border-radius:9px}
+
+/* §5 Topic Hub — notes entry point + explicit Save/Cancel draft actions */
+.hub-note-list-actions{display:flex;justify-content:flex-end;margin-bottom:4px}
+.hub-note-list-actions .primary,.hub-empty-note .primary{min-height:38px;padding:0 16px;font-size:12px}
+.hub-empty-note{gap:10px}
+.hub-note-editor.is-new{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.hub-note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.hub-note-actions .secondary-action{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.hub-note-actions .secondary-action:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.hub-note-actions .primary{min-height:38px;padding:0 16px;font-size:12px}
+
+/* §6 Settings — one unified main surface */
+.view-area .settings-sections{display:flex;flex-direction:column;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);overflow:hidden;grid-template-columns:none}
+.view-area .settings-sections .setting-panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:22px 24px;min-width:0;overflow:visible}
+.view-area .settings-sections .setting-panel+.setting-panel{border-top:1px solid var(--line)}
+.settings-sections .setting-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
+.settings-sections .feedback-panel{padding:18px 24px}
+.settings-sections .feedback-panel .about-feedback{margin-top:0}
+.view-area .settings-sections .danger-actions{gap:16px}
+
+/* §6B Profile photo preview dialog */
+.photo-preview-dialog{max-width:420px}
+.photo-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.photo-preview-frame{display:grid;place-items:center;padding:8px 0 4px}
+.photo-preview-frame img{width:min(230px,100%);aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.photo-preview-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px}
+.photo-upload-action{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:var(--panel-2);color:var(--ink);font-size:12px;font-weight:650;cursor:pointer;overflow:hidden}
+.photo-upload-action:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--panel-2))}
+.photo-upload-action:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.photo-upload-action input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo-preview-confirm{display:grid;gap:10px;margin-top:12px}
+.photo-preview-confirm p{margin:0;font-size:12.5px;color:var(--muted)}
+.danger-outline{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border:1px solid rgba(243,114,114,.45);border-radius:11px;background:transparent;color:#f1a7a7;font-size:12px;font-weight:650;cursor:pointer}
+.danger-outline:hover{background:rgba(243,114,114,.09)}
+
+/* §7 Icon/text alignment — shared inline affordances */
+.text-link{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.view-area .section-heading svg,.view-area .hub-section-head svg{flex:none}
+
+/* hub editor state row: keep label + close control on one line (PR18) */
+.hub-note-state>span{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1}

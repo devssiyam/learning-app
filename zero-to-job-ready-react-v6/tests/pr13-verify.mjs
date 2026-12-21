@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 
 // PR #13 targeted verification: Plan screen UI/UX refinement (§2–§11) —
-// segmented view switch + date navigation, Auto-plan preview row, day summary,
+// segmented view switch + date navigation, compact Auto-plan toolbar, day summary,
 // Main/Side grouping independent of Home visibility, session card anatomy,
 // Home-only Focus Timer, Topic Details header/assessment/resources/notes, and
 // the shared TopicPicker across dialogs. Data, scheduling, completion and
@@ -123,14 +123,16 @@ console.log('== view switch + date nav + day heading ==')
 
   // ---------- B. Auto Plan Preview row (§3) ----------
   console.log('== auto-plan row ==')
-  ok(await p.locator('.plan-auto-row').count() === 1, 'Auto Plan sits in its own row')
+  ok(await p.locator('.plan-toolbar').count() === 1, 'Auto-plan sits in one compact toolbar')
   const autoBtn = p.locator('.plan-auto-button')
-  ok(await autoBtn.count() === 1 && (await autoBtn.innerText()).includes('Auto-plan preview'), 'secondary Auto-plan preview button present')
+  ok(await autoBtn.count() === 1 && (await autoBtn.innerText()).trim() === 'Auto-plan', 'secondary Auto-plan button present')
   ok(await autoBtn.locator('svg').count() === 1, 'button keeps its icon with aligned text')
   ok(await p.locator('.plan-actions .plan-auto-link').count() === 0, 'old inline auto-plan link removed from calendar row')
-  const rowBox = await p.locator('.plan-auto-row').boundingBox()
+  const rowBox = await p.locator('.plan-toolbar').boundingBox()
+  const switchBox = await p.locator('.plan-view-switch').boundingBox()
   const headBox = await p.locator('.plan-day-header').boundingBox()
-  ok(rowBox && headBox && rowBox.y < headBox.y, 'button row sits below the calendar controls', JSON.stringify({ row: rowBox?.y, head: headBox?.y }))
+  ok(switchBox && rowBox && switchBox.y < rowBox.y, 'toolbar sits directly below the full-width view switch', JSON.stringify({ switch: switchBox?.y, row: rowBox?.y }))
+  ok(rowBox && headBox && rowBox.y < headBox.y, 'toolbar sits above the day header', JSON.stringify({ row: rowBox?.y, head: headBox?.y }))
   ok(await p.locator('.plan-focus-card, .plan-focus-copy').count() === 0, 'no focus timer card on Plan (§7)')
   ok(await noHScroll(p), 'plan screen has no horizontal overflow at 1280')
 
@@ -161,7 +163,8 @@ console.log('== view switch + date nav + day heading ==')
   await p.waitForTimeout(300)
   await nav(p, 0)
   await p.waitForTimeout(200)
-  ok(await p.locator('.home-section .plan-side-group').count() === 0, 'Home hides the side group when visibility is OFF')
+  const homeItems = await p.locator('.track-today-list li').allInnerTexts()
+  ok(homeItems.length === 1, 'Home topic list drops Side Track topics when visibility is OFF', JSON.stringify(homeItems))
   await nav(p, 1)
   await p.waitForTimeout(250)
   ok(await p.locator('.plan-screen .plan-side-group .plan-session').count() === 1,
@@ -233,7 +236,7 @@ console.log('== focus timer placement ==')
   ok(await toggle.innerText() === 'Start focus', 'pausing a focus session works')
   await p.locator('.focus-panel .focus-controls button', { hasText: 'Reset' }).click()
   await p.waitForTimeout(150)
-  ok((await p.locator('.focus-panel .focus-time').innerText()).replace(/\s/g, '') === '25:00', 'resetting restores 25:00')
+  ok((await p.locator('.focus-panel .focus-time').innerText()).replace(/\s/g, '') === '45:00', 'resetting restores the 45:00 default')
   await nav(p, 1)
   await p.waitForTimeout(200)
   ok(await p.locator('.focus-panel, .side-focus, .plan-focus-card, .plan-focus-copy').count() === 0, 'Plan screen has no timer UI')
@@ -315,7 +318,8 @@ console.log('== topic details header + assessment ==')
   await p.waitForTimeout(200)
   await p.fill('.shared-note-title', 'Picker note')
   await p.fill('.note-textarea', 'Association preserved under the refined UI.')
-  await p.waitForTimeout(900)
+  await p.locator('.hub-note-actions button:has-text("Save Note")').click()
+  await p.waitForTimeout(400)
   const noted = await state(p)
   ok(noted.notes.length === 1, 'note created from the refined editor', String(noted.notes.length))
   ok(Boolean(noted.notes[0]?.topicId), 'note keeps its topic association')

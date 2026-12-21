@@ -29,7 +29,7 @@ body :is(.welcome-choice.primary,.onboarding-next,.primary-button,.black-action,
 body .mobile-nav button span{font-size:11px!important}body .mobile-nav button.active svg{filter:none}body .mobile-nav button.active:after{box-shadow:none}
 body .view-area{animation:none!important;padding:var(--pad) var(--pad) 40px!important}
 .view-area>.page-stack{max-width:1060px;margin-inline:auto;width:100%}
-body .main-track-card{background:var(--panel-2)!important;padding:var(--pad);display:grid;align-content:center;gap:6px}
+body .main-track-card{background:var(--panel-2)!important;padding:var(--pad);display:grid;align-content:start;gap:6px}
 .main-track-card h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:6px 0}.main-track-numbers>b{font-size:28px}
 body .track-progress{background:var(--elevated)}body .track-progress>*{background:var(--primary)}.side-track-block .track-progress>*{background:var(--secondary)}
 body .track-next-milestone>button{font-size:14px;color:var(--ink);text-align:left}body .track-browse{min-height:40px;font-size:13px;border-radius:12px}body .module-grid{grid-template-columns:1fr}
@@ -62,7 +62,7 @@ body .phase-title{flex:1;min-width:0;white-space:normal}
 body .phase-list{display:grid;gap:10px}
 body .phase-content{padding:0 10px 10px}
 body .phase-content .module-card{border:none!important;border-top:1px solid var(--line)!important;border-radius:0!important}
-@media(min-width:760px){body .progress-signals{display:grid;grid-template-columns:minmax(0,1fr)}body .settings-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(min-width:760px){body .progress-signals{display:grid;grid-template-columns:minmax(0,1fr)}}
 /* Radix portals use the individual translate property, independent of transform. */
 body .app-dialog:is([data-slot=dialog-content],[data-slot=alert-dialog-content]){inset:50% auto auto 50%!important;translate:-50% -50%!important;transform:none!important;margin:0!important;border-radius:var(--radius)!important;max-width:calc(100vw - 24px)!important;max-height:85dvh!important;overflow:auto!important}
 @media(max-width:560px){body .app-dialog:is([data-slot=dialog-content],[data-slot=alert-dialog-content]){inset:auto auto 0 50%!important;translate:-50% 0!important;width:100%!important;max-width:100%!important;border-radius:22px 22px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}}
