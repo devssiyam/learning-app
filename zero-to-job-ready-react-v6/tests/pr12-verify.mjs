@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import fs from 'node:fs'
 
 // PR #12 targeted verification: Add dialog cleanup, Main Track badge removal,
-// unified Today's Plan (grouped shared session card), Manage multi-select with
+// Home topic list + shared plan card (PR18), Manage multi-select with
 // PR7 migration, Activity metrics, Home order, visibility-only guarantees,
 // completion semantics, and a responsive sweep.
 const BASE = process.env.APP_URL || 'http://localhost:4173'
@@ -31,7 +31,15 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
 const state = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-react-v1')))
 const enter = async (p) => { await p.locator('.skip-setup-link').click(); await p.waitForTimeout(150) }
 const dhakaToday = (p) => p.evaluate(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()))
-const groups = async (p) => (await p.locator('.plan-side-group h4').allInnerTexts()).map((t) => t.trim())
+const visibleTracks = async (p) => (await state(p)).profile.homeSideTracks || []
+const visibleSwitches = async (p) => {
+  await p.locator('[data-manage-side-tracks]').click()
+  await p.waitForTimeout(150)
+  const n = await p.locator('.manage-tracks-dialog [role=switch][data-state="checked"]').count()
+  await p.keyboard.press('Escape')
+  await p.waitForTimeout(150)
+  return n
+}
 
 async function addSession(p, { title, topic = null, time = '09:00', minutes = '45' }) {
   await p.locator('.home-add').click()
@@ -102,8 +110,8 @@ console.log('== main track card ==')
   await p.close()
 }
 
-// ---------- C. Today's Plan structure + shared session card (spec §4, §6) ----------
-console.log('== today plan grouping + shared card ==')
+// ---------- C. Home topic list + shared plan card (spec §3/§4, PR18) ----------
+console.log('== home topic list + plan card ==')
 {
   const p = await newPage()
   await enter(p)
@@ -113,36 +121,53 @@ console.log('== today plan grouping + shared card ==')
   await addSession(p, { title: 'Second algorithms pass', topic: 'side', time: '15:00', minutes: '45' })
   await p.reload()
   await p.waitForTimeout(250)
-  const heads = await p.locator('.home-section h3').allInnerTexts()
-  ok(heads[0] === 'Main Track' && heads.includes('Side Tracks'), 'Main Track heading then Side Tracks heading', JSON.stringify(heads))
-  ok(await p.locator('.side-track-heading [data-manage-side-tracks]').count() === 1, 'Manage sits beside the Side Tracks heading')
-  ok(await p.locator('.home-section .plan-group-main').count() === 1, 'Main Track group present')
-  const sideGroups = await groups(p)
-  ok(sideGroups.length === 1 && /Data Structures/.test(sideGroups[0]), 'only the visible DSA group renders', JSON.stringify(sideGroups))
-  // Main Track sessions render inside the Main Track group; side sessions inside the DSA group.
-  const mainCards = await p.locator('.plan-group-main .agenda-card').count()
-  const sideCards = await p.locator('.plan-side-group .agenda-card').count()
-  ok(mainCards === 2, 'two Main Track sessions grouped under Main Track', String(mainCards))
-  ok(sideCards === 2, 'two DSA sessions grouped under the DSA heading', String(sideCards))
-  // shared card anatomy
-  const anatomy = await p.locator('.plan-group-main .agenda-card').nth(1).evaluate((el) => {
+  ok(await p.locator('.home-section').count() === 0, 'Today\u2019s Plan section removed from Home')
+  ok(await p.locator('.plan-group-main, .plan-side-group, .side-track-heading, .home-section .agenda-card').count() === 0,
+    'no separate Main/Side Track session presentations on Home')
+  // Expected topic titles come from the Plan screen cards (same topic mapping).
+  await nav(p, 1)
+  await p.waitForTimeout(250)
+  const planTitles = await p.locator('.plan-session h3').allInnerTexts()
+  const mainTitle = planTitles[1]
+  const sideTitle = planTitles[2]
+  await nav(p, 0)
+  await p.waitForTimeout(250)
+  const items = await p.locator('.track-today-list li').allInnerTexts()
+  ok(items.length === 2, `today\u2019s topics deduped to one entry each (${items.length})`, JSON.stringify(items))
+  ok(items[0] === mainTitle && items[1] === sideTitle,
+    'Main Track topic first, then visible Side Track topic', JSON.stringify({ items, mainTitle, sideTitle }))
+  ok(!items.includes('Flashcard review') && !items.includes('Deep work block') && !items.includes('Algorithms drill'),
+    'topic names only: session titles not shown', JSON.stringify(items))
+  ok(!/\d+\s*(min|hr)|\d{1,2}:\d{2}|\bAM\b|\bPM\b/i.test(items.join(' | ')),
+    'no durations or time ranges in the list', JSON.stringify(items))
+  ok(await p.locator('.track-today-list li a, .track-today-list li button, .track-today-list li [role=button]').count() === 0,
+    'topic names are not links or buttons')
+  ok(/^today['\u2019]s topics$/i.test((await p.locator('.track-today-head h3').innerText()).trim()),
+    'single Today\u2019s topics heading (no Main/Side sub-sections)')
+  ok(await p.locator('[data-manage-side-tracks]').count() === 1, 'Manage control present in the list header')
+  ok(await p.locator('.track-next-milestone button').count() === 1, 'Continue action kept at the bottom')
+  ok(await p.locator('.agenda-subtopic').count() === 0, 'no subtopic inference lines anywhere on Home')
+  // shared card anatomy now lives on Plan (same arrangement: control left, title, duration right)
+  await nav(p, 1)
+  await p.waitForTimeout(250)
+  const anatomy = await p.locator('.plan-session').nth(1).evaluate((el) => {
     const r = (s) => { const n = el.querySelector(s); return n ? n.getBoundingClientRect() : null }
     return {
-      checkbox: r('[role=checkbox]'),
-      copy: r('.agenda-copy'),
-      duration: r('.agenda-duration'),
+      checkbox: r('.plan-done'),
+      copy: r('.plan-session-copy'),
+      duration: r('.plan-duration'),
       clock: !!el.querySelector('.agenda-clock'),
-      breadcrumb: !!el.querySelector('.agenda-copy span'),
+      breadcrumb: !!el.querySelector('.plan-session-copy span'),
       subtopic: el.querySelector('.agenda-subtopic')?.textContent || null,
-      durationText: el.querySelector('.agenda-duration')?.textContent,
-      label: el.querySelector('[role=checkbox]')?.getAttribute('aria-label'),
+      durationText: el.querySelector('.plan-duration')?.textContent,
+      label: el.querySelector('.plan-done')?.getAttribute('aria-label'),
     }
   })
   ok(anatomy.checkbox && anatomy.copy && anatomy.duration &&
     anatomy.checkbox.left < anatomy.copy.left && anatomy.copy.left < anatomy.duration.left,
-    'card layout: checkbox left, topic center, duration right')
+    'card layout: completion control left, topic center, duration right')
   ok(!anatomy.clock && !anatomy.breadcrumb, 'no clock range and no breadcrumb line')
-  const deepCardText = await p.locator('.plan-group-main .agenda-card').nth(1).innerText()
+  const deepCardText = await p.locator('.plan-session').nth(1).innerText()
   ok(anatomy.durationText === '1 hr' && /Internet Fundamentals/.test(deepCardText) && !/Deep work block/.test(deepCardText),
     'topic-linked card shows the topic name + actual duration (1 hr)', `${anatomy.durationText} | ${deepCardText.replace(/\n/g, ' / ')}`)
   const deepState = await state(p)
@@ -150,28 +175,30 @@ console.log('== today plan grouping + shared card ==')
   const deepChecks = (deepCode && deepState.subs[deepCode]) || []
   ok(!deepChecks.some(Boolean), 'reference topic still has incomplete subtopics', JSON.stringify({ deepCode, deepChecks }))
   ok(anatomy.subtopic === null, 'no subtopic line: no reliable session<->subtopic association in data', String(anatomy.subtopic))
-  ok(await p.locator('.agenda-subtopic').count() === 0, 'no first-incomplete-subtopic inference anywhere on Home')
-  ok(/Complete Deep work block/.test(anatomy.label || ''), 'checkbox has an accessible label', anatomy.label)
-  const dur45 = await p.locator('.plan-group-main .agenda-card').first().locator('.agenda-duration').innerText()
+  ok(/Complete Deep work block/.test(anatomy.label || ''), 'completion control has an accessible label', anatomy.label)
+  const dur45 = await p.locator('.plan-session').first().locator('.plan-duration').innerText()
   ok(dur45 === '45 min', '45 min format preserved', dur45)
-  // long titles wrap without pushing the checkbox or duration out of the card
+  // long titles wrap without pushing the control or duration out of the card
+  await nav(p, 0)
   await addSession(p, { title: 'Understanding asynchronous event loops and microtask queues in depth for interviews', topic: 'main', time: '16:00', minutes: '45' })
   await p.reload()
   await p.waitForTimeout(250)
-  const wrap = await p.locator('.plan-group-main .agenda-card').last().evaluate((el) => {
+  await nav(p, 1)
+  await p.waitForTimeout(250)
+  const wrap = await p.locator('.plan-session').last().evaluate((el) => {
     const r = (s) => el.querySelector(s)?.getBoundingClientRect()
-    const copy = r('.agenda-copy')
+    const copy = r('.plan-session-copy')
     return {
       overflow: el.scrollWidth <= el.clientWidth + 1,
-      cbLeft: r('[role=checkbox]').left,
-      durLeft: r('.agenda-duration').left,
+      cbLeft: r('.plan-done').left,
+      durLeft: r('.plan-duration').left,
       copyRight: copy.right,
-      durRight: r('.agenda-duration').right,
+      durRight: r('.plan-duration').right,
       cardRight: el.getBoundingClientRect().right,
     }
   })
   ok(wrap.overflow && wrap.cbLeft < wrap.copyRight && wrap.durLeft < wrap.durRight && wrap.durRight <= wrap.cardRight + 1,
-    'long topic wraps; checkbox and duration stay in place', JSON.stringify(wrap))
+    'long topic wraps; control and duration stay in place', JSON.stringify(wrap))
   // dedupe by stable session id: a duplicated id renders once; same-topic sessions stay distinct
   const dup = await p.evaluate(() => {
     const k = 'zero-job-ready-react-v1'
@@ -182,14 +209,16 @@ console.log('== today plan grouping + shared card ==')
   })
   await p.reload()
   await p.waitForTimeout(250)
+  await nav(p, 1)
+  await p.waitForTimeout(250)
   const stored = await state(p)
   const uniqueIds = new Set(stored.sessions.map((x) => x.id)).size
   ok(uniqueIds === stored.sessions.length, 'colliding session ids remapped to stable unique ids (no data dropped)', `${uniqueIds}/${stored.sessions.length}`)
-  const rendered = await p.locator('.home-section .agenda-card').count()
+  const rendered = await p.locator('.plan-screen .plan-session').count()
   ok(rendered === stored.sessions.length, 'one card rendered per stable session id', `rendered ${rendered} for ${stored.sessions.length} stored`)
   // distinct sessions sharing one topic are NOT collapsed (two DSA sessions seeded above)
-  const sideTitles = await p.locator('.plan-side-group .agenda-card').allInnerTexts()
-  ok(sideTitles.length === 2, 'distinct sessions sharing a topic both render', JSON.stringify(sideTitles))
+  const sameTitle = await p.locator('.plan-session h3', { hasText: sideTitle }).count()
+  ok(sameTitle === 2, 'distinct sessions sharing a topic both render', String(sameTitle))
   await p.close()
 }
 
@@ -203,7 +232,9 @@ console.log('== completion ==')
   await p.waitForTimeout(250)
   const before = await state(p)
   const target = before.sessions.find((s) => s.title === 'Completion probe')
-  await p.locator('.plan-group-main .agenda-card').first().locator('[role=checkbox]').click()
+  await nav(p, 1)
+  await p.waitForTimeout(250)
+  await p.locator('.plan-session .plan-done').first().click()
   await p.waitForTimeout(250)
   const after = await state(p)
   const updated = after.sessions.find((s) => s.id === target.id)
@@ -212,11 +243,13 @@ console.log('== completion ==')
   ok(updated.createdAt === target.createdAt, 'original session record preserved (createdAt untouched)')
   await p.reload()
   await p.waitForTimeout(250)
-  ok(await p.locator('.home-section .agenda-card.session-done').count() >= 1, 'completed state persists across reload')
-  await p.locator('.home-section .agenda-card.session-done [role=checkbox]').first().click()
+  await nav(p, 1)
+  await p.waitForTimeout(250)
+  ok(await p.locator('.plan-session.completed .plan-done.done').count() >= 1, 'completed state persists across reload')
+  await p.locator('.plan-session.completed .plan-done.done').first().click()
   await p.waitForTimeout(250)
   const reopened = (await state(p)).sessions.find((s) => s.id === target.id)
-  ok(!(reopened.done === true) && reopened.status !== 'completed', 'checkbox reopens the session (undo intact)')
+  ok(!(reopened.done === true) && reopened.status !== 'completed', 'control reopens the session (undo intact)')
   await p.close()
 }
 
@@ -235,24 +268,24 @@ console.log('== activity ==')
   await p.close()
 }
 
-// ---------- F. Home content order (spec §8) ----------
+// ---------- F. Home content order (spec §8, PR18) ----------
 console.log('== home order ==')
 {
   const p = await newPage()
   await enter(p)
   const domOrder = await p.evaluate(() => {
-    const sel = ['.home-heading', '.main-track-card', '.home-section', '.study-summary', '.focus-panel']
+    const sel = ['.home-heading', '.main-track-card', '.study-summary', '.focus-panel']
     const els = sel.map((s) => document.querySelector(s))
     if (els.some((e) => !e)) return null
     return els.every((e, i) => i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)
   })
-  ok(domOrder === true, 'DOM order: greeting+Add > Main Track > Today’s Plan > Activity > Focus')
+  ok(domOrder === true, 'DOM order: greeting+Add > Main Track > Activity > Focus')
   ok(await p.locator('.side-track-block').count() === 0, 'no duplicate Side Tracks section elsewhere on Home')
   await p.close()
   // mobile: visual order follows the same sequence
   const m = await newPage(390, 844)
   await enter(m)
-  const ys = await m.evaluate(() => ['.home-heading', '.main-track-card', '.home-section', '.study-summary', '.focus-panel']
+  const ys = await m.evaluate(() => ['.home-heading', '.main-track-card', '.study-summary', '.focus-panel']
     .map((s) => document.querySelector(s)?.getBoundingClientRect().top + window.scrollY))
   ok(ys.every((y, i) => i === 0 || y >= ys[i - 1] - 2), 'mobile vertical order follows the sequence', JSON.stringify(ys))
   await m.close()
@@ -299,7 +332,7 @@ console.log('== manage multi-select ==')
   await p.keyboard.press('Escape')
   await p.waitForTimeout(200)
   ok(await p.locator('.manage-tracks-dialog').count() === 0, 'Escape closes the dialog')
-  ok((await groups(p)).length === 2, 'Home shows groups for both visible tracks', JSON.stringify(await groups(p)))
+  ok((await visibleTracks(p)).length === 2, 'two side tracks visible after toggle', JSON.stringify(await visibleTracks(p)))
   // outside click closes
   await p.locator('[data-manage-side-tracks]').click()
   await p.waitForTimeout(200)
@@ -309,7 +342,7 @@ console.log('== manage multi-select ==')
   // persistence
   await p.reload()
   await p.waitForTimeout(250)
-  ok((await groups(p)).length === 2, 'visibility persists across reload', JSON.stringify(await groups(p)))
+  ok((await visibleTracks(p)).length === 2, 'visibility persists across reload', JSON.stringify(await visibleTracks(p)))
   // all OFF is valid and Manage stays accessible
   await p.locator('[data-manage-side-tracks]').click()
   await p.waitForTimeout(200)
@@ -320,7 +353,7 @@ console.log('== manage multi-select ==')
   await p.waitForTimeout(150)
   await p.keyboard.press('Escape')
   await p.waitForTimeout(200)
-  ok(await p.locator('.plan-side-group').count() === 0, 'all OFF: no Side Track session groups')
+  ok((await visibleTracks(p)).length === 0, 'all OFF: no visible side tracks configured')
   ok(await p.locator('[data-manage-side-tracks]').count() === 1, 'all OFF: Manage control still accessible')
   await p.close()
 }
@@ -342,8 +375,8 @@ async function migrateCase(label, mutate, expectTracks, expectGroups) {
   ok(JSON.stringify(st.profile.homeSideTracks) === JSON.stringify(expectTracks),
     `${label}: migrated to ${JSON.stringify(expectTracks)}`, JSON.stringify(st.profile.homeSideTracks))
   if (expectTracks === null) ok(st.profile.homeSideTrack === undefined, `${label}: legacy field not persisted`)
-  const g = await groups(p)
-  ok(g.length === expectGroups, `${label}: ${expectGroups} visible group(s)`, JSON.stringify(g))
+  const checked = await visibleSwitches(p)
+  ok(checked === expectGroups, `${label}: ${expectGroups} visible track switch(es)`, String(checked))
   await p.close()
 }
 await migrateCase('no field defaults to DSA', (s) => { delete s.profile.homeSideTrack; delete s.profile.homeSideTracks }, ['dsa'], 1)
@@ -423,9 +456,11 @@ console.log('== regressions ==')
   const st = await state(p)
   const probe = st.sessions.find((s) => s.title === 'Plan regression probe')
   ok(probe && (probe.done === true || probe.status === 'completed'), 'Plan screen completion intact')
-  await nav(p, 0)
-  await p.waitForTimeout(200)
-  ok(await p.locator('.home-section .agenda-card.session-done').count() >= 1, 'Home reflects plan completion')
+  await p.reload()
+  await p.waitForTimeout(250)
+  await nav(p, 1)
+  await p.waitForTimeout(250)
+  ok(await p.locator('.plan-session.completed .plan-done.done').count() >= 1, 'Plan reflects persisted completion after reload')
   await p.close()
 }
 
@@ -439,13 +474,14 @@ for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1440]) {
     const key = await p.evaluate(() => ({
       heading: !!document.querySelector('.home-heading'),
       main: !!document.querySelector('.main-track-card'),
-      plan: !!document.querySelector('.home-section .plan-group-main'),
-      manage: !!document.querySelector('.side-track-heading [data-manage-side-tracks]'),
+      plan: !!document.querySelector('.track-today'),
+      manage: !!document.querySelector('.track-today-head [data-manage-side-tracks]'),
       activity: document.querySelectorAll('.study-summary .home-plan-metrics > div').length,
       focus: !!document.querySelector('.focus-panel'),
     }))
     ok(key.heading && key.main && key.plan && key.manage && key.activity === 2 && key.focus,
       `${width}px ${theme}: all Home sections present`, JSON.stringify(key))
+    ok(await p.locator('.home-section').count() === 0, `${width}px ${theme}: no legacy Today\u2019s Plan section`)
     ok(await noHScroll(p), `${width}px ${theme}: no horizontal overflow`)
     if (width <= 430) {
       await p.locator('.home-add').click()

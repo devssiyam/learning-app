@@ -155,6 +155,8 @@ try {
       await p.locator('.note-textarea').selectText()
       await click('[aria-label=Bold]')
       await wait()
+      await click('.hub-note-actions button:has-text("Save Note")')
+      await wait()
       assert.equal((await state()).notes[0].body, '**Network**')
       await click('[aria-label="Close note editor"]')
       await click('.hub-note-item button')
@@ -170,10 +172,10 @@ try {
       await p.waitForSelector('.topic-hub')
       await nav(0)
       await click('.focus-controls button')
-      await p.clock.fastForward(1501000)
+      await p.clock.fastForward(2701000)
       await wait()
       assert(
-        (await state()).sessions.some((s) => s.actualMinutes === 25 && s.done),
+        (await state()).sessions.some((s) => s.actualMinutes === 45 && s.done),
       )
       console.log('focus logged')
       await click('.profile-trigger')
@@ -567,21 +569,21 @@ try {
     await goto()
     await click('.skip-setup-link')
     const clock = () => p.locator('.focus-time').innerText()
-    // Elapsed time is deadline-based: 60s in, 24:00 remains.
+    // Elapsed time is deadline-based: 60s in, 44:00 remains.
     await click('.focus-controls button')
     await p.clock.fastForward(60_000)
     await p.waitForTimeout(250)
-    assert.equal(await clock(), '24:00')
+    assert.equal(await clock(), '44:00')
     // Paused time must not count as focused time.
     await click('.focus-controls button')
     await p.clock.fastForward(5 * 60_000)
     await p.waitForTimeout(250)
-    assert.equal(await clock(), '24:00', 'paused duration must not elapse')
+    assert.equal(await clock(), '44:00', 'paused duration must not elapse')
     // Resume and finish in one delayed callback jump.
     await click('.focus-controls button')
-    await p.clock.fastForward(24 * 60_000 + 1000)
+    await p.clock.fastForward(44 * 60_000 + 1000)
     await p.waitForTimeout(400)
-    let focused = (await state()).sessions.filter((s) => s.actualMinutes === 25)
+    let focused = (await state()).sessions.filter((s) => s.actualMinutes === 45)
     assert.equal(focused.length, 1, 'timer must record exactly one focus session')
     assert.equal(focused[0].done, true)
     // Reopening and re-completing must not duplicate activity records.
@@ -595,7 +597,7 @@ try {
     const after = await state()
     assert.equal(after.sessions.length, before, 're-complete duplicated a session')
     assert.equal(
-      after.sessions.filter((s) => s.actualMinutes === 25).length,
+      after.sessions.filter((s) => s.actualMinutes === 45).length,
       1,
       'duplicate focus activity recorded',
     )
@@ -607,9 +609,9 @@ try {
     await p.waitForTimeout(250)
     await p.reload()
     await p.waitForTimeout(300)
-    assert.equal(await clock(), '25:00', 'active timer resets on reload')
+    assert.equal(await clock(), '45:00', 'active timer resets on reload')
     assert.equal(
-      (await state()).sessions.filter((s) => s.actualMinutes === 25).length,
+      (await state()).sessions.filter((s) => s.actualMinutes === 45).length,
       1,
       'reload must not duplicate focus activity',
     )
@@ -1112,20 +1114,29 @@ try {
       'activity plan metrics kept',
     )
     assert(!act.includes('Streak') && !act.includes('Study time') && !act.includes('Completed'), 'legacy Activity tiles removed')
-    // Today's Plan: Main Track group first, exactly one visible Side Track (DSA default).
-    assert.equal(await p.locator('.home-section .plan-group-main').count(), 1, 'Main Track group present')
-    assert.equal(await p.locator('.plan-side-group').count(), 1, 'exactly one Side Track group by default')
-    assert.match((await p.locator('.plan-side-group h4').innerText()).trim(), /Data Structures/, 'DSA visible by default')
+    // Today's Plan section replaced by the expanded Main Track card (PR18 §3).
+    assert.equal(await p.locator('.home-section').count(), 0, 'Today’s Plan section removed')
+    assert.equal(await p.locator('.side-track-heading, .plan-side-group, .home-section .agenda-card').count(), 0,
+      'no separate Main/Side Track session presentations on Home')
+    assert.equal(await p.locator('.track-today').count(), 1, 'expanded card shows Today’s topics')
+    assert.match(await p.locator('.track-today-empty').innerText(), /No topics scheduled today/, 'simple empty state')
     await shot('home-refine')
-    console.log('home header, greeting, add, activity, grouped side tracks')
+    console.log('home header, greeting, add, activity, expanded topic card')
   })
   await run('side-manage', async ({ p, click, esc, goto, shot, state }) => {
     await goto()
     await click('.skip-setup-link')
-    const groups = async () =>
-      (await p.locator('.plan-side-group h4').allInnerTexts()).map((t) => t.trim())
-    assert.deepEqual(await groups(), ['Data Structures & Algorithms'], 'DSA visible by default')
-    await click('.side-track-heading button')
+    const SIDE_IDS = ['dsa', 'generative-ai', 'system-design', 'career']
+    const visible = async () => {
+      await click('[data-manage-side-tracks]')
+      await p.waitForTimeout(150)
+      const states = await p.locator('.manage-tracks-dialog [role=switch]').evaluateAll((els) => els.map((e) => e.getAttribute('data-state')))
+      await p.keyboard.press('Escape')
+      await p.waitForTimeout(150)
+      return states.map((s, i) => (s === 'checked' ? SIDE_IDS[i] : null)).filter(Boolean)
+    }
+    assert.deepEqual(await visible(), ['dsa'], 'DSA visible by default')
+    await click('[data-manage-side-tracks]')
     assert.equal(await p.locator('.manage-tracks-dialog').count(), 1, 'Manage opens the contextual overlay')
     assert.equal(await p.locator('.top-back').count(), 0, 'Manage does not navigate to Settings')
     assert.equal(
@@ -1171,18 +1182,10 @@ try {
     await esc()
     await p.waitForTimeout(250)
     assert.equal(await p.locator('.manage-tracks-dialog').count(), 0, 'Escape closes the overlay')
-    assert.deepEqual(
-      await groups(),
-      ['Data Structures & Algorithms', second],
-      'Home groups follow visibility',
-    )
+    assert.deepEqual(await visible(), ['dsa', 'generative-ai'], 'visibility follows the switches')
     await p.reload()
     await p.waitForTimeout(250)
-    assert.deepEqual(
-      await groups(),
-      ['Data Structures & Algorithms', second],
-      'visibility persists across reload',
-    )
+    assert.deepEqual(await visible(), ['dsa', 'generative-ai'], 'visibility persists across reload')
     const after = await state()
     const strip = (s) => {
       const c = structuredClone(s)
@@ -1215,7 +1218,7 @@ try {
         b: document.querySelector('.focus-controls button').innerText,
       }))
     let s = await read()
-    assert.equal(s.t, '25:00')
+    assert.equal(s.t, '45:00')
     assert.equal(s.c, '', 'no duration subtitle while idle')
     assert.equal(s.b, 'Start focus')
     await click('.focus-controls button')
@@ -1225,14 +1228,14 @@ try {
     assert.equal(s.b, 'Pause focus')
     await p.clock.fastForward(60_000)
     await p.waitForTimeout(250)
-    assert.equal((await read()).t, '24:00')
+    assert.equal((await read()).t, '44:00')
     await click('.focus-controls button')
     await p.waitForTimeout(120)
     s = await read()
     assert.equal(s.c, 'Paused')
     assert.equal(s.b, 'Start focus')
     await click('.focus-controls button')
-    await p.clock.fastForward(24 * 60_000 + 1000)
+    await p.clock.fastForward(44 * 60_000 + 1000)
     await p.waitForTimeout(400)
     s = await read()
     assert.equal(s.t, '00:00')
@@ -1285,13 +1288,13 @@ try {
     // Weekly → Monthly.
     await click('.plan-view-switch button:has-text("Monthly")')
     await p.waitForSelector('.month-grid')
-    assert.match(await p.locator('.week-switcher span').innerText(), /^December 2026$/)
+    assert.match(await p.locator('.week-switcher span').innerText(), /^Dec 2026$/)
     assert.equal(await p.locator('[aria-label="Previous month"]').count(), 1)
     assert.equal(await p.locator('[aria-label="Next month"]').count(), 1)
     await click('[aria-label="Next month"]')
-    assert.match(await p.locator('.week-switcher span').innerText(), /^January 2027$/)
+    assert.match(await p.locator('.week-switcher span').innerText(), /^Jan 2027$/)
     await click('[aria-label="Previous month"]')
-    assert.match(await p.locator('.week-switcher span').innerText(), /^December 2026$/)
+    assert.match(await p.locator('.week-switcher span').innerText(), /^Dec 2026$/)
     // Month cells: today selected + aria-current + no dot; overdue day carries the warning dot.
     const mToday = p.locator('.month-grid [aria-current=date]')
     assert.equal(await mToday.getAttribute('aria-pressed'), 'true')
@@ -1305,7 +1308,7 @@ try {
     await p.waitForSelector('.day-strip')
     assert.match(await p.locator('.week-switcher span').innerText(), /Dec 14 – Dec 20/, 'week containing the selected date')
     assert.equal(await p.locator('.day-strip button.selected').count(), 1)
-    assert.match(await p.locator('.day-strip button.selected').getAttribute('aria-label'), /December 17/)
+    assert.match(await p.locator('.day-strip button.selected').getAttribute('aria-label'), /Dec 17/)
     // Previous week: overdue day dotted and labelled; selecting it yields selected+overdue.
     await click('[aria-label="Previous week"]')
     assert.match(await p.locator('.week-switcher span').innerText(), /Dec 7 – Dec 13/)

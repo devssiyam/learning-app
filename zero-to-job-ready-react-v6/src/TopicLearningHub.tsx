@@ -23,6 +23,8 @@ export default function TopicLearningHub(p:Props){
  const {topic,module,phase}=p.selected
  const [activeTab,setActiveTab]=useState<'overview'|'resources'|'notes'>('overview')
  const [selectedSub,setSelectedSub]=useState<string>('')
+  const [draftNew,setDraftNew]=useState(false)
+  const [draftAttempted,setDraftAttempted]=useState(false)
  const [noteId,setNoteId]=useState('')
  const [noteTitle,setNoteTitle]=useState('')
  const [noteBody,setNoteBody]=useState('')
@@ -43,7 +45,7 @@ export default function TopicLearningHub(p:Props){
  const videoResources=useMemo(()=>relatedResources.filter(r=>r.kind==='youtube'),[relatedResources])
  const fileResources=useMemo(()=>relatedResources.filter(r=>r.kind!=='youtube'),[relatedResources])
  const subOptions=useMemo(()=>[{value:'',label:'Whole topic'},...topic.subtopics.map((s,i)=>({value:subId(topic,i),label:s}))],[topic])
- useEffect(()=>{setActiveTab('overview');const restoredSub=p.lastViewedSubtopicId?.startsWith(`${topic.id}:subtopic:`)?p.lastViewedSubtopicId:'';setSelectedSub(restoredSub);setResourceSub(restoredSub);setNoteId('');setNoteTitle('');setNoteBody('');setNotice('');setPdfUrl('');setMissingPdf(null)},[topic.id])
+ useEffect(()=>{setActiveTab('overview');const restoredSub=p.lastViewedSubtopicId?.startsWith(`${topic.id}:subtopic:`)?p.lastViewedSubtopicId:'';setSelectedSub(restoredSub);setResourceSub(restoredSub);setNoteId('');setNoteTitle('');setNoteBody('');setNotice('');setPdfUrl('');setMissingPdf(null);setDraftNew(false);setDraftAttempted(false)},[topic.id])
  useEffect(()=>()=>{if(pdfUrl)URL.revokeObjectURL(pdfUrl)},[pdfUrl])
 
  const discarded = useRef('')
@@ -52,6 +54,7 @@ export default function TopicLearningHub(p:Props){
  useEffect(()=>()=>{pendingSave.current?.();pendingSave.current=null},[noteId,topic.id])
  useEffect(()=>{
    pendingSave.current=null
+   if(draftNew)return
    if(!noteId || (!noteTitle.trim() && !noteBody.trim())) return
    const old=relatedNotes.find(n=>n.id===noteId)
    if(old && old.title===noteTitle && old.body===noteBody && (old.subtopicId||'')===selectedSub)return
@@ -67,9 +70,17 @@ export default function TopicLearningHub(p:Props){
      setNotice('Note saved locally')
    },350)
    return()=>clearTimeout(timer)
- },[noteId,noteTitle,noteBody,selectedSub])
- const startNewNote=()=>{const id=`note-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;setNoteId(id);setNoteTitle('');setNoteBody('');setSelectedSub(selectedSub)}
- const editNote=(n:HubNote)=>{discarded.current='';setNoteId(n.id);setNoteTitle(n.title);setNoteBody(n.body);setSelectedSub(n.subtopicId||'')}
+ },[noteId,noteTitle,noteBody,selectedSub,draftNew])
+ const startNewNote=()=>{const id=`note-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;setNoteId(id);setNoteTitle('');setNoteBody('');setSelectedSub(selectedSub);setDraftNew(true);setDraftAttempted(false)}
+ const cancelNewNote=()=>{pendingSave.current=null;setNoteId('');setNoteTitle('');setNoteBody('');setDraftNew(false);setDraftAttempted(false);setNotice('')}
+ const saveNewNote=()=>{
+   if(!draftNew)return
+   setDraftAttempted(true)
+   const title=noteTitle.trim()
+   if(!title||!noteBody.trim())return
+   p.onSaveNote({id:noteId,title,body:noteBody,topicId:topic.id,subtopicId:selectedSub||undefined,createdAt:Date.now(),updatedAt:Date.now()})
+   setNoteTitle(title);setDraftNew(false);setDraftAttempted(false);setNotice('Note saved locally')}
+ const editNote=(n:HubNote)=>{discarded.current='';setNoteId(n.id);setNoteTitle(n.title);setNoteBody(n.body);setSelectedSub(n.subtopicId||'');setDraftNew(false);setDraftAttempted(false)}
  const addResourceLink=(kind:'youtube'|'link'|'pdf')=>{setResourceError('');let url:string;try{url=new URL(resourceUrl).toString()}catch{setResourceError('Enter a complete, valid https:// or http:// resource URL.');return}if(!/^https?:$/.test(new URL(url).protocol)){setResourceError('Only web links are supported.');return}if(!resourceTitle.trim()){setResourceError('Add a resource title.');return}
   if(kind==='youtube'){const id=youtubeVideoId(url);if(!id){setResourceError('Use a real YouTube link: youtube.com/watch?v=…, youtu.be/…, /shorts/… or /embed/….');return}const duplicate=[...DEMO_RESOURCES,...p.resources].some(r=>r.topicId===topic.id&&r.kind==='youtube'&&youtubeVideoId(r.url||'')===id);if(duplicate){setResourceError('This video is already in the topic library.');return}
     p.onAddResource({id:`resource-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,topicId:topic.id,subtopicId:resourceSub||undefined,title:resourceTitle.trim(),kind:'youtube',url:`https://www.youtube.com/watch?v=${id}`,createdAt:Date.now()})}
@@ -117,7 +128,7 @@ export default function TopicLearningHub(p:Props){
     <p>Backups contain the reference, not the PDF itself. {missingPdf.fileId?'Select the original file to reconnect it.':'Add the original PDF again.'}</p>
     {missingPdf.fileId && <label>Reconnect PDF<Input type="file" accept="application/pdf,.pdf" onChange={e=>{void reconnectPdf(missingPdf,e.target.files?.[0]);e.currentTarget.value=''}}/></label>}
   </div>}{resourceError&&<small className="hub-error" role="alert">{resourceError}</small>}</div><div className="hub-resource-list">{fileResources.map(r=>{const remotePdf=r.kind==='pdf'&&!r.fileId;return <article key={r.id} className="hub-resource"><span className="resource-icon">{r.kind==='pdf'?<FileText size={17}/>:<Link2 size={17}/>}</span><div><b>{r.title}</b><small>{r.kind==='pdf'?(remotePdf?'PDF link':'Local PDF'):'Reference link'}{r.subtopicId?` · ${topic.subtopics[Number(r.subtopicId.split(':').pop())-1]||'Subtopic'}`:' · Whole topic'}</small></div><div className="hub-resource-actions">{r.kind==='pdf'?<button onClick={()=>void previewPdf(r)}>Preview</button>:<a href={r.url} target="_blank" rel="noreferrer">Open <ExternalLink size={13}/></a>}</div><button className="resource-delete" aria-label={`Remove ${r.title}`} onClick={()=>setConfirmResourceId(r.id)}><Trash2 size={14}/></button>{confirmResourceId===r.id&&<div className="hub-delete-confirm" role="alert"><span>Remove this resource{r.kind==='pdf'?' and its local PDF file':''}?</span><button onClick={()=>setConfirmResourceId('')}>Cancel</button><button className="confirm" onClick={()=>void removeResource(r)}>Remove</button></div>}</article>})}{!fileResources.length&&<Empty className="hub-empty"><FileText size={22}/><b>No PDFs or links yet</b><span>Upload a PDF or add a link above.</span></Empty>}</div></>}</section></TabsContent>
-  <TabsContent value="notes" className="hub-content hub-notes-layout"><section className="hub-panel"><div className="hub-section-head"><h2>Topic notes</h2><button className="primary" onClick={startNewNote}>New note</button></div><div className="hub-subtopic-select"><TopicPicker aria-label="Attach note to subtopic" value={selectedSub} onValueChange={v=>{setSelectedSub(v);if(v)p.onSelectSubtopic(v)}} groupLabel="Subtopics" options={subOptions}/></div>{noteId&&<div className="hub-note-editor"><div className="hub-note-state">Autosaves locally <button aria-label="Close note editor" onClick={()=>{setNoteId('');setNoteTitle('');setNoteBody('')}}><X size={15}/></button></div><NoteEditorFields title={noteTitle} body={noteBody} onTitle={setNoteTitle} onBody={setNoteBody} titleId="hub-note-title" bodyId="hub-note-body" titlePlaceholder="Note title" bodyPlaceholder="Capture an idea, question, or summary…"/></div>}<div className="hub-note-list">{relatedNotes.map(n=><article key={n.id} className="hub-note-item"><button onClick={()=>editNote(n)}><b>{n.title}</b><span>{n.body||'No note text yet'}</span><small>{n.subtopicId?topic.subtopics[Number(n.subtopicId.split(':').pop())-1]||'Subtopic note':'Topic note'} · Updated {new Date(n.updatedAt).toLocaleString()}</small></button><button aria-label={`Delete ${n.title}`} onClick={()=>{if(noteId===n.id){discarded.current=n.id;setNoteId('');setNotice('')}p.onDeleteNote(n.id)}}><Trash2 size={14}/></button></article>)}{!relatedNotes.length&&!noteId&&<Empty className="hub-empty"><NotebookPen size={22}/><b>No notes for this topic yet</b><span>Topic notes also appear in Notes.</span></Empty>}</div></section></TabsContent>
+  <TabsContent value="notes" className="hub-content hub-notes-layout"><section className="hub-panel"><div className="hub-section-head"><h2>Topic notes</h2></div><div className="hub-subtopic-select"><TopicPicker aria-label="Attach note to subtopic" value={selectedSub} onValueChange={v=>{setSelectedSub(v);if(v)p.onSelectSubtopic(v)}} groupLabel="Subtopics" options={subOptions}/></div>{noteId&&<div className={`hub-note-editor${draftNew?' is-new':''}`}><div className="hub-note-state">{draftNew?<span>Unsaved draft</span>:<span>Autosaves locally <button aria-label="Close note editor" onClick={()=>{setNoteId('');setNoteTitle('');setNoteBody('')}}><X size={15}/></button></span>}</div><NoteEditorFields title={noteTitle} body={noteBody} onTitle={setNoteTitle} onBody={setNoteBody} titleId="hub-note-title" bodyId="hub-note-body" titlePlaceholder="Note title" bodyPlaceholder="Capture an idea, question, or summary…" invalidTitle={draftNew&&draftAttempted&&!noteTitle.trim()} invalidBody={draftNew&&draftAttempted&&!noteBody.trim()}/>{draftNew&&<div className="hub-note-actions"><button type="button" className="secondary-action" onClick={cancelNewNote}>Cancel</button><button type="button" className="primary" onClick={saveNewNote}>Save Note</button></div>}</div>}<div className="hub-note-list">{relatedNotes.length>0&&<div className="hub-note-list-actions"><button type="button" className="primary" onClick={startNewNote}>New note</button></div>}{relatedNotes.map(n=><article key={n.id} className="hub-note-item"><button onClick={()=>editNote(n)}><b>{n.title}</b><span>{n.body||'No note text yet'}</span><small>{n.subtopicId?topic.subtopics[Number(n.subtopicId.split(':').pop())-1]||'Subtopic note':'Topic note'} · Updated {new Date(n.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</small></button><button aria-label={`Delete ${n.title}`} onClick={()=>{if(noteId===n.id){discarded.current=n.id;setNoteId('');setNotice('')}p.onDeleteNote(n.id)}}><Trash2 size={14}/></button></article>)}{!relatedNotes.length&&!noteId&&<Empty className="hub-empty hub-empty-note"><NotebookPen size={22}/><button type="button" className="primary" onClick={startNewNote}>New note</button></Empty>}</div></section></TabsContent>
   </Tabs>
   {notice&&<div className="hub-live" role="status">{notice}</div>}
   <Dialog open={Boolean(pdfUrl)} onOpenChange={open=>{if(!open){setPdfUrl('');setPdfRemote(false)}}}>

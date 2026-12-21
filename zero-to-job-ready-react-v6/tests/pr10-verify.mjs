@@ -305,16 +305,16 @@ console.log('== forecast with sufficient history (PR #4 formula inputs) ==')
 console.log('== real Focus Timer record flows into chart ==')
 {
   const p = await newPage(1280, 900, { clock: true })
-  await p.locator('.focus-controls .black-action').click() // Start focus (25:00)
-  await p.clock.fastForward(25 * 60 * 1000)
+  await p.locator('.focus-controls .black-action').click() // Start focus (45:00)
+  await p.clock.fastForward(45 * 60 * 1000)
   await p.waitForTimeout(300)
   await p.reload()
   await nav(p)
   await p.waitForSelector('.focus-chart, .focus-chart-empty')
   const aria = await p.locator('.focus-chart-bar').nth(2).getAttribute('aria-label') // Wed = today, pinned clock
-  ok(/25 min/.test(aria || ''), 'focus timer completion recorded as today activity', String(aria))
+  ok(/45 min/.test(aria || ''), 'focus timer completion recorded as today activity', String(aria))
   const sessions = await p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-react-v1')).sessions.filter(s => s.title === 'Focus session'))
-  ok(sessions.length === 1 && sessions[0].actualMinutes === 25 && sessions[0].date === '2026-12-16', 'timer record shape/date', JSON.stringify(sessions))
+  ok(sessions.length === 1 && sessions[0].actualMinutes === 45 && sessions[0].date === '2026-12-16', 'timer record shape/date', JSON.stringify(sessions))
   await p.close()
 }
 
