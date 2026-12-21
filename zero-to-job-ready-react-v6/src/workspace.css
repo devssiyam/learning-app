@@ -41,7 +41,7 @@ body .topbar .page-name h1,.view-area .home-heading h2,.topic-hub .hub-header .t
 .sidebar .nav-link,.sidebar .brand b,.app-dialog .dialog-actions button,.page-stack .text-link {font:var(--label)}
 .sidebar .nav-link{min-height:44px;color:var(--muted)}
 .sidebar .nav-link.selected{box-shadow:none!important}
-.sidebar .side-footer,.sidebar .side-focus small{font:var(--meta)}
+.sidebar .side-footer{font:var(--meta)}
 body .mobile-nav button{transition:color var(--speed), background-color var(--speed)}
 body .mobile-nav button:active{transform:scale(.98)}
 body .mobile-nav button svg{width:19px;height:19px}

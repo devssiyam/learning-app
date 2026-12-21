@@ -143,7 +143,7 @@ body .day-strip button.selected b{color:var(--primary)}
 body .phase-title b,body .topic-open b{font-size:14px;white-space:normal;overflow-wrap:anywhere}
 body .notes-view-tabs button,body .notes-screen .note-toolbar button{min-height:40px;font-size:13px}
 body .top-actions>button[aria-expanded=true]{color:var(--accent);background:var(--accent-soft)}
-@media(min-width:940px){.phone-screen .app-shell{grid-template-rows:minmax(0,1fr)}.app-shell .sidebar{min-height:0;overflow-y:auto}.sidebar .side-focus{gap:8px;padding:16px}.sidebar .side-focus strong{font:24px 'Geist Mono'}.sidebar .side-focus button{height:40px;background:var(--elevated);color:var(--ink);border-radius:12px}.view-area .settings-sections{grid-auto-rows:auto}.settings-sections>.profile-card{grid-column:1/-1}}
+@media(min-width:940px){.phone-screen .app-shell{grid-template-rows:minmax(0,1fr)}.app-shell .sidebar{min-height:0;overflow-y:auto}.view-area .settings-sections{grid-auto-rows:auto}.settings-sections>.profile-card{grid-column:1/-1}}
 @media(max-width:370px){.date-time-group input[data-slot=input]{padding-inline:4px;font-size:12px}}
 .pdf-recovery{display:grid;gap:8px;background:var(--raised);padding:14px;border-radius:12px;overflow-wrap:anywhere;min-width:0}
 .pdf-recovery b{color:var(--warning)}.pdf-recovery label{min-width:0;color:var(--ink)}

@@ -27,7 +27,21 @@ async function newPage(width = 1280, height = 900) {
   return p
 }
 const nav = (p, i) => p.locator((p.viewportSize().width >= 940 ? '.side-nav' : '.mobile-nav') + ' button').nth(i).click()
-const setTheme = async (p, t) => { await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), t); await p.waitForTimeout(80) }
+const themeState = async (p) => p.evaluate(() => {
+  const html = document.documentElement
+  const sum = (c) => { const m = c.match(/[\d.]+/g); return m ? Number(m[0]) + Number(m[1]) + Number(m[2]) : -1 }
+  return { theme: html.dataset.theme || '', dark: html.classList.contains('dark'), bg: sum(getComputedStyle(document.body).backgroundColor), fg: sum(getComputedStyle(document.body).color) }
+})
+// Apply the theme through the app's own Appearance control so React state,
+// persistence, data-theme and the .dark class all stay in sync.
+const setTheme = async (p, t) => {
+  await p.locator('.profile-trigger').click()
+  await p.waitForSelector('.theme-choice')
+  await p.locator('.theme-choice button', { hasText: t === 'light' ? 'Light' : 'Charcoal' }).click()
+  await p.waitForTimeout(150)
+  await p.locator('.top-back').click()
+  await p.waitForTimeout(150)
+}
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
 const state = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-react-v1')))
 const enter = async (p) => { await p.locator('.skip-setup-link').click(); await p.waitForTimeout(150) }
@@ -207,10 +221,27 @@ console.log('== focus timer placement ==')
 {
   const p = await newPage()
   await enter(p)
-  ok(await p.locator('.focus-panel .focus-controls button').first().innerText() === 'Start focus', 'Home keeps the focus timer controls')
+  ok(await p.locator('.side-focus').count() === 0, 'global sidebar Focus Timer card removed')
+  ok(await p.locator('.focus-panel').count() === 1, 'Home shows exactly one Focus Timer interface')
+  const toggle = p.locator('.focus-panel .focus-controls button').first()
+  ok(await toggle.innerText() === 'Start focus', 'Home keeps the focus timer controls')
+  await toggle.click()
+  await p.waitForTimeout(150)
+  ok(await toggle.innerText() === 'Pause focus', 'starting a focus session works')
+  await toggle.click()
+  await p.waitForTimeout(150)
+  ok(await toggle.innerText() === 'Start focus', 'pausing a focus session works')
+  await p.locator('.focus-panel .focus-controls button', { hasText: 'Reset' }).click()
+  await p.waitForTimeout(150)
+  ok((await p.locator('.focus-panel .focus-time').innerText()).replace(/\s/g, '') === '25:00', 'resetting restores 25:00')
   await nav(p, 1)
   await p.waitForTimeout(200)
-  ok(await p.locator('.plan-focus-card, .plan-focus-copy, .plan-screen .focus-panel').count() === 0, 'Plan screen has no timer UI')
+  ok(await p.locator('.focus-panel, .side-focus, .plan-focus-card, .plan-focus-copy').count() === 0, 'Plan screen has no timer UI')
+  for (const r of [2, 3, 4]) {
+    await nav(p, r)
+    await p.waitForTimeout(150)
+    ok(await p.locator('.focus-panel, .side-focus, .plan-focus-card').count() === 0, `route ${r} shows no Focus Timer interface`)
+  }
   await p.close()
 }
 
@@ -360,6 +391,10 @@ for (const width of [320, 390, 768, 1280, 1440]) {
     const p = await newPage(width, 900)
     await enter(p)
     await setTheme(p, theme)
+    const th = await themeState(p)
+    ok(th.theme === theme && th.dark === (theme === 'dark'), `${width}px ${theme}: data-theme and .dark class in sync`, JSON.stringify(th))
+    ok((th.bg >= 384) === (theme === 'light'), `${width}px ${theme}: background color corresponds to theme`, String(th.bg))
+    ok((th.fg >= 384) === (theme === 'dark'), `${width}px ${theme}: text color corresponds to theme`, String(th.fg))
     await addSession(p, { title: `Sweep ${width} ${theme}`, topic: 'main', time: '09:00', minutes: '45' })
     await addSession(p, { title: `Sweep side ${width} ${theme}`, topic: 'side', time: '11:00', minutes: '45' })
     await nav(p, 1)

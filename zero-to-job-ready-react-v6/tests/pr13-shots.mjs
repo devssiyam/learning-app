@@ -29,9 +29,37 @@ async function newPage(width, height) {
   })
   return p
 }
+async function themeState(p) {
+  return p.evaluate(() => {
+    const html = document.documentElement
+    const sum = (c) => { const m = c.match(/[\d.]+/g); return m ? Number(m[0]) + Number(m[1]) + Number(m[2]) : -1 }
+    return {
+      theme: html.dataset.theme || '',
+      dark: html.classList.contains('dark'),
+      bg: sum(getComputedStyle(document.body).backgroundColor),
+      fg: sum(getComputedStyle(document.body).color),
+    }
+  })
+}
+// Apply the theme through the app's own Appearance control (Settings) so React
+// state, persisted state, data-theme and the .dark class stay in sync. A bare
+// data-theme write is reverted by the app's state effect and never toggles
+// .dark, which previously made "light" captures render dark.
 async function setTheme(p, t) {
-  await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), t)
+  await p.locator('.profile-trigger').click()
+  await p.waitForSelector('.theme-choice')
+  await p.locator('.theme-choice button', { hasText: t === 'light' ? 'Light' : 'Charcoal' }).click()
   await p.waitForTimeout(150)
+  await p.locator('.top-back').click()
+  await p.waitForTimeout(150)
+  const s = await themeState(p)
+  const wantDark = t === 'dark'
+  const ok =
+    s.theme === t &&
+    s.dark === wantDark &&
+    (s.bg >= 384) === !wantDark && // background light for light, dark for dark
+    (s.fg >= 384) === wantDark // text dark for light, light for dark
+  if (!ok) throw new Error(`theme ${t} not applied correctly: ${JSON.stringify(s)}`)
 }
 async function shot(p, name) {
   await p.waitForTimeout(220)

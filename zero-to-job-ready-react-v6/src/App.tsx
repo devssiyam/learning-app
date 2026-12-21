@@ -5,12 +5,11 @@ import { Progress } from './components/ui/progress'
 import { Skeleton } from './components/ui/skeleton'
 import { NativeSelect } from './components/ui/native-select'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bell, BookOpen, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Command, Download, Flame, Focus, FolderOpen, Github, GraduationCap, Home, Info, Moon, MoreHorizontal, NotebookPen, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Sun, Trash2, Trophy, UserRound, X, Zap } from 'lucide-react'
+import { Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bell, BookOpen, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Command, Download, Flame, FolderOpen, Github, GraduationCap, Home, Info, Moon, MoreHorizontal, NotebookPen, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Sun, Trash2, Trophy, UserRound, X, Zap } from 'lucide-react'
 import curriculum from './curriculum.json'
 import appVersion from '../package.json'
 import { Button } from './components/ui/button'
 import { ActionButton } from './components/ui/action-button'
-import { Card } from './components/ui/card'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import { Command as Palette, CommandInput, CommandList, CommandItem, CommandEmpty, CommandGroup } from './components/ui/command'
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from './components/ui/dropdown-menu'
@@ -565,7 +564,6 @@ export default function App(){
   const confirmImport=()=>{if(!importPending)return;resetTimer();setUndoInfo(null);setState(importPending);setImportPending(null);toast.success('Backup restored')}
   const pickProfilePhoto=async(file?:File)=>{setPhotoError('');if(!file)return;const result=await processPhoto(file);if(!result.ok){setPhotoError(photoErrorText(result.error));return}update(s=>({...s,profile:{...s.profile,photo:result.data}}))}
   const removeProfilePhoto=()=>update(s=>{const profile={...s.profile};delete profile.photo;return {...s,profile}})
-  const focusClock=`${String(Math.floor(focusLeft/60)).padStart(2,'0')}:${String(focusLeft%60).padStart(2,'0')}`
   const screenTitle=({dashboard:'Home',plan:'Plan',curriculum:'Syllabus',notes:'Notes',progress:'Progress',settings:'Profile',topic:'Topic Hub'} as Record<string,string>)[route]||'Home'
   const filteredNotes=state.notes.filter(n=>`${n.title} ${n.body}`.toLowerCase().includes(query.toLowerCase())).filter(n=>noteTrackFilter==='all'||(n.topicId?topicIdMap.get(n.topicId)?.trackId:'personal')===noteTrackFilter).filter(n=>noteTopicFilter==='all'||(noteTopicFilter==='personal'?!n.topicId:n.topicId===noteTopicFilter)).filter(n=>noteTypeFilter==='all'||(noteTypeFilter==='topic'?Boolean(n.topicId):!n.topicId)).filter(n=>{const age=Date.now()-n.createdAt;return noteDateFilter==='all'||age<=(noteDateFilter==='week'?7:30)*86400000}).sort((a,b)=>noteSort==='updated'?b.updatedAt-a.updatedAt:b.createdAt-a.createdAt)
   const noteFilterChips=[
@@ -603,9 +601,6 @@ export default function App(){
       <a className="brand" href="#overview" onClick={e=>{e.preventDefault();setRoute('dashboard')}}><span className="brand-mark"><GraduationCap size={21}/></span><span><b>Zero to Job Ready</b></span></a>
       <nav className="side-nav" aria-label="Main navigation">{navItems.map(([id,label,Icon])=><button key={id} aria-current={route===id?'page':undefined} className={`nav-link ${route===id?'selected':''}`} onClick={()=>setRoute(id)}><Icon size={18}/><span>{label}</span>{id==='plan'&&dueSessions>0&&<i className="nav-count">{dueSessions}</i>}</button>)}</nav>
       <div className="sidebar-spacer"/>
-      <Card className="side-focus">
-        <div className="side-focus-icon"><Focus size={16}/></div><small>FOCUS TIME</small><strong>{focusClock}</strong><button onClick={()=>{if(focusLeft===0)setFocusLeft(25*60);setFocusRunning(x=>!x)}}>{focusRunning?'Pause timer':'Start focus'} <ArrowRight size={13}/></button>
-      </Card>
       <div className="side-footer"><span className="online-dot"/> Saved locally </div>
     </aside>
     <div className="main-column">
