@@ -89,16 +89,15 @@ async function assertOverview(p, label) {
       labels: cards.map(c => c.querySelector('span')?.textContent),
       pct,
       meterNow: meter?.getAttribute('aria-valuenow'),
-      tracks: cards[1]?.querySelector('strong')?.textContent,
-      tracksSub: cards[1]?.querySelector('p')?.textContent,
-      topicSub: cards[0]?.querySelector('p')?.textContent,
+      topicSub: (cards[0]?.querySelector('.signal-count')?.innerText || '').replace(/\s+/g, ' ').trim(),
       howItWorks: !![...document.querySelectorAll('.progress-heading button')].find(b => b.textContent.includes('How it works')),
     }
   })
-  ok(m.cards === 2 && m.labels[0] === 'Topics completed' && m.labels[1] === 'Active tracks', `${label} overview =2 metrics`, JSON.stringify(m))
+  // PR #16: the standalone Active Tracks card was removed; the Topic
+  // Completed card keeps its percentage with the count + label to the right.
+  ok(m.cards === 1 && m.labels[0] === 'Topics completed', `${label} overview = single Topic Completed metric`, JSON.stringify(m))
   ok(/^\d+%$/.test(m.pct || '') && m.meterNow === (m.pct || '').replace('%', ''), `${label} topics % consistent with meter`, JSON.stringify(m))
-  ok(/^\d+$/.test(m.tracks || '') && /of \d+ tracks/.test(m.tracksSub || ''), `${label} active tracks count + scope`, JSON.stringify(m))
-  ok(/active-track topics/.test(m.topicSub || ''), `${label} topics denominator kept`, String(m.topicSub))
+  ok(/\d+ of \d+ active-track topics/.test(m.topicSub || ''), `${label} topics denominator kept`, String(m.topicSub))
   ok(m.howItWorks, `${label} How it works present`)
   // popover functional
   await p.locator('.progress-heading button').click()
@@ -190,7 +189,9 @@ async function assertActivity(p, label, { seeded }) {
     ok(a.titles[0] === 'Activity A', `${label} reverse-chronological first row`, JSON.stringify(a.titles))
     ok(a.metas[0]?.includes('Dec 16'), `${label} newest date first`, String(a.metas[0]))
     ok(a.metas.every(m => !m.includes('09:00')), `${label} no fabricated start times`, JSON.stringify(a.metas))
-    ok(a.menus === 5 && a.switches === 5, `${label} rows keep actions`, JSON.stringify({ m: a.menus, s: a.switches }))
+    // PR #16: the ON/OFF switch was removed from Recent Activity rows; the
+    // three-dot menu remains on every row.
+    ok(a.menus === 5 && a.switches === 0, `${label} rows keep menu, no ON/OFF control`, JSON.stringify({ m: a.menus, s: a.switches }))
     ok(a.badge === 0, `${label} no repeated duration badge`)
   } else {
     ok(a.n === 0 && /completed sessions will show up/.test(a.empty || ''), `${label} minimal empty state`, JSON.stringify(a))
@@ -233,7 +234,8 @@ async function assertCurriculum(p, label) {
     meters: document.querySelectorAll('.phase-progress-row .phase-meter').length,
     counts: [...document.querySelectorAll('.phase-progress-row .phase-meter-wrap>span')].map(s => s.textContent),
   }))
-  ok(/^\d+ phases · \d+ hours$/.test(c.pill), `${label} curriculum pill`, c.pill)
+  // PR #16: the "X phases · Y hours" heading summary was removed.
+  ok(c.pill === '', `${label} curriculum heading summary removed`, c.pill)
   ok(c.rows >= 4 && c.meters === c.rows, `${label} phase rows + meters`, JSON.stringify(c))
   ok(c.counts.every(x => /^\d+\/\d+$/.test(x)), `${label} done/total counts`, JSON.stringify(c.counts))
   ok(/Weeks \d+–\d+ · \d+ hours/.test(c.first), `${label} phase meta intact`, c.first)
