@@ -337,7 +337,7 @@ try {
     await p.fill('.note-textarea', 'TLS')
     await text('Save note')
     await click('[aria-label="Actions for Protocol"]')
-    await text('Edit note')
+    await text('Edit Note')
     await p.fill('.note-textarea', 'TLS handshake')
     await text('Save changes')
     await p.waitForTimeout(250)

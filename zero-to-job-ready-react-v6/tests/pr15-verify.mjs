@@ -3,7 +3,7 @@ import fs from 'node:fs'
 
 // PR #15 verification.
 // §8.1–9: Notes empty state (subtitle removed), text-only Create Note,
-// note See More menu (exactly Edit note / Delete note, no undo text), note
+// note See More menu (exactly Edit Note / Delete Note, no undo text), note
 // create/edit/delete + functional Undo recovery, hub autosave surviving a
 // reload, topic association, By Topic unchanged, application-wide three-dot
 // audit (session actions menu: no redundant undo descriptions, Remove +
@@ -98,7 +98,7 @@ console.log('PR15 N1 — All Notes empty state + text-only Create Note')
   ok(empty.text.includes('No notes yet'), 'empty state keeps "No notes yet"', empty.text.slice(0, 80))
   ok(!empty.text.includes('Write a personal note'), 'subtitle removed completely', empty.text)
   ok(empty.spans === 0, 'no leftover subtitle span in the empty state', empty.spans)
-  ok(empty.btnText === 'Create note' && empty.btnSvgs === 0 && empty.btnCount === 1, 'Create Note button is text-only with the exact label', empty)
+  ok(empty.btnText === 'Create Note' && empty.btnSvgs === 0 && empty.btnCount === 1, 'Create Note button is text-only with the exact label', empty)
   // The action still works: opens the editor and saves a note.
   await p.locator('.notes-empty button').click()
   await p.waitForSelector('.shared-note-title')
@@ -125,7 +125,7 @@ console.log('PR15 N2 — By Topic view unchanged')
   ok((await p.locator('.note-card').count()) === 1, 'back to All Notes keeps the note')
 }
 
-console.log('PR15 N3 — note See More menu: exactly Edit note / Delete note, undo preserved separately')
+console.log('PR15 N3 — note See More menu: exactly Edit Note / Delete Note, undo preserved separately')
 {
   await p.locator('[aria-label="Actions for Autosave note"]').click()
   await p.waitForSelector('.mini-menu')
@@ -135,22 +135,22 @@ console.log('PR15 N3 — note See More menu: exactly Edit note / Delete note, un
     return { texts: items.map((i) => i.innerText.trim()), all: content.innerText }
   })
   ok(menu.texts.length === 2, 'menu exposes exactly two actions', menu.texts)
-  ok(menu.texts[0] === 'Edit note' && menu.texts[1] === 'Delete note', 'labels are Edit note and Delete note (no undo suffix)', menu.texts)
+  ok(menu.texts[0] === 'Edit Note' && menu.texts[1] === 'Delete Note', 'labels are Edit Note and Delete Note (no undo suffix)', menu.texts)
   ok(!/undo/i.test(menu.all), 'no Undo-related text inside the menu', menu.all)
   ok((await p.locator('[aria-label="Actions for Autosave note"]').count()) === 1, 'three-dot trigger unchanged')
   // Edit works
-  await p.getByRole('menuitem', { name: 'Edit note' }).click()
+  await p.getByRole('menuitem', { name: 'Edit Note' }).click()
   await p.waitForSelector('.shared-note-title')
   await p.fill('.note-textarea', 'Edited body')
   await p.getByText('Save changes', { exact: true }).first().click()
   await p.waitForTimeout(250)
-  ok((await p.locator('.note-card').first().innerText()).includes('Edited body'), 'Edit note updates the note')
+  ok((await p.locator('.note-card').first().innerText()).includes('Edited body'), 'Edit Note updates the note')
   // Delete works and the functional Undo recovery remains (separate from the menu)
   await p.locator('[aria-label="Actions for Autosave note"]').click()
   await p.waitForSelector('.mini-menu')
-  await p.getByRole('menuitem', { name: 'Delete note' }).click()
+  await p.getByRole('menuitem', { name: 'Delete Note' }).click()
   await p.waitForTimeout(200)
-  ok((await p.locator('.note-card').count()) === 0, 'Delete note removes the note')
+  ok((await p.locator('.note-card').count()) === 0, 'Delete Note removes the note')
   const banner = await p.evaluate(() => {
     const b = document.querySelector('.undo-banner')
     return b ? { text: b.innerText, hasUndo: Boolean(b.querySelector('button')) } : null
@@ -383,7 +383,7 @@ console.log('PR15 N7 — responsive + both themes')
   await p.locator('[aria-label="Actions for Autosave note"]').click()
   await p.waitForSelector('.mini-menu')
   const m = await p.evaluate(() => [...document.querySelectorAll('.mini-menu [role=menuitem]')].map((i) => i.innerText.trim()))
-  ok(m.length === 2 && m[0] === 'Edit note' && m[1] === 'Delete note', 'mobile: note menu still exactly two clean actions', m)
+  ok(m.length === 2 && m[0] === 'Edit Note' && m[1] === 'Delete Note', 'mobile: note menu still exactly two clean actions', m)
   await p.keyboard.press('Escape')
 }
 
