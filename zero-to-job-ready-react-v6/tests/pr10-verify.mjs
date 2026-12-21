@@ -23,7 +23,7 @@ async function newPage(width, height, { clock = false } = {}) {
   p.on('console', (m) => { if (m.type() === 'error') pageErrors.push('console: ' + m.text()) })
   if (clock) await p.clock.install({ time: PINNED })
   await p.goto(URL)
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
   return p
 }
 const nav = (p, i) =>

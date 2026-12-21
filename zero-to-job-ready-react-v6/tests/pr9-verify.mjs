@@ -21,7 +21,7 @@ async function page(width, height) {
   const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
   p.setDefaultTimeout(8000)
   await p.goto(URL)
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
   return p
 }
 const nav = (p, i) =>

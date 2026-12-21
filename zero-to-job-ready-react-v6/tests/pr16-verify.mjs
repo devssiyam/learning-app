@@ -186,7 +186,7 @@ async function seed(pg) {
 
 // ---------------------------------------------------------------------------
 await p.goto(URL)
-await p.locator('.skip-setup-link').click()
+await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
 await p.waitForTimeout(250)
 await seed(p)
 await setTheme(p, 'light')
@@ -453,7 +453,7 @@ console.log('PR16 C9 — preserved controls still functional (second page, then 
   p2.setDefaultTimeout(8000)
   await p2.clock.install({ time: new Date(PIN) })
   await p2.goto(URL)
-  await p2.locator('.skip-setup-link').click()
+  await p2.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p2.reload(); await p2.waitForSelector('.home-screen')
   await p2.waitForTimeout(250)
   await seed(p2)
   // Recent Activity three-dot action still works (Mark not done → row leaves).

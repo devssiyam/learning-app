@@ -91,7 +91,9 @@ for (const theme of ['dark', 'light']) {
   for (const width of [1280, 390]) {
     const p = await browser.newPage({ viewport: { width, height: 900 } })
     await p.goto(URL)
-    await p.locator('.skip-setup-link').click()
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}'))
+    await p.reload()
+    await p.waitForSelector('.home-screen')
     await p.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme)
     const where = `${theme}-${width}`
     for (const s of SCREENS) {
@@ -139,10 +141,21 @@ for (const theme of ['dark', 'light']) {
   await p.goto(URL)
   await p.waitForSelector('.first-launch-panel')
   await p.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme)
-  for (const step of ['entry', 'profile', 'learning', 'study', 'review']) {
-    if (step === 'profile') await p.locator('.welcome-choice.primary').click()
-    else if (step !== 'entry') await p.locator('.onboarding-next').click()
-    if (step === 'profile') await p.fill('#onboardName', 'Ada')
+  for (const step of ['entry', 'signup', 'step1', 'step2', 'complete']) {
+    if (step === 'signup') await p.locator('.welcome-signup').click()
+    else if (step === 'step1') {
+      await p.fill('#authEmail', 'ada@example.com')
+      await p.fill('#authPassword', 'correct-horse-battery')
+      await p.locator('.auth-submit-button').click()
+      await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+    } else if (step === 'step2') {
+      await p.fill('#onboardName', 'Ada')
+      await p.locator('.onboarding-next').click()
+      await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    } else if (step === 'complete') {
+      await p.locator('.onboarding-next').click()
+      await p.waitForSelector('.launch-complete')
+    }
     await p.waitForTimeout(150)
     const f = await p.evaluate(probe)
     if (f.pageHScroll) warn('onboarding-' + step + '/' + theme, 'page horizontal scroll')
