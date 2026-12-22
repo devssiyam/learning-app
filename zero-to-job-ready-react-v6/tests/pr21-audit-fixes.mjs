@@ -268,6 +268,27 @@ console.log('== FX-006 conflict calculation ==')
   ok(/165\s*min planned/.test(fx6.daySummary || ''), 'FX-006: day summary counts 165 open minutes (not 225)', fx6.daySummary)
   ok(!fx6.dayAlert, 'FX-006: day-load alert stays quiet below availability', String(fx6.dayAlert))
 
+  // Day-load recalculation is dynamic: completing an open session removes its
+  // minutes, reopening restores them, and remove + Undo restores the load.
+  await p.locator('.plan-session .plan-done').nth(1).click() // o1 (open, 45min)
+  await p.waitForTimeout(400)
+  const afterComplete = await p.evaluate(() => document.querySelector('.plan-day-summary')?.textContent || '')
+  ok(/120\s*min planned/.test(afterComplete), 'FX-006: completing an open session drops it from day load (165 -> 120)', afterComplete)
+  await p.locator('.plan-session .plan-done').nth(1).click() // reopen o1
+  await p.waitForTimeout(400)
+  const afterReopen = await p.evaluate(() => document.querySelector('.plan-day-summary')?.textContent || '')
+  ok(/165\s*min planned/.test(afterReopen), 'FX-006: reopening restores the session to day load (120 -> 165)', afterReopen)
+  await p.locator('.mini-menu-trigger').nth(1).click() // o1 menu -> Remove
+  await p.waitForTimeout(250)
+  await p.locator('.mini-menu [role="menuitem"]:has-text("Remove")').click()
+  await p.waitForTimeout(400)
+  const afterRemove = await p.evaluate(() => document.querySelector('.plan-day-summary')?.textContent || '')
+  ok(/120\s*min planned/.test(afterRemove), 'FX-006: removing an open session drops it from day load', afterRemove)
+  await p.locator('.undo-banner button').click()
+  await p.waitForTimeout(400)
+  const afterUndo = await p.evaluate(() => document.querySelector('.plan-day-summary')?.textContent || '')
+  ok(/165\s*min planned/.test(afterUndo), 'FX-006: Undo restores the session and the day load (back to 165)', afterUndo)
+
   // Add Session: totals exclude the completed session (165 open + new)
   await nav(p, 'Home')
   await p.click('button.home-add')
@@ -286,6 +307,23 @@ console.log('== FX-006 conflict calculation ==')
   const add60 = await p.evaluate(() => document.querySelector('.dialog-conflict')?.textContent || '')
   ok(/workload is 225 minutes/.test(add60), 'FX-006: Add Session 60min -> 225 total (completed excluded)', add60)
   ok(!/285/.test(add60), 'FX-006: completed minutes never re-added in Add Session', add60)
+
+  // Conflict protection stays intact: overlaps are computed against OPEN
+  // sessions only (09:30 touches just the completed block -> no overlap;
+  // 11:30 touches open o1 -> exactly one overlap).
+  const setTime = async v => p.evaluate(t => {
+    const el = document.querySelector('.session-dialog input[type=time]')
+    const set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+    set.call(el, t); el.dispatchEvent(new Event('input', { bubbles: true }))
+  }, v)
+  await setTime('09:30')
+  await p.waitForTimeout(300)
+  const overlapCompleted = await p.evaluate(() => document.querySelector('.dialog-conflict')?.textContent || '')
+  ok(!/Overlaps/.test(overlapCompleted), 'FX-006: completed session does not create phantom overlaps', overlapCompleted)
+  await setTime('11:30')
+  await p.waitForTimeout(300)
+  const overlapOpen = await p.evaluate(() => document.querySelector('.dialog-conflict')?.textContent || '')
+  ok(/Overlaps 1 existing session/.test(overlapOpen), 'FX-006: ordinary open-vs-open overlap conflict still detected', overlapOpen)
   await p.keyboard.press('Escape')
   await p.waitForTimeout(300)
 
@@ -298,6 +336,33 @@ console.log('== FX-006 conflict calculation ==')
   const resch = await p.evaluate(() => document.querySelector('.reschedule-dialog .session-conflict')?.textContent?.trim() || null)
   ok(!resch, 'FX-006: Reschedule excludes completed workload (165 <= 180 -> no conflict)', String(resch))
   await p.keyboard.press('Escape')
+  await p.waitForTimeout(300)
+
+  // Override: the corrected totals still gate the save, and explicitly
+  // confirming the conflict persists the session.
+  await nav(p, 'Home')
+  await p.click('button.home-add')
+  await p.waitForSelector('.session-dialog')
+  await p.fill('#sessionTitle', 'PR21 override probe')
+  await setTime('11:30')
+  await p.evaluate(() => { // pin duration so the expected total is deterministic (165 open + 45)
+    const r = document.querySelector('.session-dialog .range-input')
+    const set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+    set.call(r, '45'); r.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await p.waitForTimeout(300)
+  await p.click('.session-dialog .black-action') // first attempt renders the conflict gate
+  await p.waitForTimeout(400)
+  const overrideConflict = await p.evaluate(() => document.querySelector('.dialog-conflict')?.textContent || '')
+  ok(/workload is 210 minutes/.test(overrideConflict) && /Overlaps 1 existing session/.test(overrideConflict), 'FX-006: override gate shows corrected open-only totals', overrideConflict)
+  await p.click('.dialog-conflict [role=checkbox]')
+  await p.click('.session-dialog .black-action')
+  await p.waitForTimeout(600)
+  const dialogClosed = (await p.locator('.session-dialog').count()) === 0
+  const savedCount = await p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-react-v1') || '{}')?.sessions?.length)
+  ok(dialogClosed && savedCount === 5, 'FX-006: explicit override saves the session (4 -> 5)', JSON.stringify({ dialogClosed, savedCount }))
+  await nav(p, 'Plan')
+  await p.waitForTimeout(500)
   await shot(p, 'fx006-plan-dark')
   await p.close()
 }
