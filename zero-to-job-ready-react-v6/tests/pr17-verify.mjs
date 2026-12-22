@@ -82,9 +82,9 @@ await openSettings(p)
     icons: document.querySelectorAll('.profile-avatar svg.lucide-user-round').length,
     cameras: document.querySelectorAll('.profile-avatar svg.lucide-camera').length,
     addPhoto: document.body.innerText.includes('Add photo'),
-    addPhotoBtn: [...document.querySelectorAll('.profile-card button, .profile-card label')].filter((el) => /add photo/i.test(el.textContent)).length,
+    addPhotoBtn: [...document.querySelectorAll('.settings-profile button, .settings-profile label')].filter((el) => /add photo/i.test(el.textContent)).length,
     photoActions: document.querySelectorAll('.profile-photo-actions').length,
-    fileInputs: document.querySelectorAll('.profile-card input[type=file]').length,
+    fileInputs: document.querySelectorAll('.settings-profile input[type=file]').length,
   }))
   ok(g1.icons === 1 && g1.cameras === 0 && !g1.addPhoto && g1.addPhotoBtn === 0 && g1.photoActions === 0 && g1.fileInputs === 1,
     '#1 fallback avatar shows exactly one profile icon; no Camera, no Add Photo card', g1)
@@ -97,7 +97,7 @@ await openSettings(p)
       isLabel: avatar?.tagName === 'LABEL',
       inputInAvatar: !!input,
       aria: input?.getAttribute('aria-label'),
-      totalInputs: document.querySelectorAll('.profile-card input[type=file]').length,
+      totalInputs: document.querySelectorAll('.settings-profile input[type=file]').length,
     }
   })
   ok(g2.isLabel && g2.inputInAvatar && g2.aria === 'Change profile photo' && g2.totalInputs === 1,
