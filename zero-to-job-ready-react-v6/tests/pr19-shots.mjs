@@ -6,7 +6,8 @@ import path from 'node:path'
 // width in both themes, plus app-screen regression shots.
 const URL = process.env.APP_URL || 'http://localhost:4173'
 const OUT = 'previews'
-const WIDTHS = [320, 360, 390, 430, 1024, 1280, 1440]
+const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440]
+const SHORT = [[360, 640], [320, 568]] // short mobile heights
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const errors = []
 let shots = 0
@@ -37,30 +38,29 @@ const shot = async (p, name) => {
   console.log('shot', name)
 }
 
-for (const theme of ['dark', 'light']) {
-  for (const w of WIDTHS) {
-    const p = await newPage(w, 844)
+async function shoot(theme, w, h, flow) {
+    const p = await newPage(w, h)
     await p.goto(URL)
     await p.waitForSelector('.launch-welcome')
     await setTheme(p, theme)
-    await shot(p, `pr19-welcome-${w}-${theme}`)
-    if (w === 320 || w === 1280) {
+    await shot(p, `pr19-welcome-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
+    if (flow) {
       // auth screen (signup) + login
       await p.locator('.welcome-signup').click()
       await p.waitForSelector('.launch-auth')
-      await shot(p, `pr19-signup-${w}-${theme}`)
+      await shot(p, `pr19-signup-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
       await p.fill('#authEmail', 'ada@example.com')
       await p.fill('#authPassword', 'correct-horse-battery')
       await p.locator('.auth-submit-button').click()
       await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
       await p.fill('#onboardName', 'Ada Lovelace')
-      await shot(p, `pr19-step1-${w}-${theme}`)
+      await shot(p, `pr19-step1-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
       await p.locator('.onboarding-next').click()
       await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-      await shot(p, `pr19-step2-${w}-${theme}`)
+      await shot(p, `pr19-step2-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
       await p.locator('.onboarding-next').click()
       await p.waitForSelector('.launch-complete')
-      await shot(p, `pr19-complete-${w}-${theme}`)
+      await shot(p, `pr19-complete-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
       // login heading shot
       await p.evaluate(() => {
         localStorage.removeItem('zero-job-ready-react-v1')
@@ -70,10 +70,13 @@ for (const theme of ['dark', 'light']) {
       await p.waitForSelector('.launch-welcome')
       await p.locator('.welcome-login').click()
       await p.waitForSelector('.launch-auth')
-      await shot(p, `pr19-login-${w}-${theme}`)
+      await shot(p, `pr19-login-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
     }
     await p.close()
-  }
+}
+for (const theme of ['dark', 'light']) {
+  for (const w of WIDTHS) await shoot(theme, w, 844, w === 320 || w === 768 || w === 1280)
+  for (const [w, h] of SHORT) await shoot(theme, w, h, true)
 }
 
 // app regression (branding + settings dialog with real Google mark)
