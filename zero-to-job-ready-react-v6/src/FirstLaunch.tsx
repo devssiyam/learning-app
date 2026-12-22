@@ -124,8 +124,21 @@ export default function FirstLaunch({onConfirm}:Props){
  const [authErrors,setAuthErrors]=useState<{email?:string;password?:string}>({})
  const [pending,setPending]=useState(false)
  const busyRef=useRef(false)
+ // Screen-transition direction (forward/back) + a commit-scoped lock so a rapid
+ // double click cannot fire the same navigation twice. The lock releases as soon
+ // as the navigation commits (screen/step change), so it never delays the next
+ // intentional step and adds no waiting time.
+ const [navDir,setNavDir]=useState<'fwd'|'back'>('fwd')
+ const navLock=useRef(false)
+ useEffect(()=>{navLock.current=false},[draft.screen,draft.step])
  useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(draft))},[draft])
  const set=(patch:Partial<Draft>)=>setDraft(current=>({...current,...patch}))
+ const go=(screen:Screen,step:Draft['step'],dir:'fwd'|'back',patch:Partial<Draft>={})=>{
+  if(navLock.current)return
+  navLock.current=true
+  setNavDir(dir)
+  set({screen,step,...patch})
+ }
  const estimate=useMemo(()=>estimateCompletion(draft),[draft])
  const pickPhoto=async(file?:File)=>{
   setPhotoError('');if(!file)return
@@ -146,34 +159,34 @@ export default function FirstLaunch({onConfirm}:Props){
    setPending(false)
    // Passwords are never stored; the local account entry only records how the
    // learner entered (existing entryMethod model).
-   set({screen:'onboarding',step:1,entryMethod:method==='signup'?'signup':'signin'})
+   go('onboarding',1,'fwd',{entryMethod:method==='signup'?'signup':'signin'})
    setPassword('')
   }))
  }
- const goBackFromAuth=()=>{setAuthErrors({});setPassword('');set({screen:'welcome'})}
+ const goBackFromAuth=()=>{setAuthErrors({});setPassword('');go('welcome',draft.step,'back')}
  const goBackFromStep=()=>{
-  if(draft.step===2){set({step:1});return}
-  set({screen:draft.entryMethod==='signin'?'login':'signup'})
+  if(draft.step===2){go('onboarding',1,'back');return}
+  go(draft.entryMethod==='signin'?'login':'signup',draft.step,'back')
  }
  const nextStep=()=>{
   if(draft.step===1){
    if(!draft.name.trim()){setNameError('Enter a name to continue.');return}
-   setNameError('');set({step:2});return
+   setNameError('');go('onboarding',2,'fwd');return
   }
   if(!draft.availableDays.length){setDaysError('Choose at least one study day.');return}
   setDaysError('')
   if(!draft.startDate){setDateError('Choose a start date.');return}
   if(draft.targetDate&&draft.targetDate<draft.startDate){setDateError('Target date must be on or after your start date.');return}
   setDateError('')
-  set({screen:'complete'})
+  go('complete',draft.step,'fwd')
  }
  const finish=()=>{
   if(busyRef.current)return
   // Re-validate the completed onboarding state before persisting.
-  if(!draft.name.trim()){setNameError('');set({screen:'onboarding',step:1});return}
-  if(!draft.availableDays.length){setDaysError('Choose at least one study day.');set({screen:'onboarding',step:2});return}
-  if(!draft.startDate){setDateError('Choose a start date.');set({screen:'onboarding',step:2});return}
-  if(draft.targetDate&&draft.targetDate<draft.startDate){setDateError('Target date must be on or after your start date.');set({screen:'onboarding',step:2});return}
+  if(!draft.name.trim()){setNameError('');go('onboarding',1,'back');return}
+  if(!draft.availableDays.length){setDaysError('Choose at least one study day.');go('onboarding',2,'back');return}
+  if(!draft.startDate){setDateError('Choose a start date.');go('onboarding',2,'back');return}
+  if(draft.targetDate&&draft.targetDate<draft.startDate){setDateError('Target date must be on or after your start date.');go('onboarding',2,'back');return}
   setFinishError('')
   busyRef.current=true
   const restDays=DAYS.map((_,i)=>i).filter(i=>!draft.availableDays.includes(i))
@@ -184,20 +197,20 @@ export default function FirstLaunch({onConfirm}:Props){
   setFinishError(result)
  }
  return <div className="first-launch-screen"><div className="first-launch-panel">
-  {draft.screen==='welcome'&&<main className="launch-welcome">
+  {draft.screen==='welcome'&&<main key="welcome" className={`launch-welcome launch-anim launch-anim-${navDir}`}>
    <div className="launch-center">
     <div className="first-launch-brand"><span><GraduationCap size={22}/></span><div><b>LearnX</b></div></div>
     <h1 className="launch-tagline">Learn software engineering from zero. Become job-ready.</h1>
    </div>
    <div className="welcome-actions">
-    <Button className="welcome-signup" onClick={()=>{setAuthErrors({});setEmail('');setPassword('');set({screen:'signup',entryMethod:'signup'})}}>Sign up</Button>
-    <Button variant="outline" className="welcome-login" onClick={()=>{setAuthErrors({});setEmail('');setPassword('');set({screen:'login',entryMethod:'signin'})}}>Log in</Button>
+    <Button className="welcome-signup" onClick={()=>{setAuthErrors({});setPassword('');go('signup',draft.step,'fwd',{entryMethod:'signup'})}}>Sign up</Button>
+    <Button variant="outline" className="welcome-login" onClick={()=>{setAuthErrors({});setPassword('');go('login',draft.step,'fwd',{entryMethod:'signin'})}}>Log in</Button>
    </div>
   </main>}
-  {(draft.screen==='signup'||draft.screen==='login')&&<main className="launch-auth">
+  {(draft.screen==='signup'||draft.screen==='login')&&<main key={draft.screen} className={`launch-auth launch-anim launch-anim-${navDir}`}>
    <div className="auth-topline">
     <button type="button" className="launch-back" onClick={goBackFromAuth}><ArrowLeft size={16}/> Back</button>
-    <div className="first-launch-brand auth-brand"><span><GraduationCap size={20}/></span><div><b>LearnX</b></div></div>
+    <div className="first-launch-brand auth-brand"><span><GraduationCap size={22}/></span><div><b>LearnX</b></div></div>
    </div>
    <div className="auth-body">
     <h1>{draft.screen==='signup'?'Create account':'Welcome back'}</h1>
@@ -220,13 +233,13 @@ export default function FirstLaunch({onConfirm}:Props){
     <div className="auth-divider" aria-hidden="true"><span>OR</span></div>
     <div className="auth-providers" role="group" aria-label="Continue with a provider">
      <button type="button" className="provider-icon" aria-label="Continue with Google" onClick={()=>toast.info('Google sign-in is not configured — an OAuth client ID and redirect URI are required.')}><GoogleMark size={17}/></button>
-     <button type="button" className="provider-icon" aria-label="Continue with Apple" onClick={()=>toast.info('Apple sign-in is not configured — an Apple Services ID, key and redirect URI are required.')}><Apple size={17}/></button>
+     <button type="button" className="provider-icon" aria-label="Continue with Apple" onClick={()=>toast.info('Apple sign-in is not configured — an Apple Services ID, key and redirect URI are required.')}><Apple size={18}/></button>
      <button type="button" className="provider-icon" aria-label="Continue with GitHub" onClick={()=>toast.info('GitHub sign-in is not configured — an OAuth App client ID, secret and callback URL are required.')}><Github size={17}/></button>
     </div>
    </div>
   </main>}
-  {draft.screen==='onboarding'&&<main className="launch-step">
-   <div className="first-launch-brand step-brand"><span><GraduationCap size={20}/></span><div><b>LearnX</b></div></div>
+  {draft.screen==='onboarding'&&<main key={`onboarding-${draft.step}`} className={`launch-step launch-anim launch-anim-${navDir}`}>
+   <div className="first-launch-brand step-brand"><span><GraduationCap size={22}/></span><div><b>LearnX</b></div></div>
    <header className="onboarding-head">
     <span className="step-indicator">STEP {draft.step} OF 2</span>
     <div className="onboarding-progress" role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={2} aria-valuenow={draft.step}><i className={draft.step>=1?'on':''}/><i className={draft.step>=2?'on':''}/></div>
@@ -269,7 +282,7 @@ export default function FirstLaunch({onConfirm}:Props){
     <Button variant="ghost" size="action" className="onboarding-next" onClick={nextStep}>Continue <ArrowRight size={16}/></Button>
    </div>
   </main>}
-  {draft.screen==='complete'&&<main className="launch-complete">
+  {draft.screen==='complete'&&<main key="complete" className={`launch-complete launch-anim launch-anim-${navDir}`}>
    <div className="first-launch-brand"><span><GraduationCap size={22}/></span><div><b>LearnX</b></div></div>
    <span className="complete-mark" aria-hidden="true"><Check size={26}/></span>
    <h1>Your plan is ready.</h1>
