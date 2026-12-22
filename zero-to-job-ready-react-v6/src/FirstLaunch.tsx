@@ -67,11 +67,20 @@ function readDraft():Draft{
   return d
  }catch{return defaultDraft()}
 }
+// Phase → track, identical to App's trackForPhase (single source of eligibility).
+const trackOf=(p:Phase):TrackId=>p.trackId||(p.track==='side'?(p.name.toLowerCase().includes('system design')?'system-design':p.name.toLowerCase().includes('generative ai')?'generative-ai':'career'):p.track==='parallel'?(p.name.toLowerCase().includes('dsa')?'dsa':'career'):'fullstack')
+// Shared scheduler eligibility: a phase counts only when its extension scope matches
+// the include-ext setting AND its track is active — the exact rule App's auto-plan
+// queues topics with (activeTracks + includeExt filters on allTopics).
+function eligiblePhases(d:{includeExt:boolean;activeTracks:TrackId[]}){
+ const active=new Set(d.activeTracks)
+ return phaseList.filter(p=>(d.includeExt||!p.extension)&&active.has(trackOf(p)))
+}
 function previewPlan(d:Draft){
- const trackOf=(p:Phase):TrackId=>p.trackId||(p.track==='side'?(p.name.toLowerCase().includes('system design')?'system-design':p.name.toLowerCase().includes('generative ai')?'generative-ai':'career'):p.track==='parallel'?(p.name.toLowerCase().includes('dsa')?'dsa':'career'):'fullstack')
  const priority:TrackId[]=['fullstack','dsa','generative-ai','system-design','career']
  const queues=new Map<TrackId,Array<{topic:Topic;trackId:TrackId}>>()
- for(const id of priority)queues.set(id,phaseList.filter(p=>(d.includeExt||!p.extension)&&trackOf(p)===id).flatMap(p=>p.modules.flatMap(m=>m.topics.map(topic=>({topic,trackId:id})))))
+ const elig=eligiblePhases(d)
+ for(const id of priority)queues.set(id,elig.filter(p=>trackOf(p)===id).flatMap(p=>p.modules.flatMap(m=>m.topics.map(topic=>({topic,trackId:id})))))
  const cursors:Record<TrackId,number>={fullstack:0,dsa:0,'generative-ai':0,'system-design':0,career:0}
  const active=priority.filter(id=>d.activeTracks.includes(id));const base=new Date(`${d.startDate}T12:00:00`);const sessions:PlannedSession[]=[]
  for(let offset=0;offset<7;offset++){
@@ -86,15 +95,16 @@ function previewPlan(d:Draft){
  }
  return sessions
 }
-// Estimated completion from actual programme scope (curriculum topic hours in the
-// selected core/extension scope) and the schedule (selected study days at the
-// existing daily capacity). Distinct from the user-chosen target date.
+// Estimated completion = eligible workload (curriculum topic hours for active
+// tracks in the selected core/extension scope — the exact set the scheduler queues;
+// the 7-day previewPlan is partial, so the total is summed analytically, not derived
+// from it) at the existing daily capacity over the selected study days.
+// Distinct from the user-chosen target date.
 function estimateCompletion(d:Draft):string{
  const days=d.availableDays.length
  if(!days||!d.startDate)return ''
  let minutes=0
- for(const p of phaseList){if(!d.includeExt&&p.extension)continue
-  for(const m of p.modules)for(const t of m.topics)minutes+=(t.hours||0)*60}
+ for(const p of eligiblePhases(d))for(const m of p.modules)for(const t of m.topics)minutes+=(t.hours||0)*60
  const weeks=minutes/(SCHEDULE_DAILY_MINUTES*days)
  const end=new Date(`${d.startDate}T12:00:00`)
  end.setDate(end.getDate()+Math.ceil(weeks)*7)
