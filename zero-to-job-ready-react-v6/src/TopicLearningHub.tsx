@@ -140,7 +140,7 @@ export default function TopicLearningHub(p:Props){
   <Dialog open={Boolean(playVideo)} onOpenChange={open=>{if(!open)setPlayVideo(null)}}>
     <DialogContent className="video-dialog" showCloseButton={false} aria-describedby={undefined}>
       <header><DialogTitle>{playVideo?.title||'Video'}</DialogTitle><DialogClose aria-label="Close video"><X size={18}/></DialogClose></header>
-      {playVideo&&<div className="video-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${playVideo.id}?autoplay=1&rel=0`} title={playVideo.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>}
+      {playVideo&&<div className="video-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${playVideo.id}?autoplay=1&rel=0`} title={playVideo.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin"/></div>}
       {playVideo&&<a className="video-open-youtube" href={`https://www.youtube.com/watch?v=${playVideo.id}`} target="_blank" rel="noreferrer">Open on YouTube <ExternalLink size={14}/></a>}
     </DialogContent>
   </Dialog>

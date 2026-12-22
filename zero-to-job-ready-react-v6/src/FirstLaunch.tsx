@@ -15,6 +15,7 @@ type Props={onConfirm:(plan:FirstLaunchPlan,sessions:PlannedSession[])=>true|str
 type Screen='welcome'|'signup'|'login'|'onboarding'|'complete'
 type Draft={screen:Screen;step:1|2;entryMethod:FirstLaunchPlan['entryMethod'];name:string;photo?:string;availableDays:number[];startDate:string;targetDate:string;includeExt:boolean;activeTracks:TrackId[];trackAllocation:Record<TrackId,number>}
 const KEY='zero-job-ready-onboarding-draft-v1'
+let draftWriteFailed=false
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 const ALLOC_DEFAULTS:Record<TrackId,number>={fullstack:60,dsa:20,'generative-ai':10,'system-design':10,career:0}
 // Existing scheduling capacity: AppState.profile.dailyMinutes defaults to 180 and the
@@ -131,7 +132,10 @@ export default function FirstLaunch({onConfirm}:Props){
  const [navDir,setNavDir]=useState<'fwd'|'back'>('fwd')
  const navLock=useRef(false)
  useEffect(()=>{navLock.current=false},[draft.screen,draft.step])
- useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(draft))},[draft])
+ useEffect(()=>{ // FX-001: guarded draft persistence — onboarding keeps working in memory if storage fails
+  try{localStorage.setItem(KEY,JSON.stringify(draft));if(draftWriteFailed){draftWriteFailed=false;toast.success('Onboarding progress saved.')}}
+  catch{if(!draftWriteFailed){draftWriteFailed=true;toast.error("Couldn't save onboarding progress to this browser's storage.",{description:'You can keep going — progress stays for this session only.'})}}
+ },[draft])
  const set=(patch:Partial<Draft>)=>setDraft(current=>({...current,...patch}))
  const go=(screen:Screen,step:Draft['step'],dir:'fwd'|'back',patch:Partial<Draft>={})=>{
   if(navLock.current)return
