@@ -41,6 +41,20 @@ const trackForPhase=(p:Phase):TrackId=>p.trackId||(p.track==='side'?(p.name.toLo
 const allTopics = phases.flatMap(p=>p.modules.flatMap(m=>m.topics.map(t=>({topic:t,module:m,phase:p,trackId:trackForPhase(p)}))))
 const trackName=(id?:TrackId)=>trackCatalog.find(t=>t.id===id)?.name||'Full-Stack Development'
 const STORE='zero-job-ready-react-v1'
+// FX-001: guarded persistence. In-memory state and the UI keep working when
+// localStorage writes fail (private mode, quota, blocked storage). Feedback is
+// shown once per failure streak; a later successful write clears the failure
+// and confirms the save. User data is never auto-cleared.
+let storeWriteFailed=false
+const notifyStoreWrite=(ok:boolean)=>{
+ if(!ok){
+  if(!storeWriteFailed){storeWriteFailed=true;toast.error("Couldn't save your progress to this browser's storage.",{description:'Your changes still apply for this session. Storage may be full or blocked by the browser.'})}
+ }else if(storeWriteFailed){storeWriteFailed=false;toast.success('Your progress was saved successfully.')}
+}
+const persistState=(s:AppState):boolean=>{
+ try{localStorage.setItem(STORE,JSON.stringify(s));notifyStoreWrite(true);return true}
+ catch{notifyStoreWrite(false);return false}
+}
 const todayISO=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(x=>x.type===type)?.value||'';return `${part('year')}-${part('month')}-${part('day')}`}
 const asDate=(s:string)=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,(m||1)-1,d||1)}
 const isoDate=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
@@ -115,6 +129,9 @@ const themeNames={dark:'Charcoal',light:'Cloud'}
 const statusLabel=(status:SessionStatus)=>status==='inProgress'?'In Progress':status==='completed'?'Completed':status==='missed'?'Missed':status==='rescheduled'?'Rescheduled':'Upcoming'
 
 export default function App(){
+ // Test hook (FX-001): lets the verification suite force a render crash to
+ // prove the top-level Error Boundary recovers. Never set in production use.
+ if((window as any).__LEARNX_FORCE_RENDER_ERROR)throw new Error('LearnX forced render error (test hook)')
   const [state,setState]=useState<AppState>(readState)
   const [route,setRoute]=useState('dashboard')
   const [returnRoute,setReturnRoute]=useState('dashboard')
@@ -177,7 +194,7 @@ export default function App(){
   const [focusLeft,setFocusLeft]=useState(FOCUS_DEFAULT_MIN*60)
   const [dayTick,setDayTick]=useState(0)
 
-  useEffect(()=>{localStorage.setItem(STORE,JSON.stringify(state));document.documentElement.dataset.theme=state.theme;document.documentElement.classList.toggle('dark',state.theme==='dark')},[state])
+  useEffect(()=>{document.documentElement.dataset.theme=state.theme;document.documentElement.classList.toggle('dark',state.theme==='dark');persistState(state)},[state])
   useEffect(()=>{document.documentElement.dataset.theme=state.theme;document.documentElement.classList.toggle('dark',state.theme==='dark')},[])
   useEffect(()=>{if(!undoInfo)return;const id=window.setTimeout(()=>setUndoInfo(null),8000);return()=>clearTimeout(id)},[undoInfo])
   useEffect(()=>{
@@ -342,8 +359,11 @@ export default function App(){
     const info=session.topicId?topicIdMap.get(session.topicId):session.topicCode?topicMap.get(session.topicCode):undefined
     const checks=info?state.subs[info.topic.code]||[]:[]
     const currentStatus=statusOf(session)
-    const conflicts=sessionConflicts(session.date,session.startTime||'09:00',session.minutes,session.id)
     const completed=currentStatus==='completed'
+    // FX-006: a completed session is already done — it is not remaining
+    // workload, so its own minutes are not re-added to the day-load check.
+    // Overlap detection still uses its real time window.
+    const conflicts=sessionConflicts(session.date,session.startTime||'09:00',session.minutes,session.id,!completed)
     // Same arrangement as the Home session card: completion control on the left,
     // topic name in the center, estimated duration and actions on the right.
     // Duration appears only on this parent row (never on subtopic rows).
@@ -397,13 +417,15 @@ export default function App(){
     return {...s,confidence,reviewNeeded}
   })
   const continueCurriculum=()=>{if(!continueTopic){toast.info('All active-track topics are complete. Resume a paused track or include the optional extension to continue.');return}openTopicHub(continueTopic.topic.id,'curriculum')}
-  const sessionConflicts=(date:string,time:string,minutes:number,excludeId='')=>{
+  const sessionConflicts=(date:string,time:string,minutes:number,excludeId='',countOwnMinutes=true)=>{
     // One day-load rule everywhere: every non-completed session (including
     // missed ones still awaiting recovery) occupies the day until moved.
+    // countOwnMinutes=false is used by completed-session cards — their own
+    // duration is not remaining workload (FX-006).
     const existing=state.sessions.filter(s=>s.id!==excludeId&&s.date===date&&statusOf(s)!=='completed')
     const start=timeToMinutes(time),end=start+minutes
     const overlaps=existing.filter(s=>start<timeToMinutes(s.startTime)+s.minutes&&timeToMinutes(s.startTime)<end)
-    const load=existing.reduce((sum,s)=>sum+s.minutes,0)+minutes
+    const load=existing.reduce((sum,s)=>sum+s.minutes,0)+(countOwnMinutes?minutes:0)
     return {overlaps,loadExceeded:load>state.profile.dailyMinutes,totalMinutes:load}
   }
   const taskConflicts=sessionConflicts(taskDate,taskTime,Number(taskMinutes))
@@ -432,7 +454,6 @@ export default function App(){
     toast.success(done?'Topic marked complete':'Topic reopened',{description:'Topic progress is independent of scheduled-session completion.'})
   },[])
   const saveSub=useCallback((code:string,index:number,value:boolean)=>setState(s=>{const next=[...(s.subs[code]||[])];next[index]=value;const row=allTopics.find(x=>x.topic.code===code);const complete=Boolean(row&&row.topic.subtopics.length&&row.topic.subtopics.every((_,i)=>i===index?value:Boolean(next[i])));const any=next.some(Boolean);const id=row?.topic.subtopicIds?.[index]||(row?`${row.topic.id}:subtopic:${index+1}`:undefined);return {...s,subs:{...s.subs,[code]:next},subtopicProgress:id?{...s.subtopicProgress,[id]:value}:s.subtopicProgress,topics:{...s.topics,[code]:complete?'done':any?'doing':'todo'}}}),[])
-  const openTopicNote=useCallback((code:string,title:string)=>{setNoteTopic(code);setNoteTitle(title);setNoteBody('');setNoteSubtopic('');setEditingNoteId('');setNoteAttempted(false);setNoteOpen(true)},[])
   const createTask=()=>{
     if(!taskTitle.trim()){setTaskAttempted(true);toast.error('Add a session title before saving');return}
     update(s=>({...s,sessions:[...s.sessions,{id:uid(),title:taskTitle.trim(),date:taskDate,startTime:taskTime,minutes:Math.max(5,Number(taskMinutes)||45),topicCode:taskTopic||undefined,topicId:topicMap.get(taskTopic)?.topic.id,trackId:topicMap.get(taskTopic)?.trackId||'fullstack',protected:true,custom:true,done:false,status:'upcoming',createdAt:Date.now()}]}))
@@ -591,7 +612,7 @@ export default function App(){
   const rescheduleTarget=state.sessions.find(s=>s.id===rescheduleId)
   const rescheduleConflicts=rescheduleTarget?sessionConflicts(rescheduleDate,rescheduleTarget.startTime||'09:00',rescheduleTarget.minutes,rescheduleTarget.id):{overlaps:[],loadExceeded:false,totalMinutes:0}
 
-  if(!state.onboardingComplete)return <><FirstLaunch onConfirm={confirmOnboarding}/><Toaster position="top-right" theme={state.theme} offset={80} mobileOffset={{top:68,left:14,right:14}} duration={2400}/></>
+  if(!state.onboardingComplete)return <><FirstLaunch onConfirm={confirmOnboarding}/><Toaster position="top-right" theme={state.theme} offset={80} mobileOffset={{top:68,left:14,right:14}} duration={2400} toastOptions={{style:{fontFamily:'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'}}}/></>
 
   return <div className="demo-stage"><div className="phone-shell"><div className="phone-screen"><div className="device-status" aria-hidden="true"><span>9:41</span><i/><span className="status-marks">◔ ▰</span></div><div className="app-shell">
     <aside className="sidebar">
@@ -646,7 +667,7 @@ export default function App(){
           </>:<Empty className="plan-empty"><CalendarDays size={20}/><b>No sessions planned</b><span>Add a session to get started.</span><Button size="sm" className="primary-button" onClick={()=>{setTaskDate(activePlanDay);setTaskOpen(true);setTaskAttempted(false)}}><Plus size={14}/>Add session</Button></Empty>}</div>
         </section>}
 
-        {route==='curriculum'&&<Suspense fallback={<div className="curriculum-loading"><Skeleton className="h-4 w-20"/>Loading syllabus…</div>}><LazyCurriculum phases={phases} search={currSearch} setSearch={setCurrSearch} includeExt={state.profile.includeExt} setIncludeExt={setProgramScope} status={topicStatus} subs={state.subs} onSub={saveSub} onDone={sayDone} onAddNote={openTopicNote} dark={state.theme==='dark'} statusFilter={curriculumFilter} setStatusFilter={setCurriculumFilter} reviewNeeded={state.reviewNeeded} onReview={toggleReview} onTopicViewed={markTopicViewed} activeTracks={state.profile.activeTracks} trackFilter={trackFilter} setTrackFilter={setTrackFilter} onOpenTopic={id=>openTopicHub(id,'curriculum')}/></Suspense>}
+        {route==='curriculum'&&<Suspense fallback={<div className="curriculum-loading"><Skeleton className="h-4 w-20"/>Loading syllabus…</div>}><LazyCurriculum phases={phases} search={currSearch} setSearch={setCurrSearch} includeExt={state.profile.includeExt} setIncludeExt={setProgramScope} status={topicStatus} dark={state.theme==='dark'} statusFilter={curriculumFilter} setStatusFilter={setCurriculumFilter} reviewNeeded={state.reviewNeeded} onTopicViewed={markTopicViewed} activeTracks={state.profile.activeTracks} trackFilter={trackFilter} setTrackFilter={setTrackFilter} onOpenTopic={id=>openTopicHub(id,'curriculum')}/></Suspense>}
 
         {route==='progress'&&<section className="page-stack analytics">
           <div className="page-heading progress-heading"><h2>Overview</h2><Popover><PopoverTrigger className="quiet-pill"><CircleHelp size={15}/>How it works</PopoverTrigger><PopoverContent className="popover-card"><PopoverTitle>How progress is counted</PopoverTitle><PopoverDescription>Only completed topics in active tracks count, including extensions when enabled. Paused tracks and logged sessions are shown separately.</PopoverDescription><PopoverPrimitive.Close className="quiet-pill">Understood</PopoverPrimitive.Close></PopoverContent></Popover></div>
@@ -697,7 +718,7 @@ export default function App(){
       </CommandList>
     </Palette></Suspense></DialogContent></Dialog>
     <Dialog open={manageTracksOpen} onOpenChange={setManageTracksOpen}><DialogContent className="app-dialog manage-tracks-dialog"><DialogTitle>Side Tracks</DialogTitle><DialogDescription className="sr-only">Choose which Side Tracks show their sessions on Home. Learning data, curriculum, and scheduling are never changed from here.</DialogDescription><div className="manage-track-list">{sideTracks.map(t=>{const visible=homeSideTrackIds.includes(t.id);return <article className={`manage-track ${visible?'selected':''}`} key={t.id}><div className="manage-track-head"><div className="manage-track-copy"><b>{t.name}</b></div><Switch className="manage-visibility" checked={visible} onCheckedChange={()=>toggleSideTrackVisibility(t.id)} aria-label={`Show ${t.name} sessions on Home`}/></div></article>})}</div><div className="dialog-actions"><DialogClose className="secondary-dialog-button">Close</DialogClose></div></DialogContent></Dialog>
-    <Toaster position="top-right" theme={state.theme} offset={80} mobileOffset={{top:68,left:14,right:14}} duration={2400}/>
+    <Toaster position="top-right" theme={state.theme} offset={80} mobileOffset={{top:68,left:14,right:14}} duration={2400} toastOptions={{style:{fontFamily:'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'}}}/>
   </div></div></div></div>
 }
 
