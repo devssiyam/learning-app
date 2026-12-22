@@ -659,7 +659,7 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .provider-icon svg{width:17px;height:17px;flex:none}
 /* Onboarding steps */
 .launch-step{flex:1;display:flex;flex-direction:column;width:100%}
-.step-brand{margin-bottom:24px!important}
+	.step-brand{margin-bottom:24px!important;justify-content:center}
 .onboarding-head{display:grid;gap:11px;margin-bottom:24px}
 .step-indicator{font:700 10px/1 var(--ui);letter-spacing:.16em;color:var(--muted)}
 .first-launch-panel .onboarding-progress{display:flex;gap:6px;margin:0}

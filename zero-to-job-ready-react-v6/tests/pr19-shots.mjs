@@ -3,7 +3,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 // PR #19 visual evidence: welcome/auth/onboarding/completion at every supported
-// width in both themes, plus app-screen regression shots.
+// width in both themes, plus app-screen regression shots. Full flows are captured
+// at the historical widths (320/1280), the tablet width (768, onboarding screens)
+// and short heights (welcome + the tight step-2 screen); other widths shoot welcome.
 const URL = process.env.APP_URL || 'http://localhost:4173'
 const OUT = 'previews'
 const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440]
@@ -38,30 +40,37 @@ const shot = async (p, name) => {
   console.log('shot', name)
 }
 
-async function shoot(theme, w, h, flow) {
+// Captures the requested scenes of one first-launch run (navigation always walks
+// through the screens so later scenes stay reachable; only wanted ones are shot).
+async function shoot(theme, w, h, scenes) {
+    const want = s => scenes.includes(s)
     const p = await newPage(w, h)
     await p.goto(URL)
     await p.waitForSelector('.launch-welcome')
     await setTheme(p, theme)
-    await shot(p, `pr19-welcome-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
-    if (flow) {
-      // auth screen (signup) + login
+    const suffix = `${w}${h === 844 ? '' : 'x' + h}-${theme}`
+    if (want('welcome')) await shot(p, `pr19-welcome-${suffix}`)
+    if (scenes.some(s => s !== 'welcome' && s !== 'login')) {
       await p.locator('.welcome-signup').click()
       await p.waitForSelector('.launch-auth')
-      await shot(p, `pr19-signup-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
+      if (want('signup')) await shot(p, `pr19-signup-${suffix}`)
       await p.fill('#authEmail', 'ada@example.com')
       await p.fill('#authPassword', 'correct-horse-battery')
       await p.locator('.auth-submit-button').click()
       await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
       await p.fill('#onboardName', 'Ada Lovelace')
-      await shot(p, `pr19-step1-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
+      if (want('step1')) await shot(p, `pr19-step1-${suffix}`)
       await p.locator('.onboarding-next').click()
       await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-      await shot(p, `pr19-step2-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
-      await p.locator('.onboarding-next').click()
-      await p.waitForSelector('.launch-complete')
-      await shot(p, `pr19-complete-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
-      // login heading shot
+      if (want('step2')) await shot(p, `pr19-step2-${suffix}`)
+      if (want('complete')) {
+        await p.locator('.onboarding-next').click()
+        await p.waitForSelector('.launch-complete')
+        await shot(p, `pr19-complete-${suffix}`)
+      }
+    }
+    if (want('login')) {
+      // login heading shot from a clean welcome screen
       await p.evaluate(() => {
         localStorage.removeItem('zero-job-ready-react-v1')
         localStorage.removeItem('zero-job-ready-onboarding-draft-v1')
@@ -70,13 +79,20 @@ async function shoot(theme, w, h, flow) {
       await p.waitForSelector('.launch-welcome')
       await p.locator('.welcome-login').click()
       await p.waitForSelector('.launch-auth')
-      await shot(p, `pr19-login-${w}${h === 844 ? '' : 'x' + h}-${theme}`)
+      await shot(p, `pr19-login-${suffix}`)
     }
     await p.close()
 }
 for (const theme of ['dark', 'light']) {
-  for (const w of WIDTHS) await shoot(theme, w, 844, w === 320 || w === 768 || w === 1280)
-  for (const [w, h] of SHORT) await shoot(theme, w, h, true)
+  for (const w of WIDTHS) {
+    const scenes = w === 320 || w === 1280
+      ? ['welcome', 'signup', 'step1', 'step2', 'complete', 'login']
+      : w === 768
+        ? ['welcome', 'signup', 'step1', 'step2']
+        : ['welcome']
+    await shoot(theme, w, 844, scenes)
+  }
+  for (const [w, h] of SHORT) await shoot(theme, w, h, ['welcome', 'step2'])
 }
 
 // app regression (branding + settings dialog with real Google mark)
