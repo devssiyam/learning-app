@@ -39,7 +39,7 @@ const nav = (p, i) =>
 
 async function onboard(p) {
   await p.goto(URL)
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
 }
 
 // Seed genuine focus-timer records across the current week so the chart has data.

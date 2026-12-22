@@ -27,7 +27,7 @@ async function shot(p, name) {
 async function seed(p) {
   await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
   await p.goto(URL)
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
   const add = async (title, topic, date) => {
     await p.locator('.home-add').click()
     await p.fill('#sessionTitle', title)

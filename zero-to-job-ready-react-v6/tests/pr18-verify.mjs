@@ -32,7 +32,7 @@ async function newPage(width = 1280, height = 900) {
   await p.goto(URL)
   return p
 }
-const enter = async (p) => { await p.locator('.skip-setup-link').click(); await p.waitForTimeout(250) }
+const enter = async (p) => { await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen'); await p.waitForTimeout(250) }
 const nav = (p, i) => p.locator((p.viewportSize().width >= 940 ? '.side-nav' : '.mobile-nav') + ' button').nth(i).click()
 const state = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-react-v1')))
 const setTheme = async (p, t) => { await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), t); await p.waitForTimeout(80) }

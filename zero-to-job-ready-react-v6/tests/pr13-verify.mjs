@@ -44,7 +44,7 @@ const setTheme = async (p, t) => {
 }
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
 const state = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-react-v1')))
-const enter = async (p) => { await p.locator('.skip-setup-link').click(); await p.waitForTimeout(150) }
+const enter = async (p) => { await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen'); await p.waitForTimeout(150) }
 const dhakaToday = (p) => p.evaluate(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()))
 const text = (p, t) => p.getByText(t, { exact: true }).first().click()
 const esc = (p) => p.keyboard.press('Escape')

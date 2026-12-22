@@ -62,19 +62,26 @@ try {
       const wait = () => p.waitForTimeout(550)
       await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
       await goto()
-      for (let name of ['Sign in', 'Create account']) {
+      for (let name of ['Sign up', 'Log in']) {
         await text(name)
+        await p.fill('#authEmail', 'ada@example.com')
+        await p.fill('#authPassword', 'correct-horse-battery')
+        await click('.auth-submit-button')
+        await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
         await p.fill('#onboardName', 'Ada Lovelace')
         await click('.onboarding-next')
+        await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
         await click('.onboarding-next')
-        await click('.onboarding-next')
-        await click('.onboarding-next')
+        await p.waitForSelector('.launch-complete')
+        await click('.complete-cta')
+        await p.waitForSelector('.home-screen')
         await wait()
         assert((await state()).sessions.length > 0)
         console.log(name, 'onboarded')
-        if (name != 'Create account') {
+        if (name != 'Log in') {
           await p.evaluate(() => localStorage.clear())
           await p.reload()
+          await p.waitForSelector('.launch-welcome')
         }
       }
       await click('.profile-trigger')
@@ -197,8 +204,8 @@ try {
       assert(Object.keys((await state()).topics).length)
       await text('Reset All')
       await click('.danger-confirm')
-      await p.waitForSelector('.welcome-copy')
-      await click('.skip-setup-link')
+      await p.waitForSelector('.launch-welcome')
+      await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
       await click('.profile-trigger')
       await p.waitForSelector('.settings-page')
       await p
@@ -227,7 +234,7 @@ try {
   await run('plan', async ({ p, click, text, esc, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await click('.home-add')
     await esc()
     await p.waitForTimeout(200)
@@ -312,7 +319,7 @@ try {
     await goto()
     for (const width of widths) {
       await p.setViewportSize({ width, height: 750 })
-      for (const step of ['welcome', 'profile', 'learning', 'study', 'review']) {
+      const fits = async (step) => {
         assert(
           await p
             .locator('.first-launch-panel')
@@ -320,19 +327,37 @@ try {
           `${step} at ${width}`,
         )
         if (width === 320) await shot(step + width)
-        if (step === 'welcome') await click('.welcome-choice.primary')
-        else {
-          if (step === 'profile') await p.fill('#onboardName', 'Ada')
-          if (step !== 'review') await click('.onboarding-next')
-        }
       }
-      for (let i = 0; i < 4; i++) await click('.onboarding-back')
+      await fits('welcome')
+      await click('.welcome-signup')
+      await fits('signup')
+      await p.fill('#authEmail', 'ada@example.com')
+      await p.fill('#authPassword', 'correct-horse-battery')
+      await click('.auth-submit-button')
+      await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+      await fits('step1')
+      await p.fill('#onboardName', 'Ada')
+      await click('.onboarding-next')
+      await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+      await fits('step2')
+      await click('.onboarding-next')
+      await p.waitForSelector('.launch-complete')
+      await fits('complete')
+      await click('.complete-cta')
+      await p.waitForSelector('.home-screen')
+      // return to a fresh welcome for the next width
+      await p.evaluate(() => {
+        localStorage.removeItem('zero-job-ready-react-v1')
+        localStorage.removeItem('zero-job-ready-onboarding-draft-v1')
+      })
+      await p.reload()
+      await p.waitForSelector('.launch-welcome')
     }
   })
   await run('history', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await nav(3)
     await click('.notes-empty button')
     await p.fill('.shared-note-title', 'Protocol')
@@ -374,7 +399,7 @@ try {
   await run('view', async ({ p, click, text, esc, nav, goto, shot, state }) => {
     await goto()
     await shot('welcome')
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await p.waitForTimeout(2600)
     const check = async (n) => {
       let w = p.viewportSize().width
@@ -447,7 +472,7 @@ try {
     const wait = () => p.waitForTimeout(400)
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // Two non-overlapping missed sessions on Thursday 2026-12-10 (90 + 90 = 180 min,
     // exactly the default 180-min daily availability).
     await click('.home-add')
@@ -522,7 +547,7 @@ try {
   await run('engine-week', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // One session in the following week (Mon 2026-12-21).
     await click('.home-add')
     await p.fill('#sessionTitle', 'Next week block')
@@ -549,7 +574,7 @@ try {
       // still start on the preceding Monday and include today.
       await p.clock.install({ time: new Date('2026-12-20T06:00:00Z') })
       await goto()
-      await click('.skip-setup-link')
+      await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
       await nav(1)
       const strip = await p.locator('.day-strip button').allInnerTexts()
       assert.equal(strip.length, 7)
@@ -567,7 +592,7 @@ try {
   await run('engine-timer', async ({ p, click, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     const clock = () => p.locator('.focus-time').innerText()
     // Elapsed time is deadline-based: 60s in, 44:00 remains.
     await click('.focus-controls button')
@@ -620,7 +645,7 @@ try {
   await run('engine-persistence', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     const createdAt = Date.UTC(2026, 11, 5, 12, 0, 0)
     const backup = {
       onboardingComplete: true,
@@ -807,9 +832,18 @@ try {
   await run('profile-settings', async ({ p, click, text, esc, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Create account')
+    await text('Sign up')
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await click('.auth-submit-button')
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
     await p.fill('#onboardName', 'Ada Lovelace')
-    for (let i = 0; i < 4; i++) await click('.onboarding-next')
+    await click('.onboarding-next')
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    await click('.onboarding-next')
+    await p.waitForSelector('.launch-complete')
+    await click('.complete-cta')
+    await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
     // The profile icon opens a dedicated screen — never a dropdown or popover.
     await click('.profile-trigger')
@@ -860,9 +894,18 @@ try {
   await run('nav-dock', async ({ p, click, text, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Create account')
+    await text('Sign up')
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await click('.auth-submit-button')
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
     await p.fill('#onboardName', 'Ada Lovelace')
-    for (let i = 0; i < 4; i++) await click('.onboarding-next')
+    await click('.onboarding-next')
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    await click('.onboarding-next')
+    await p.waitForSelector('.launch-complete')
+    await click('.complete-cta')
+    await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
     const labels = ['Home', 'Plan', 'Syllabus', 'Notes', 'Progress']
     const items = await p.$$eval('.mobile-nav button', (bs) =>
@@ -916,9 +959,18 @@ try {
   await run('header-centering', async ({ p, click, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('text=Create account')
+    await click('.welcome-signup')
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await click('.auth-submit-button')
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
     await p.fill('#onboardName', 'Ada Lovelace')
-    for (let i = 0; i < 4; i++) await click('.onboarding-next')
+    await click('.onboarding-next')
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    await click('.onboarding-next')
+    await p.waitForSelector('.launch-complete')
+    await click('.complete-cta')
+    await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
     const measure = () =>
       p.evaluate(() => {
@@ -965,9 +1017,18 @@ try {
   await run('review-queue', async ({ p, click, text, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Create account')
+    await text('Sign up')
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await click('.auth-submit-button')
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
     await p.fill('#onboardName', 'Ada Lovelace')
-    for (let i = 0; i < 4; i++) await click('.onboarding-next')
+    await click('.onboarding-next')
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    await click('.onboarding-next')
+    await p.waitForSelector('.launch-complete')
+    await click('.complete-cta')
+    await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
     // Open a real topic from Home and mark it for review.
     await click('.track-next-milestone button')
@@ -1050,7 +1111,7 @@ try {
   })
   await run('home-refine', async ({ p, click, esc, goto, shot }) => {
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // Global header is part of the page: no divider, no background, not fixed.
     const head = await p.locator('.topbar').evaluate((el) => {
       const s = getComputedStyle(el)
@@ -1125,7 +1186,7 @@ try {
   })
   await run('side-manage', async ({ p, click, esc, goto, shot, state }) => {
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     const SIDE_IDS = ['dsa', 'generative-ai', 'system-design', 'career']
     const visible = async () => {
       await click('[data-manage-side-tracks]')
@@ -1202,7 +1263,7 @@ try {
   await run('focus-ui', async ({ p, click, goto, shot }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     const order = await p
       .locator('.focus-panel')
       .evaluate((el) => [...el.children].map((c) => c.className.split(' ')[0]))
@@ -1248,7 +1309,7 @@ try {
   await run('pr8-plan', async ({ p, click, text, nav, goto, shot }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // Seed: session today, unfinished past session (overdue), completed past session.
     await click('.home-add')
     await p.fill('#sessionTitle', 'Hierarchy check')
@@ -1334,7 +1395,7 @@ try {
   })
   await run('pr8-hub', async ({ p, click, text, esc, nav, goto, shot }) => {
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await nav(0)
     await click('.track-next-milestone button')
     await p.waitForSelector('.topic-hub')
@@ -1417,7 +1478,7 @@ try {
   })
   await run('pr8-search', async ({ p, click, nav, goto }) => {
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // Shared curriculum search: one leading icon inside the field, text starts after it.
     await nav(2)
     await p.waitForSelector('.curr-search input')

@@ -101,7 +101,7 @@ const trackFor = (phase) =>
 // Boot: enter via first-launch skip, apply Light through the PR #13 Appearance
 // flow, open the Syllabus.
 await p.goto(URL)
-await p.locator('.skip-setup-link').click()
+await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
 await p.waitForTimeout(250)
 await setTheme('light')
 await toSyllabus()

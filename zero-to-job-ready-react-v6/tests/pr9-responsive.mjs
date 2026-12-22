@@ -9,7 +9,7 @@ for (const theme of ['dark','light']) {
   for (const [w,h] of WIDTHS) {
     const p = await browser.newPage({ viewport:{width:w,height:h}, reducedMotion:'reduce' })
     p.setDefaultTimeout(8000)
-    await p.goto(URL); await p.locator('.skip-setup-link').click()
+    await p.goto(URL); await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await p.evaluate(t=>document.documentElement.setAttribute('data-theme',t), theme)
     const label = `${w}-${theme}`
     // Syllabus

@@ -68,7 +68,7 @@ async function shot(p, name) {
 }
 async function enterApp(p) {
   await p.goto(URL)
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
   await p.waitForTimeout(250)
 }
 const nav = (p, i) =>
