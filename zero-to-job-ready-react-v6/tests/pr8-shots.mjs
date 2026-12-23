@@ -27,11 +27,15 @@ async function shot(p, name) {
 async function seed(p) {
   await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
   await p.goto(URL)
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
   const add = async (title, topic, date) => {
     await p.locator('.home-add').click()
     await p.fill('#sessionTitle', title)
-    if (topic) await p.selectOption('#sessionTopic', topic)
+    if (topic) {
+      await p.locator('#sessionTopic').click()
+      await p.getByRole('menuitemradio', { name: new RegExp('^' + topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click()
+      await p.waitForTimeout(100)
+    }
     await p.fill('#sessionDate', date)
     await p.getByText('Add to plan', { exact: true }).click()
     await p.waitForTimeout(200)

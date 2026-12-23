@@ -62,19 +62,26 @@ try {
       const wait = () => p.waitForTimeout(550)
       await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
       await goto()
-      for (let name of ['Sign in', 'Create account']) {
+      for (let name of ['Sign up', 'Log in']) {
         await text(name)
+        await p.fill('#authEmail', 'ada@example.com')
+        await p.fill('#authPassword', 'correct-horse-battery')
+        await click('.auth-submit-button')
+        await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
         await p.fill('#onboardName', 'Ada Lovelace')
         await click('.onboarding-next')
+        await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
         await click('.onboarding-next')
-        await click('.onboarding-next')
-        await click('.onboarding-next')
+        await p.waitForSelector('.launch-complete')
+        await click('.complete-cta')
+        await p.waitForSelector('.home-screen')
         await wait()
         assert((await state()).sessions.length > 0)
         console.log(name, 'onboarded')
-        if (name != 'Create account') {
+        if (name != 'Log in') {
           await p.evaluate(() => localStorage.clear())
           await p.reload()
+          await p.waitForSelector('.launch-welcome')
         }
       }
       await click('.profile-trigger')
@@ -98,8 +105,14 @@ try {
       await click('.track-next-milestone button')
       await click('.hub-subtopic-check')
       assert.equal(
-        await p.locator('.hub-meter').getAttribute('aria-valuenow'),
-        '25',
+        await p.locator('.hub-subtopic-check').first().getAttribute('aria-pressed'),
+        'true',
+        'subtopic check toggles on click',
+      )
+      assert.equal(
+        await p.locator('.hub-meter').count(),
+        0,
+        'header subtopics-checked bar removed in PR13',
       )
       await text('Mark topic complete')
       await wait()
@@ -149,6 +162,8 @@ try {
       await p.locator('.note-textarea').selectText()
       await click('[aria-label=Bold]')
       await wait()
+      await click('.hub-note-actions button:has-text("Save Note")')
+      await wait()
       assert.equal((await state()).notes[0].body, '**Network**')
       await click('[aria-label="Close note editor"]')
       await click('.hub-note-item button')
@@ -162,22 +177,22 @@ try {
       await nav(1)
       await click('.plan-session-copy h3 button')
       await p.waitForSelector('.topic-hub')
-      await nav(1)
-      await click('.focus-plan-card button')
-      await p.clock.fastForward(1501000)
+      await nav(0)
+      await click('.focus-controls button')
+      await p.clock.fastForward(2701000)
       await wait()
       assert(
-        (await state()).sessions.some((s) => s.actualMinutes === 25 && s.done),
+        (await state()).sessions.some((s) => s.actualMinutes === 45 && s.done),
       )
       console.log('focus logged')
       await click('.profile-trigger')
       dl = p.waitForEvent('download')
       await text('Export JSON backup')
       await (await dl).saveAs(path.join(output, 'backup.json'))
-      await text('Review progress reset')
+      await text('Reset Learning Progress')
       await text('Keep my data')
       assert(Object.keys((await state()).topics).length)
-      await text('Review progress reset')
+      await text('Reset Learning Progress')
       await click('.danger-confirm')
       await wait()
       assert(!Object.keys((await state()).topics).length)
@@ -187,10 +202,10 @@ try {
       await click('.import-confirm')
       await wait()
       assert(Object.keys((await state()).topics).length)
-      await text('Review workspace reset')
+      await text('Reset All')
       await click('.danger-confirm')
-      await p.waitForSelector('.welcome-copy')
-      await click('.skip-setup-link')
+      await p.waitForSelector('.launch-welcome')
+      await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
       await click('.profile-trigger')
       await p.waitForSelector('.settings-page')
       await p
@@ -219,7 +234,7 @@ try {
   await run('plan', async ({ p, click, text, esc, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await click('.home-add')
     await esc()
     await p.waitForTimeout(200)
@@ -247,12 +262,12 @@ try {
     )
     console.log('focus restored')
     await nav(1)
-    await click('.auto-plan-link')
+    await click('.plan-auto-button')
     await click('.action-preview-dialog .onboarding-next')
     await p.waitForTimeout(400)
     const original = (await state()).sessions
     assert(original.length > 0)
-    await click('.auto-plan-link')
+    await click('.plan-auto-button')
     if (await p.locator('.action-preview-dialog').count()) await esc()
     assert.deepEqual((await state()).sessions, original)
     console.log('preview preserved', original.length)
@@ -279,20 +294,17 @@ try {
     )
     console.log('conflict and reschedule')
     await nav(2)
-    await p.selectOption('[aria-label="Filter syllabus by track"]', 'dsa')
+    await p.locator('[aria-label="Filter syllabus by track"]').click()
+    await p.getByRole('menuitemradio', { name: /^DSA/ }).click()
     await click('.phase-trigger')
     await click('.topic-open')
     await text('Mark topic complete')
     await nav(0)
     await p.waitForTimeout(150)
-    console.log(
-      'stats',
-      await p.locator('.main-track-numbers,.side-track-card').allInnerTexts(),
-    )
-    assert(
-      (await p.locator('.side-track-card').first().innerText()).includes('1/'),
-    )
+    console.log('stats', await p.locator('.main-track-numbers').allInnerTexts())
     assert((await p.locator('.main-track-numbers').innerText()).startsWith('0'))
+    // PR12: Side Track progress is presented on Progress, not Home.
+    assert.equal(await p.locator('.side-track-card').count(), 0, 'no side track card on Home')
     await nav(4)
     assert.match(
       await p.locator('.progress-signals').innerText(),
@@ -307,7 +319,7 @@ try {
     await goto()
     for (const width of widths) {
       await p.setViewportSize({ width, height: 750 })
-      for (const step of ['welcome', 'profile', 'learning', 'study', 'review']) {
+      const fits = async (step) => {
         assert(
           await p
             .locator('.first-launch-panel')
@@ -315,26 +327,44 @@ try {
           `${step} at ${width}`,
         )
         if (width === 320) await shot(step + width)
-        if (step === 'welcome') await click('.welcome-choice.primary')
-        else {
-          if (step === 'profile') await p.fill('#onboardName', 'Ada')
-          if (step !== 'review') await click('.onboarding-next')
-        }
       }
-      for (let i = 0; i < 4; i++) await click('.onboarding-back')
+      await fits('welcome')
+      await click('.welcome-signup')
+      await fits('signup')
+      await p.fill('#authEmail', 'ada@example.com')
+      await p.fill('#authPassword', 'correct-horse-battery')
+      await click('.auth-submit-button')
+      await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+      await fits('step1')
+      await p.fill('#onboardName', 'Ada')
+      await click('.onboarding-next')
+      await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+      await fits('step2')
+      await click('.onboarding-next')
+      await p.waitForSelector('.launch-complete')
+      await fits('complete')
+      await click('.complete-cta')
+      await p.waitForSelector('.home-screen')
+      // return to a fresh welcome for the next width
+      await p.evaluate(() => {
+        localStorage.removeItem('zero-job-ready-react-v1')
+        localStorage.removeItem('zero-job-ready-onboarding-draft-v1')
+      })
+      await p.reload()
+      await p.waitForSelector('.launch-welcome')
     }
   })
   await run('history', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await nav(3)
     await click('.notes-empty button')
     await p.fill('.shared-note-title', 'Protocol')
     await p.fill('.note-textarea', 'TLS')
     await text('Save note')
     await click('[aria-label="Actions for Protocol"]')
-    await text('Edit note')
+    await text('Edit Note')
     await p.fill('.note-textarea', 'TLS handshake')
     await text('Save changes')
     await p.waitForTimeout(250)
@@ -344,7 +374,7 @@ try {
     await p.keyboard.press('Enter')
     await text('Mark topic complete')
     await nav(1)
-    await click('.auto-plan-link')
+    await click('.plan-auto-button')
     await click('.action-preview-dialog .onboarding-next')
     await click('.plan-done')
     await p.waitForTimeout(250)
@@ -369,7 +399,7 @@ try {
   await run('view', async ({ p, click, text, esc, nav, goto, shot, state }) => {
     await goto()
     await shot('welcome')
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await p.waitForTimeout(2600)
     const check = async (n) => {
       let w = p.viewportSize().width
@@ -432,7 +462,7 @@ try {
       await p.waitForSelector('.settings-page')
       await check('profile')
       await check('settings')
-      await text('Review progress reset')
+      await text('Reset Learning Progress')
       await check('reset')
       await esc()
       console.log('checked', w)
@@ -442,7 +472,7 @@ try {
     const wait = () => p.waitForTimeout(400)
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // Two non-overlapping missed sessions on Thursday 2026-12-10 (90 + 90 = 180 min,
     // exactly the default 180-min daily availability).
     await click('.home-add')
@@ -501,9 +531,9 @@ try {
     await p.locator('.plan-done').first().click()
     await p.waitForTimeout(300)
     assert.equal(
-      await p.locator('.plan-session .status-pill').first().innerText(),
-      'Completed',
-      'completed past session must show Completed (filters were removed in PR #8)',
+      await p.locator('.plan-session .plan-done').first().getAttribute('aria-pressed'),
+      'true',
+      'completed past session must show its completed control (status label removed in PR #13)',
     )
     await nav(0)
     await p.waitForTimeout(200)
@@ -517,7 +547,7 @@ try {
   await run('engine-week', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // One session in the following week (Mon 2026-12-21).
     await click('.home-add')
     await p.fill('#sessionTitle', 'Next week block')
@@ -544,7 +574,7 @@ try {
       // still start on the preceding Monday and include today.
       await p.clock.install({ time: new Date('2026-12-20T06:00:00Z') })
       await goto()
-      await click('.skip-setup-link')
+      await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
       await nav(1)
       const strip = await p.locator('.day-strip button').allInnerTexts()
       assert.equal(strip.length, 7)
@@ -562,23 +592,23 @@ try {
   await run('engine-timer', async ({ p, click, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     const clock = () => p.locator('.focus-time').innerText()
-    // Elapsed time is deadline-based: 60s in, 24:00 remains.
+    // Elapsed time is deadline-based: 60s in, 44:00 remains.
     await click('.focus-controls button')
     await p.clock.fastForward(60_000)
     await p.waitForTimeout(250)
-    assert.equal(await clock(), '24:00')
+    assert.equal(await clock(), '44:00')
     // Paused time must not count as focused time.
     await click('.focus-controls button')
     await p.clock.fastForward(5 * 60_000)
     await p.waitForTimeout(250)
-    assert.equal(await clock(), '24:00', 'paused duration must not elapse')
+    assert.equal(await clock(), '44:00', 'paused duration must not elapse')
     // Resume and finish in one delayed callback jump.
     await click('.focus-controls button')
-    await p.clock.fastForward(24 * 60_000 + 1000)
+    await p.clock.fastForward(44 * 60_000 + 1000)
     await p.waitForTimeout(400)
-    let focused = (await state()).sessions.filter((s) => s.actualMinutes === 25)
+    let focused = (await state()).sessions.filter((s) => s.actualMinutes === 45)
     assert.equal(focused.length, 1, 'timer must record exactly one focus session')
     assert.equal(focused[0].done, true)
     // Reopening and re-completing must not duplicate activity records.
@@ -592,20 +622,21 @@ try {
     const after = await state()
     assert.equal(after.sessions.length, before, 're-complete duplicated a session')
     assert.equal(
-      after.sessions.filter((s) => s.actualMinutes === 25).length,
+      after.sessions.filter((s) => s.actualMinutes === 45).length,
       1,
       'duplicate focus activity recorded',
     )
     // Existing reload rule: an active timer resets on refresh without
     // leaving partial or duplicated activity behind.
-    await click('.focus-plan-card button')
+    await nav(0)
+    await click('.focus-controls button')
     await p.clock.fastForward(30_000)
     await p.waitForTimeout(250)
     await p.reload()
     await p.waitForTimeout(300)
-    assert.equal(await clock(), '25:00', 'active timer resets on reload')
+    assert.equal(await clock(), '45:00', 'active timer resets on reload')
     assert.equal(
-      (await state()).sessions.filter((s) => s.actualMinutes === 25).length,
+      (await state()).sessions.filter((s) => s.actualMinutes === 45).length,
       1,
       'reload must not duplicate focus activity',
     )
@@ -614,7 +645,7 @@ try {
   await run('engine-persistence', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     const createdAt = Date.UTC(2026, 11, 5, 12, 0, 0)
     const backup = {
       onboardingComplete: true,
@@ -801,9 +832,18 @@ try {
   await run('profile-settings', async ({ p, click, text, esc, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Create account')
+    await text('Sign up')
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await click('.auth-submit-button')
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
     await p.fill('#onboardName', 'Ada Lovelace')
-    for (let i = 0; i < 4; i++) await click('.onboarding-next')
+    await click('.onboarding-next')
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    await click('.onboarding-next')
+    await p.waitForSelector('.launch-complete')
+    await click('.complete-cta')
+    await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
     // The profile icon opens a dedicated screen — never a dropdown or popover.
     await click('.profile-trigger')
@@ -823,7 +863,8 @@ try {
     assert.equal(await p.getByRole('heading', { name: 'Notifications' }).count(), 0)
     // Profile header shows the display name collected during onboarding.
     assert.equal((await state()).profile.name, 'Ada Lovelace')
-    assert.equal((await p.locator('.profile-avatar').textContent()).trim(), 'AL')
+    assert.equal((await p.locator('.profile-avatar').textContent()).trim(), '', 'avatar fallback is icon-only')
+    assert.equal(await p.locator('.profile-avatar svg.lucide-user-round').count(), 1, 'avatar fallback shows one profile icon')
     // About carries the real app version from package.json.
     assert((await p.locator('.about-rows').textContent()).includes('0.6.0'))
     // Appearance control flips and persists the theme.
@@ -853,9 +894,18 @@ try {
   await run('nav-dock', async ({ p, click, text, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Create account')
+    await text('Sign up')
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await click('.auth-submit-button')
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
     await p.fill('#onboardName', 'Ada Lovelace')
-    for (let i = 0; i < 4; i++) await click('.onboarding-next')
+    await click('.onboarding-next')
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    await click('.onboarding-next')
+    await p.waitForSelector('.launch-complete')
+    await click('.complete-cta')
+    await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
     const labels = ['Home', 'Plan', 'Syllabus', 'Notes', 'Progress']
     const items = await p.$$eval('.mobile-nav button', (bs) =>
@@ -909,9 +959,18 @@ try {
   await run('header-centering', async ({ p, click, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('text=Create account')
+    await click('.welcome-signup')
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await click('.auth-submit-button')
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
     await p.fill('#onboardName', 'Ada Lovelace')
-    for (let i = 0; i < 4; i++) await click('.onboarding-next')
+    await click('.onboarding-next')
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    await click('.onboarding-next')
+    await p.waitForSelector('.launch-complete')
+    await click('.complete-cta')
+    await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
     const measure = () =>
       p.evaluate(() => {
@@ -958,9 +1017,18 @@ try {
   await run('review-queue', async ({ p, click, text, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Create account')
+    await text('Sign up')
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await click('.auth-submit-button')
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
     await p.fill('#onboardName', 'Ada Lovelace')
-    for (let i = 0; i < 4; i++) await click('.onboarding-next')
+    await click('.onboarding-next')
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+    await click('.onboarding-next')
+    await p.waitForSelector('.launch-complete')
+    await click('.complete-cta')
+    await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
     // Open a real topic from Home and mark it for review.
     await click('.track-next-milestone button')
@@ -1015,7 +1083,8 @@ try {
     await nav(2)
     await p.waitForSelector('.curriculum-tools')
     assert.equal(await p.locator('.page-name h1').textContent(), 'Syllabus')
-    await p.selectOption('.curriculum-filters select[aria-label="Filter syllabus by status"]', 'review')
+    await p.locator('[aria-label="Filter syllabus by status"]').click()
+    await p.getByRole('menuitemradio', { name: 'Needs review' }).click()
     await p.waitForTimeout(250)
     await click('.phase-trigger')
     await p.waitForTimeout(150)
@@ -1042,7 +1111,7 @@ try {
   })
   await run('home-refine', async ({ p, click, esc, goto, shot }) => {
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // Global header is part of the page: no divider, no background, not fixed.
     const head = await p.locator('.topbar').evaluate((el) => {
       const s = getComputedStyle(el)
@@ -1098,27 +1167,37 @@ try {
     assert.equal(await p.locator('.session-dialog').count(), 1, 'Add still opens the session dialog')
     await esc()
     await p.waitForTimeout(150)
-    // Activity: metrics kept, generic stray label removed.
+    // Activity: only the two plan metrics; stray label removed; legacy tiles gone.
     const act = await p.locator('.study-summary').innerText()
     assert(!act.includes('Completed / planned'), 'stray Activity label removed')
     assert(
-      act.includes('Streak') && act.includes('Today’s sessions') && act.includes('This week’s sessions'),
-      'activity metrics kept',
+      act.includes('Today’s sessions') && act.includes('This week’s sessions'),
+      'activity plan metrics kept',
     )
-    // Only the focused Side Track appears on Home.
-    assert.equal(
-      await p.locator('.side-track-block .side-track-card').count(),
-      1,
-      'exactly one Side Track card',
-    )
+    assert(!act.includes('Streak') && !act.includes('Study time') && !act.includes('Completed'), 'legacy Activity tiles removed')
+    // Today's Plan section replaced by the expanded Main Track card (PR18 §3).
+    assert.equal(await p.locator('.home-section').count(), 0, 'Today’s Plan section removed')
+    assert.equal(await p.locator('.side-track-heading, .plan-side-group, .home-section .agenda-card').count(), 0,
+      'no separate Main/Side Track session presentations on Home')
+    assert.equal(await p.locator('.track-today').count(), 1, 'expanded card shows Today’s topics')
+    assert.match(await p.locator('.track-today-empty').innerText(), /No topics scheduled today/, 'simple empty state')
     await shot('home-refine')
-    console.log('home header, greeting, add, activity, single side track')
+    console.log('home header, greeting, add, activity, expanded topic card')
   })
   await run('side-manage', async ({ p, click, esc, goto, shot, state }) => {
     await goto()
-    await click('.skip-setup-link')
-    const first = (await p.locator('.side-track-block .side-track-card b').innerText()).trim()
-    await click('.side-track-heading button')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    const SIDE_IDS = ['dsa', 'generative-ai', 'system-design', 'career']
+    const visible = async () => {
+      await click('[data-manage-side-tracks]')
+      await p.waitForTimeout(150)
+      const states = await p.locator('.manage-tracks-dialog [role=switch]').evaluateAll((els) => els.map((e) => e.getAttribute('data-state')))
+      await p.keyboard.press('Escape')
+      await p.waitForTimeout(150)
+      return states.map((s, i) => (s === 'checked' ? SIDE_IDS[i] : null)).filter(Boolean)
+    }
+    assert.deepEqual(await visible(), ['dsa'], 'DSA visible by default')
+    await click('[data-manage-side-tracks]')
     assert.equal(await p.locator('.manage-tracks-dialog').count(), 1, 'Manage opens the contextual overlay')
     assert.equal(await p.locator('.top-back').count(), 0, 'Manage does not navigate to Settings')
     assert.equal(
@@ -1126,62 +1205,65 @@ try {
       4,
       'complete Side Track list',
     )
-    // Expandable curriculum hierarchy.
-    await click('.manage-tracks-dialog .manage-track-details summary')
-    await p.waitForTimeout(150)
+    // PR12 correction: Manage shows only Side Track names + switches (no curriculum browsing).
+    const browse = await p.locator('.manage-tracks-dialog').evaluate((el) => ({
+      details: el.querySelectorAll('details').length,
+      topics: el.querySelectorAll('.manage-topic').length,
+      modules: el.querySelectorAll('.manage-module').length,
+      rows: [...el.querySelectorAll('.manage-track')].map((r) => ({
+        name: !!r.querySelector('.manage-track-copy b'),
+        sw: !!r.querySelector('[role=switch]'),
+        extra: r.querySelectorAll('small, details').length,
+      })),
+    }))
+    assert.equal(browse.details + browse.topics + browse.modules, 0, 'no curriculum browsing UI in Manage')
+    assert.equal(browse.rows.length, 4, 'one row per Side Track')
     assert(
-      (await p.locator('.manage-tracks-dialog .manage-track').first().locator('.manage-topic').count()) > 0,
-      'modules and topics shown',
-    )
-    assert(
-      (await p.locator('.manage-tracks-dialog .manage-track').first().locator('.manage-module').count()) > 0,
-      'module grouping shown',
+      browse.rows.every((r) => r.name && r.sw && r.extra === 0),
+      'each row is name + switch only',
+      JSON.stringify(browse.rows),
     )
     const before = await state()
     const second = (await p.locator('.manage-tracks-dialog .manage-track-copy b').nth(1).innerText()).trim()
-    await p.locator('.manage-tracks-dialog .manage-focus').nth(1).click()
+    const switches = p.locator('.manage-tracks-dialog [role=switch]')
+    assert.equal(await switches.count(), 4, 'independent switch per Side Track')
+    assert.equal(await switches.nth(0).getAttribute('data-state'), 'checked', 'DSA on by default')
+    assert.equal(await switches.nth(1).getAttribute('data-state'), 'unchecked', 'Generative AI off by default')
+    assert.equal(await switches.nth(2).getAttribute('data-state'), 'unchecked', 'System Design off by default')
+    assert.equal(await switches.nth(3).getAttribute('data-state'), 'unchecked', 'Career off by default')
+    await switches.nth(1).click()
     await p.waitForTimeout(150)
-    assert.equal(
-      await p.locator('.manage-tracks-dialog .manage-focus').nth(1).getAttribute('aria-pressed'),
-      'true',
-      'selected state announced',
-    )
+    assert.equal(await switches.nth(1).getAttribute('data-state'), 'checked', 'second switch toggles on')
+    assert.equal(await switches.nth(0).getAttribute('data-state'), 'checked', 'first switch stays on (multi-select)')
     assert.equal(
       await p.locator('.manage-tracks-dialog .manage-track.selected').count(),
-      1,
-      'exactly one selected track',
+      2,
+      'both visible tracks visually marked',
     )
     await esc()
     await p.waitForTimeout(250)
     assert.equal(await p.locator('.manage-tracks-dialog').count(), 0, 'Escape closes the overlay')
-    assert.equal(
-      (await p.locator('.side-track-block .side-track-card b').innerText()).trim(),
-      second,
-      'Home shows the selected Side Track',
-    )
+    assert.deepEqual(await visible(), ['dsa', 'generative-ai'], 'visibility follows the switches')
     await p.reload()
     await p.waitForTimeout(250)
-    assert.equal(
-      (await p.locator('.side-track-block .side-track-card b').innerText()).trim(),
-      second,
-      'selection persists across reload',
-    )
+    assert.deepEqual(await visible(), ['dsa', 'generative-ai'], 'visibility persists across reload')
     const after = await state()
     const strip = (s) => {
       const c = structuredClone(s)
       delete c.profile.homeSideTrack
+      delete c.profile.homeSideTracks
       return JSON.stringify(c)
     }
-    assert.equal(strip(after), strip(before), 'sessions, notes and progress unchanged by selection')
-    assert.equal(typeof after.profile.homeSideTrack, 'string', 'selection stored as a single field')
-    assert.notEqual(second, first)
+    assert.equal(strip(after), strip(before), 'sessions, notes and progress unchanged by visibility')
+    assert.equal(after.profile.homeSideTrack, undefined, 'legacy single-select field retired')
+    assert.deepEqual(after.profile.homeSideTracks, ['dsa', 'generative-ai'], 'multi-select array stored')
     await shot('side-manage')
     console.log('side track overlay, selection, persistence')
   })
   await run('focus-ui', async ({ p, click, goto, shot }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     const order = await p
       .locator('.focus-panel')
       .evaluate((el) => [...el.children].map((c) => c.className.split(' ')[0]))
@@ -1197,8 +1279,8 @@ try {
         b: document.querySelector('.focus-controls button').innerText,
       }))
     let s = await read()
-    assert.equal(s.t, '25:00')
-    assert.equal(s.c, '25 minutes per session')
+    assert.equal(s.t, '45:00')
+    assert.equal(s.c, '', 'no duration subtitle while idle')
     assert.equal(s.b, 'Start focus')
     await click('.focus-controls button')
     await p.waitForTimeout(120)
@@ -1207,14 +1289,14 @@ try {
     assert.equal(s.b, 'Pause focus')
     await p.clock.fastForward(60_000)
     await p.waitForTimeout(250)
-    assert.equal((await read()).t, '24:00')
+    assert.equal((await read()).t, '44:00')
     await click('.focus-controls button')
     await p.waitForTimeout(120)
     s = await read()
     assert.equal(s.c, 'Paused')
     assert.equal(s.b, 'Start focus')
     await click('.focus-controls button')
-    await p.clock.fastForward(24 * 60_000 + 1000)
+    await p.clock.fastForward(44 * 60_000 + 1000)
     await p.waitForTimeout(400)
     s = await read()
     assert.equal(s.t, '00:00')
@@ -1227,11 +1309,13 @@ try {
   await run('pr8-plan', async ({ p, click, text, nav, goto, shot }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // Seed: session today, unfinished past session (overdue), completed past session.
     await click('.home-add')
     await p.fill('#sessionTitle', 'Hierarchy check')
-    await p.selectOption('#sessionTopic', '1.1.1')
+    await p.locator('#sessionTopic').click()
+    await p.getByRole('menuitemradio', { name: /^1\.1\.1/ }).first().click()
+    await p.waitForTimeout(120)
     await p.fill('#sessionDate', '2026-12-14')
     await text('Add to plan')
     await click('.home-add')
@@ -1251,27 +1335,27 @@ try {
     assert.equal(await p.locator('.plan-filters').count(), 0, 'filter row removed')
     assert.equal(await p.locator('[aria-label="Filter sessions by status"]').count(), 0)
     assert.equal(await p.locator('[aria-label="Filter sessions by track"]').count(), 0)
-    // Session card hierarchy: topic name → subtopics → duration → status; no clock ranges.
+    // Session card hierarchy: checkbox → topic name → duration/menu → subtopics; no clock ranges.
     const card = p.locator('.plan-session').first()
     const cardText = await card.innerText()
     assert.match(await card.locator('h3').innerText(), /Internet Fundamentals/, 'topic-linked card shows the topic name')
     assert.equal(await card.locator('.module-kicker').count(), 0, 'no track/module breadcrumb')
     assert(!/\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}/.test(cardText), `no clock ranges in card: ${cardText}`)
     assert.match(await card.locator('.plan-duration').innerText(), /^\d+ (min|hr)/)
-    assert.equal(await card.locator('.status-pill').count(), 1)
+    assert.equal(await card.locator('.status-pill').count(), 0, 'Upcoming/status label removed from plan cards (PR #13 §6)')
     const details = card.locator('details.plan-subtopics')
     assert.equal(await details.count(), 1, 'subtopics disclosure kept under the title')
     assert(!/Estimated/i.test(await p.locator('.plan-screen').innerText()), 'no Estimated copy in Plan')
     // Weekly → Monthly.
     await click('.plan-view-switch button:has-text("Monthly")')
     await p.waitForSelector('.month-grid')
-    assert.match(await p.locator('.week-switcher span').innerText(), /^December 2026$/)
+    assert.match(await p.locator('.week-switcher span').innerText(), /^Dec 2026$/)
     assert.equal(await p.locator('[aria-label="Previous month"]').count(), 1)
     assert.equal(await p.locator('[aria-label="Next month"]').count(), 1)
     await click('[aria-label="Next month"]')
-    assert.match(await p.locator('.week-switcher span').innerText(), /^January 2027$/)
+    assert.match(await p.locator('.week-switcher span').innerText(), /^Jan 2027$/)
     await click('[aria-label="Previous month"]')
-    assert.match(await p.locator('.week-switcher span').innerText(), /^December 2026$/)
+    assert.match(await p.locator('.week-switcher span').innerText(), /^Dec 2026$/)
     // Month cells: today selected + aria-current + no dot; overdue day carries the warning dot.
     const mToday = p.locator('.month-grid [aria-current=date]')
     assert.equal(await mToday.getAttribute('aria-pressed'), 'true')
@@ -1285,7 +1369,7 @@ try {
     await p.waitForSelector('.day-strip')
     assert.match(await p.locator('.week-switcher span').innerText(), /Dec 14 – Dec 20/, 'week containing the selected date')
     assert.equal(await p.locator('.day-strip button.selected').count(), 1)
-    assert.match(await p.locator('.day-strip button.selected').getAttribute('aria-label'), /December 17/)
+    assert.match(await p.locator('.day-strip button.selected').getAttribute('aria-label'), /Dec 17/)
     // Previous week: overdue day dotted and labelled; selecting it yields selected+overdue.
     await click('[aria-label="Previous week"]')
     assert.match(await p.locator('.week-switcher span').innerText(), /Dec 7 – Dec 13/)
@@ -1311,7 +1395,7 @@ try {
   })
   await run('pr8-hub', async ({ p, click, text, esc, nav, goto, shot }) => {
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     await nav(0)
     await click('.track-next-milestone button')
     await p.waitForSelector('.topic-hub')
@@ -1394,7 +1478,7 @@ try {
   })
   await run('pr8-search', async ({ p, click, nav, goto }) => {
     await goto()
-    await click('.skip-setup-link')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
     // Shared curriculum search: one leading icon inside the field, text starts after it.
     await nav(2)
     await p.waitForSelector('.curr-search input')

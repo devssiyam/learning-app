@@ -31,81 +31,158 @@ const noHScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= 
 const state = p => p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-react-v1')))
 const draft = p => p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-onboarding-draft-v1') || 'null'))
 
-// ---------- A. Onboarding ----------
+// ---------- A. First launch: welcome, authentication, onboarding ----------
 console.log('== onboarding entry & steps ==')
 for (const theme of ['dark', 'light']) {
   const p = await newPage()
   await setTheme(p, theme)
   await p.waitForSelector('.first-launch-panel')
   const entry = await p.evaluate(() => ({
-    choices: document.querySelectorAll('.welcome-choice').length,
-    primary: document.querySelector('.welcome-choice.primary')?.textContent || '',
-    demo: document.body.innerText.includes('Start demo'),
+    brand: document.querySelector('.first-launch-brand b')?.textContent || '',
+    tagline: document.querySelector('.launch-tagline')?.textContent || '',
+    actions: [...document.querySelectorAll('.welcome-actions button')].map(b => b.textContent.trim()),
     skip: document.querySelectorAll('.skip-setup-link').length,
-    h1: document.querySelector('.welcome-copy h1')?.textContent,
+    demo: /start demo|local only|demo mode/i.test(document.body.innerText),
+    h1: document.querySelector('.launch-tagline')?.textContent || '',
+    cards: document.querySelectorAll('.first-launch-panel > div, .first-launch-panel > section').length,
   }))
-  ok(entry.choices === 2 && /Create account/.test(entry.primary) && !entry.demo, `${theme} exactly two entry actions, Create account primary`, JSON.stringify(entry))
-  ok(entry.skip === 1, `${theme} skip link preserved`)
-  ok(entry.h1 === 'Plan your learning week.', `${theme} entry heading kept`, entry.h1)
-  // validation: name required
-  await p.locator('.welcome-choice.primary').click()
+  ok(entry.brand === 'LearnX', `${theme} brand is LearnX`, entry.brand)
+  ok(entry.tagline === 'Learn software engineering from zero. Become job-ready.', `${theme} approved tagline`, entry.tagline)
+  ok(entry.actions.length === 2 && entry.actions[0] === 'Sign up' && entry.actions[1] === 'Log in', `${theme} exactly two entry actions`, JSON.stringify(entry.actions))
+  ok(entry.skip === 0 && !entry.demo, `${theme} no skip link, no demo/local-storage notes`, JSON.stringify(entry))
+  const btnBox = await p.evaluate(() => [...document.querySelectorAll('.welcome-actions button')].map(b => {
+    const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top) }
+  }))
+  ok(btnBox.length === 2 && Math.abs(btnBox[0].w - btnBox[1].w) <= 2 && Math.abs(btnBox[0].h - btnBox[1].h) <= 2 && btnBox[0].top === btnBox[1].top, `${theme} buttons equal width/height/row`, JSON.stringify(btnBox))
+  ok(await noHScroll(p), `${theme} welcome no h-scroll`)
+
+  // ---- Sign-up: labelled form, validation, providers ----
+  await p.locator('.welcome-signup').click()
+  await p.waitForSelector('.launch-auth')
+  ok((await p.locator('.launch-auth h1').innerText()) === 'Create account', `${theme} signup heading`)
+  const fields = await p.evaluate(() => ({
+    labels: [...document.querySelectorAll('.auth-fields label')].map(l => l.textContent.trim()),
+    emailAC: document.querySelector('#authEmail')?.getAttribute('autocomplete'),
+    passAC: document.querySelector('#authPassword')?.getAttribute('autocomplete'),
+    providers: [...document.querySelectorAll('.provider-icon')].map(b => ({
+      label: b.getAttribute('aria-label'), svgs: b.querySelectorAll('svg').length, w: Math.round(b.getBoundingClientRect().width),
+    })),
+    googlePath: document.querySelector('.provider-icon svg path')?.getAttribute('d')?.length || 0,
+  }))
+  ok(fields.labels.join(',') === 'Email,Password', `${theme} labelled inputs`, JSON.stringify(fields.labels))
+  ok(fields.emailAC === 'email' && fields.passAC === 'new-password', `${theme} autocomplete hints`, JSON.stringify(fields))
+  ok(fields.providers.length === 3 && fields.providers.every(x => x.label && x.svgs === 1) && Math.abs(fields.providers[0].w - fields.providers[2].w) <= 2, `${theme} three equal icon-only providers with names`, JSON.stringify(fields.providers))
+  ok(fields.googlePath > 100, `${theme} provider marks are real svg paths, not letters`, String(fields.googlePath))
+  await p.locator('.auth-submit-button').click()
+  const authErrs = await p.locator('.field-error').allTextContents()
+  ok(authErrs.some(e => /valid email/i.test(e)) && authErrs.some(e => /6 characters/i.test(e)), `${theme} field-level validation`, JSON.stringify(authErrs))
+  await p.fill('#authEmail', 'ada@example.com')
+  await p.fill('#authPassword', 'correct-horse-battery')
+  const t0 = await p.locator('#authPassword').getAttribute('type')
+  await p.locator('.password-eye').click()
+  const t1 = await p.locator('#authPassword').getAttribute('type')
+  ok(t0 === 'password' && t1 === 'text', `${theme} password visibility toggle`, `${t0}->${t1}`)
+  await p.locator('.password-eye').click()
+  await p.locator('.auth-submit-button').click()
+  await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+
+  // ---- Step 1: profile ----
+  ok((await p.locator('.onboarding-head h1').innerText()) === 'Your profile', `${theme} step 1 heading`)
+  ok((await p.locator('.step-indicator').innerText()).includes('STEP 1 OF 2'), `${theme} step 1 of 2 indicator`)
+  ok(await p.locator('#onboardPhoto').count() === 1 && await p.locator('.photo-add').count() === 1, `${theme} photo picker + Add photo action`)
+  ok(await p.locator('.photo-add').getByText('Optional').count() === 0, `${theme} no Optional badge`)
   await p.locator('.onboarding-next').click()
-  ok(await p.locator('.onboarding-errors[role=alert]').count() === 1, `${theme} name validation blocks step 1`)
+  ok(/name/i.test(await p.locator('.field-error[role=alert]').first().innerText()), `${theme} name required`)
   await p.fill('#onboardName', 'Ada Lovelace')
-  ok(await p.locator('#onboardPhoto').count() === 1, `${theme} photo input in step 1`)
   await p.locator('.onboarding-next').click()
-  ok((await p.locator('.onboarding-progress').innerText()).includes('STEP 2 OF 4') && (await p.locator('.onboarding-progress').innerText()).includes('Learning preferences'), `${theme} step 2 = Learning preferences`)
-  const tracks = await p.evaluate(() => {
-    const main = document.querySelector('.track-pick [role=checkbox]')
-    return {
-      picks: document.querySelectorAll('.track-pick').length,
-      mainLocked: !!main && (main.getAttribute('aria-disabled') === 'true' || main.hasAttribute('disabled') || main.hasAttribute('data-disabled')),
-      allocs: document.querySelectorAll('.track-allocation input').length,
-    }
-  })
-  ok(tracks.picks === 5 && tracks.mainLocked === true && tracks.allocs >= 4, `${theme} tracks + allocation from existing model`, JSON.stringify(tracks))
-  await p.locator('.onboarding-next').click()
-  ok((await p.locator('.onboarding-progress').innerText()).includes('Study preferences'), `${theme} step 3 = Study preferences`)
-  // day validation
+  await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+
+  // ---- Step 2: study schedule ----
+  ok((await p.locator('.onboarding-head h1').innerText()) === 'Study schedule', `${theme} step 2 heading`)
+  const sched = await p.evaluate(() => ({
+    days: document.querySelectorAll('.onboard-days button').length,
+    selected: document.querySelectorAll('.onboard-days button[aria-pressed=true]').length,
+    programme: document.querySelector('.programme-row')?.textContent || '',
+    ext: document.body.innerText.includes('Include extensions'),
+    start: document.querySelector('#onboardStart')?.value || '',
+    target: document.querySelector('#onboardTarget')?.value || '',
+    estimate: document.querySelector('.estimate-value')?.textContent || '',
+    hoursInput: !!document.querySelector('input[type=number]'),
+    hoursText: /hours per day|daily study hours|study hours/i.test(document.body.innerText),
+    dayLabels: [...document.querySelectorAll('.onboard-days button')].map(b => b.textContent.trim()),
+  }))
+  ok(sched.days === 7 && sched.selected === 5 && sched.dayLabels.join() === 'Sun,Mon,Tue,Wed,Thu,Fri,Sat', `${theme} seven day buttons with existing defaults`, JSON.stringify(sched.dayLabels))
+  ok(/Full-Stack Development/.test(sched.programme) && /39 weeks/.test(sched.programme), `${theme} programme row from config (39-week core)`, sched.programme)
+  ok(sched.ext && /^\d{4}-\d{2}-\d{2}$/.test(sched.start) && sched.target === '', `${theme} extensions control + start date default + optional target`, JSON.stringify({ ext: sched.ext, start: sched.start, target: sched.target }))
+  ok(!!sched.estimate && sched.estimate !== '—', `${theme} estimated completion computed`, sched.estimate)
+  ok(!sched.hoursInput && !sched.hoursText, `${theme} no daily-hours input (capacity reuses documented default)`)
+  // estimate reacts to inputs (not hardcoded)
+  const estCore = sched.estimate
+  await p.locator('.extension-toggle [role=checkbox]').click()
+  const estExt = await p.locator('.estimate-value').innerText()
+  ok(estExt !== estCore && /weeks|\d{4}/.test(estExt), `${theme} estimate updates with extensions`, `${estCore} -> ${estExt}`)
+  await p.locator('.extension-toggle [role=checkbox]').click()
+  ok((await p.locator('.estimate-value').innerText()) === estCore, `${theme} estimate updates back`)
+  // empty days blocked
   for (let i = 0; i < 7; i++) {
     const btn = p.locator('.onboard-days button').nth(i)
     if ((await btn.getAttribute('aria-pressed')) === 'true') await btn.click()
   }
   await p.locator('.onboarding-next').click()
-  ok((await p.locator('.onboarding-errors').innerText()).includes('study day'), `${theme} empty days blocked`)
+  ok(/study day/i.test(await p.locator('.field-error[role=alert]').first().innerText()), `${theme} empty days blocked`)
   await p.locator('.onboard-days button').nth(1).click()
+
+  // ---- Completion ----
   await p.locator('.onboarding-next').click()
-  ok((await p.locator('.onboarding-progress').innerText()).includes('Review & start'), `${theme} step 4 = Review & start`)
-  const summary = await p.locator('.summary-rows').innerText()
-  ok(/39-week core/.test(summary) && /Full-Stack Development/.test(summary) && /Mon/.test(summary), `${theme} summary shows real selections`, summary.slice(0, 80))
-  await p.locator('.onboarding-next').click() // Start learning
+  await p.waitForSelector('.launch-complete')
+  const done = await p.evaluate(() => ({
+    h1: document.querySelector('.launch-complete h1')?.textContent,
+    buttons: [...document.querySelectorAll('.launch-complete button')].map(b => b.textContent.trim()),
+    brand: document.querySelector('.launch-complete .first-launch-brand b')?.textContent,
+    cards: document.querySelectorAll('.launch-complete .summary-rows, .launch-complete .programme-row').length,
+  }))
+  ok(done.h1 === 'Your plan is ready.' && done.brand === 'LearnX', `${theme} completion copy`, JSON.stringify(done))
+  ok(done.buttons.length === 1 && done.buttons[0] === 'Start learning', `${theme} single completion action`, JSON.stringify(done.buttons))
+  ok(done.cards === 0, `${theme} no summaries/cards on completion`)
+  await p.locator('.complete-cta').click()
   await p.waitForSelector('.app-shell')
   const st = await state(p)
   ok(st.onboardingComplete === true && st.profile.name === 'Ada Lovelace', `${theme} onboarding persisted`)
-  ok(st.profile.dailyMinutes === 180 && st.profile.availableDays.includes(1), `${theme} study prefs map to existing model`)
-  ok(st.profile.trackAllocation.fullstack === 60 && st.profile.activeTracks.includes('fullstack'), `${theme} tracks + allocation persisted`)
+  ok(st.profile.dailyMinutes === 180 && st.profile.availableDays.join() === '1', `${theme} schedule maps to existing model (180-min default kept)`, JSON.stringify(st.profile.availableDays))
+  ok(st.profile.entryMethod === 'signup', `${theme} signup recorded entryMethod`)
+  ok(Array.isArray(st.sessions) && st.sessions.length > 0, `${theme} first-week sessions created`, String(st.sessions.length))
   ok(await draft(p) === null, `${theme} draft cleared after confirm`)
-  // returning user: no onboarding repeat
   await p.reload()
   await p.waitForSelector('.app-shell')
   ok(await p.locator('.first-launch-panel').count() === 0, `${theme} returning user skips onboarding`)
   await p.close()
 }
 
-console.log('== sign-in entry & draft resume ==')
+console.log('== log-in entry & draft resume ==')
 {
   const p = await newPage()
-  await p.locator('.welcome-choice:not(.primary)').click()
+  await p.locator('.welcome-login').click()
+  await p.waitForSelector('.launch-auth')
+  ok((await p.locator('.launch-auth h1').innerText()) === 'Welcome back', 'login heading Welcome back')
+  ok(await p.locator('.auth-submit-button').innerText() === 'Log in', 'login submit copy')
+  await p.fill('#authEmail', 'sam@example.com')
+  await p.fill('#authPassword', 'correct-horse-battery')
+  await p.locator('.auth-submit-button').click()
+  await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
   await p.fill('#onboardName', 'Sam')
-  await p.locator('.onboarding-next').click() // -> step2
+  await p.locator('.onboarding-next').click()
+  await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+  // interrupted onboarding resumes at the correct step
   await p.reload()
-  ok((await p.locator('.onboarding-progress').innerText()).includes('STEP 2 OF 4'), 'draft resumes at same step')
+  await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+  ok((await p.locator('.onboarding-head h1').innerText()) === 'Study schedule', 'draft resumes at correct step')
   const d = await draft(p)
-  ok(d.name === 'Sam' && d.entryMethod === 'signin', 'draft keeps name + entry method', JSON.stringify(d && { n: d.name, e: d.entryMethod }))
-  // finish sign-in path
-  for (let i = 0; i < 3; i++) await p.locator('.onboarding-next').click()
+  ok(d && d.name === 'Sam' && d.entryMethod === 'signin', 'draft keeps name + entry method', JSON.stringify(d && { n: d.name, e: d.entryMethod }))
+  await p.locator('.onboarding-next').click()
+  await p.waitForSelector('.launch-complete')
+  await p.locator('.complete-cta').click()
   await p.waitForSelector('.app-shell')
-  ok((await state(p)).profile.entryMethod === 'signin', 'sign-in path records entryMethod signin')
+  ok((await state(p)).profile.entryMethod === 'signin', 'log-in path records entryMethod signin')
   await p.close()
 }
 
@@ -113,11 +190,13 @@ console.log('== sign-in entry & draft resume ==')
 console.log('== profile photo ==')
 {
   const p = await newPage()
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}'))
+  await p.reload()
+  await p.waitForSelector('.home-screen')
   await p.locator('.profile-trigger').click()
   await p.waitForSelector('.settings-page')
   const png = await p.screenshot()
-  await p.locator('.profile-photo-actions input').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })
+  await p.locator('.profile-avatar input').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })
   await p.waitForSelector('.profile-avatar img')
   const info = await p.evaluate(async () => {
     const data = JSON.parse(localStorage.getItem('zero-job-ready-react-v1')).profile.photo
@@ -135,12 +214,25 @@ console.log('== profile photo ==')
   await p.locator('.profile-trigger').click()
   await p.waitForSelector('.settings-page')
   ok(await p.locator('.profile-avatar img').count() === 1, 'photo persists after navigation')
-  await p.locator('.profile-photo-actions input').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('nope') })
+  // PR18 §6B: with a photo, the avatar opens the Profile Photo preview dialog.
+  await p.locator('.profile-avatar').click()
+  await p.waitForSelector('.photo-preview-dialog')
+  await p.locator('.photo-upload-action input').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('nope') })
   await p.waitForTimeout(150)
-  ok(await p.locator('.profile-card .field-error').count() === 1 && await p.locator('.profile-avatar img').count() === 1, 'invalid file rejected, photo kept')
-  await p.locator('.profile-photo-actions button').click()
+  ok(await p.locator('.photo-preview-dialog .field-error').count() === 1 && await p.locator('.profile-avatar img').count() === 1, 'invalid file rejected in preview, photo kept')
+  // Delete requires the explicit confirmation step.
+  await p.locator('.photo-preview-actions .danger-outline').click()
+  await p.waitForSelector('.photo-preview-confirm')
+  ok((await p.locator('.photo-preview-confirm').innerText()).includes('Delete this profile photo?'), 'delete asks for confirmation')
+  await p.locator('.photo-preview-confirm .secondary-action').click()
   await p.waitForTimeout(150)
-  ok(await p.locator('.profile-avatar img').count() === 0 && !(await state(p)).profile.photo, 'remove clears photo everywhere')
+  ok(await p.locator('.profile-avatar img').count() === 1 && !!(await state(p)).profile.photo, 'cancel keeps the photo')
+  await p.locator('.photo-preview-actions .danger-outline').click()
+  await p.waitForSelector('.photo-preview-confirm')
+  await p.locator('.photo-preview-confirm .danger-outline').click()
+  await p.waitForTimeout(150)
+  ok(await p.locator('.photo-preview-dialog').count() === 0, 'confirm closes the preview')
+  ok(await p.locator('.profile-avatar img').count() === 0 && !(await state(p)).profile.photo, 'confirmed delete clears photo everywhere')
   ok((await p.locator('.profile-avatar').innerText()).trim().length > 0 || await p.locator('.profile-avatar svg').count() === 1, 'initials/icon fallback')
   await p.close()
 }
@@ -149,7 +241,9 @@ console.log('== profile photo ==')
 console.log('== profile screen ==')
 {
   const p = await newPage()
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}'))
+  await p.reload()
+  await p.waitForSelector('.home-screen')
   await p.locator('.profile-trigger').click()
   await p.waitForSelector('.settings-page')
   ok((await p.locator('.page-name h1').textContent()) === 'Profile', 'centered title is Profile')
@@ -210,7 +304,9 @@ console.log('== profile screen ==')
 console.log('== feedback integration boundary ==')
 {
   const p = await newPage()
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}'))
+  await p.reload()
+  await p.waitForSelector('.home-screen')
   await p.locator('.profile-trigger').click()
   await p.waitForSelector('.settings-page')
   await p.locator('.about-feedback button').click()
@@ -252,7 +348,9 @@ console.log('== feedback integration boundary ==')
 // honest failure without any endpoint (real 404 from static host)
 {
   const p = await newPage()
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}'))
+  await p.reload()
+  await p.waitForSelector('.home-screen')
   await p.locator('.profile-trigger').click()
   await p.waitForSelector('.settings-page')
   await p.locator('.about-feedback button').click()
@@ -270,7 +368,9 @@ console.log('== feedback integration boundary ==')
 console.log('== legacy state compatibility ==')
 {
   const p = await newPage()
-  await p.locator('.skip-setup-link').click()
+  await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}'))
+  await p.reload()
+  await p.waitForSelector('.home-screen')
   // simulate a pre-PR11 workspace: no photo, demo entry, full preferences
   await p.evaluate(() => {
     const KEY = 'zero-job-ready-react-v1'
@@ -307,14 +407,20 @@ for (const theme of ['dark', 'light']) {
       return el.scrollWidth <= el.clientWidth + 1
     })
     ok(overflow, `${label} entry panel fits`)
-    await p.locator('.welcome-choice.primary').click()
+    await p.locator('.welcome-signup').click()
+    await p.fill('#authEmail', 'ada@example.com')
+    await p.fill('#authPassword', 'correct-horse-battery')
+    await p.locator('.auth-submit-button').click()
+    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+    ok(await noHScroll(p), `${label} signup/step1 no h-scroll`)
     await p.fill('#onboardName', 'Ada')
     await p.locator('.onboarding-next').click() // step2
+    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
     ok(await noHScroll(p), `${label} step2 no h-scroll`)
-    await p.locator('.onboarding-next').click() // step3
-    await p.locator('.onboarding-next').click() // step4
-    ok(await noHScroll(p), `${label} review step no h-scroll`)
-    await p.locator('.onboarding-next').click() // start
+    await p.locator('.onboarding-next').click() // complete
+    await p.waitForSelector('.launch-complete')
+    ok(await noHScroll(p), `${label} completion no h-scroll`)
+    await p.locator('.complete-cta').click()
     await p.waitForSelector('.app-shell')
     // profile
     await p.locator('.profile-trigger').click()
