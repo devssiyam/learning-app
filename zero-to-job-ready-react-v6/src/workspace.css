@@ -123,7 +123,15 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .topic-hub .hub-header p{font:var(--meta);color:var(--muted)}
 .topic-hub .hub-section-head{margin-bottom:16px;align-items:center}
 .topic-hub .hub-subtopic-list{gap:0}
-.topic-hub .hub-subtopic-list .hub-subtopic{background:none;border:0;border-radius:0;border-top:var(--edge);padding:12px 0}
+/* Tab content sits directly on the page: the section heading, status, and
+   divided list carry hierarchy without a panel box stacked under the tab bar. */
+.view-area .topic-hub .hub-panel{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+/* Divided list rows: controls kept, card chrome gone; the first row starts
+   clean under the heading and rows separate with a hairline only. */
+.topic-hub .hub-subtopic-list .hub-subtopic{background:none;border:0;border-radius:0;border-top:var(--edge);padding:12px 0;transition:background-color .15s ease}
+.topic-hub .hub-subtopic-list .hub-subtopic:first-child{border-top:0;padding-top:2px}
+.topic-hub .hub-subtopic-list .hub-subtopic:last-child{padding-bottom:6px}
+.topic-hub .hub-subtopic-list .hub-subtopic:hover{background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
 .topic-hub .hub-subtopic-open b,.topic-hub .hub-resource b,.topic-hub .hub-note-item b{font:var(--label);color:var(--ink)}
 .topic-hub .hub-resource-form,.topic-hub .hub-note-editor{background:none;border:none;padding:0;box-shadow:none;gap:12px}
 .topic-hub .hub-resource-form .primary,.topic-hub .hub-file-picker,.topic-hub .hub-actions button{font:var(--label);min-height:44px}
@@ -217,7 +225,7 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 @media(max-width:430px){.home-section .agenda-card{padding:12px;gap:8px}.home-section .agenda-card .agenda-check{width:22px;height:22px;flex:none}}
 
 /* PR #5 — Profile & Settings, centered header, review queue, hub self-assessment. */
-.profile-card{display:flex;align-items:center;gap:14px}
+.settings-profile{display:flex;align-items:center;gap:14px}
 .profile-avatar{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent);font:600 16px/1 var(--display);letter-spacing:.02em;position:relative;overflow:hidden;cursor:pointer}.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}.profile-avatar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.profile-avatar:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .profile-identity{min-width:0;display:grid;gap:3px}
 .profile-identity h2{font:var(--heading);color:var(--ink);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -428,7 +436,7 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .summary-note b{color:var(--ink)}
 
 /* Profile: photo actions, single sign-in row, About feedback. */
-.profile-card{flex-wrap:wrap;row-gap:10px}
+.settings-profile{flex-wrap:wrap;row-gap:10px}
 .profile-identity{min-width:0}
 .profile-identity h2{font-size:17px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-photo-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
@@ -496,13 +504,15 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .plan-screen .plan-day-header>b.plan-day-summary{font:650 12.5px/1.4 var(--ui);color:var(--muted);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .plan-screen .plan-day-header>b.plan-day-summary.over{color:var(--warning)}
 
-/* Main Track / Side Tracks groups on Plan (reuses Home group primitives) */
-.plan-screen .plan-track-group{display:grid;gap:9px;min-width:0}
-.plan-screen .plan-track-group+.plan-track-group{margin-top:8px}
-.plan-screen .plan-group-heading{padding-inline:2px}
+/* Main Track / Side Tracks on Plan: one grouped surface per section with
+   sessions as divided rows — grouping without a card per session. Headings
+   label the group from inside it; dividers carry row separation. */
+.plan-screen .plan-track-group{display:grid;gap:0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.plan-screen .plan-track-group+.plan-track-group{margin-top:16px}
+.plan-screen .plan-group-heading{padding:14px 18px 6px}
 .plan-screen .plan-track-group .plan-group-heading h3{font:650 12.5px/1.3 var(--ui);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.plan-screen .plan-side-group{display:grid;gap:8px;min-width:0}
-.plan-screen .plan-side-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-inline:2px}
+.plan-screen .plan-side-group{display:grid;gap:0;min-width:0}
+.plan-screen .plan-side-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:13px 18px 3px}
 .plan-screen .plan-side-heading h4{font:650 13px/1.4 var(--ui);color:var(--ink);letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
 .plan-screen .plan-side-meta{font:var(--meta);color:var(--muted);white-space:nowrap}
 
@@ -511,6 +521,15 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .plan-screen .plan-session-copy h3{margin-block:2px}
 .plan-screen .plan-session-actions .plan-duration{margin-right:2px}
 .plan-screen .plan-session-meta{margin-top:8px;gap:8px}
+
+/* Session rows: flat inside the group surface, hairline-divided; the first row
+   after a group/track heading starts clean. Hover keeps a quiet row affordance. */
+.plan-screen .plan-agenda .plan-session{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;padding:13px 18px;transition:background-color .15s ease}
+.plan-screen .plan-agenda .plan-group-heading+.plan-session,.plan-screen .plan-agenda .plan-side-heading+.plan-session{border-top:0}
+.plan-screen .plan-agenda .plan-session:hover{background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+/* Expanded subtopics sit in a quiet inset so they read as part of their parent
+   row rather than as a floating list. */
+.plan-screen .plan-subtopic-list{display:grid;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:4px}
 
 /* Shared topic picker (dialogs + Topic Details) */
 .topic-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line-strong);border-radius:11px;background:var(--panel-2);color:var(--ink);font:inherit;font-size:11.5px;text-align:left;cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
@@ -576,22 +595,33 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 
 /* §5 Topic Hub — notes entry point + explicit Save/Cancel draft actions */
 .hub-note-list-actions{display:flex;justify-content:flex-end;margin-bottom:4px}
-.hub-note-list-actions .primary,.hub-empty-note .primary{min-height:38px;padding:0 16px;font-size:12px}
+.hub-note-list-actions .primary,.hub-empty-note .primary{min-height:38px;padding:0 16px;font-size:12px;border-radius:11px}
 .hub-empty-note{gap:10px}
 .hub-note-editor.is-new{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
-.hub-note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+/* Draft actions sit at opposite ends: Cancel leads, Save Note trails. */
+.hub-note-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px}
 .hub-note-actions .secondary-action{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .hub-note-actions .secondary-action:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.hub-note-actions .primary{min-height:38px;padding:0 16px;font-size:12px}
+/* Matched to the Cancel outline: same11px radius as every other hub button. */
+.hub-note-actions .primary{min-height:38px;padding:0 16px;font-size:12px;border-radius:11px}
 
-/* §6 Settings — one unified main surface */
-.view-area .settings-sections{display:flex;flex-direction:column;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);overflow:hidden;grid-template-columns:none}
+/* §6 Settings — sections read as page regions: headings, spacing, and
+   hairline dividers carry the grouping (no wrapper card around the page). */
+.view-area .settings-sections{display:flex;flex-direction:column;gap:0;background:none;border:0;border-radius:0;box-shadow:none;grid-template-columns:none}
 .view-area .settings-sections .setting-panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:22px 24px;min-width:0;overflow:visible}
 .view-area .settings-sections .setting-panel+.setting-panel{border-top:1px solid var(--line)}
 .settings-sections .setting-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
 .settings-sections .feedback-panel{padding:18px 24px}
 .settings-sections .feedback-panel .about-feedback{margin-top:0}
 .view-area .settings-sections .danger-actions{gap:16px}
+/* Profile identity leads the page above the unified surface, so the header
+   reads as hierarchy (avatar + name) rather than as the first settings row. */
+.view-area .settings-profile{gap:16px;padding:4px 6px 0}
+.view-area .settings-profile .profile-avatar{width:56px;height:56px}
+.view-area .settings-profile .profile-identity h2{font-size:22px;letter-spacing:-.03em;font-weight:680}
+/* Feedback form actions balance across the footer: Cancel leads, Send trails.
+   (The success state keeps its single trailing Close.) */
+.feedback-dialog .feedback-form-actions{justify-content:space-between}
 
 /* §6B Profile photo preview dialog */
 .photo-preview-dialog{max-width:420px}
@@ -744,3 +774,4 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
  .onboarding-date-grid{gap:8px}
  .launch-step .onboarding-date-grid .onboarding-label{gap:6px}
 }
+

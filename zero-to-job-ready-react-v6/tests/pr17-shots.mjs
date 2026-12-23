@@ -87,7 +87,7 @@ async function shoot(width, height, theme) {
   // Profile & Settings
   await p.locator('.profile-trigger').click()
   await p.waitForSelector('.settings-page')
-  await shotEl(p, '.profile-card', `profile-header-${suffix}`)
+  await shotEl(p, '.settings-profile', `profile-header-${suffix}`)
   await shotEl(p, '.setting-panel:has(h2:text("Appearance"))', `appearance-${suffix}`)
   await shotEl(p, '.backup-panel', `data-storage-${suffix}`)
   await shotEl(p, '.danger-panel', `danger-zone-${suffix}`)
