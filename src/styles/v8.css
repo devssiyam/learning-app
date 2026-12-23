@@ -2,14 +2,16 @@
 @font-face{font-family:Inter;src:url(../assets/fonts/inter.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:'Geist Mono';src:url(../assets/fonts/mono.woff2);font-weight:100 900;font-display:swap}
 :root,:root[data-theme=dark]{
- --bg:#08080a;--panel:#0e0e11;--panel-2:#141418;--raised:#1b1b20;--elevated:#24242a;
- --ink:#f3f0e9;--muted:#b9b5ac;--soft:#9c988f;--accent:#d7f35e;--secondary:#a3bcd0;
- --warning:#e6c793;--destructive:#ee9d8c;--line:#ffffff16;--line-strong:#ffffff29;
- --green:var(--accent);--accent-soft:#d7f35e15;--primary-foreground:#15170a;color-scheme:dark;
+ --bg:#05070F;--panel:#0C1222;--panel-2:#111A30;--raised:#151E36;--elevated:#1A2440;
+ --ink:#EEF2FA;--muted:#8B96B3;--soft:#7C87A6;--accent:#5B7FD6;--secondary:#44619E;
+ --warning:#E6C793;--destructive:#E5604F;--line:#1B2542;--line-strong:#2A3760;
+ --green:var(--accent);--accent-soft:rgba(91,127,214,.16);--primary-foreground:#0E1530;
+ --glow-top-rgb:27,47,102;--btn-primary:#FFFFFF;--btn-primary-fg:#0E1530;color-scheme:dark;
 }
-:root[data-theme=light]{--raised:#fff;--elevated:#ecece6;--secondary:#34576d;--primary-foreground:white;--destructive:#a22e20;color-scheme:light}
-:root{--background:var(--bg);--foreground:var(--ink);--primary:var(--accent);--ring:var(--accent);--card:var(--panel);--card-foreground:var(--ink);--popover:var(--raised);--popover-foreground:var(--ink);--border:var(--line);--input:var(--line-strong);--muted-foreground:var(--soft);--radius:18px;--pad:clamp(15px,3vw,26px);--shadow:0 12px 36px #0002;--speed:160ms;--control:44px;font-family:Inter,sans-serif}
-body,#root,.demo-stage,.phone-shell,.phone-screen,.first-launch-screen{background:var(--bg)!important}
+:root[data-theme=light]{--bg:#F4F6FB;--panel:#FFFFFF;--panel-2:#EEF2FB;--raised:#FFFFFF;--elevated:#E7EDF9;--ink:#0E1530;--muted:#5C6785;--soft:#636C87;--accent:#2B4A9B;--secondary:#46619E;--line:#E1E7F4;--line-strong:#CBD5EC;--green:#2B4A9B;--accent-soft:rgba(43,74,155,.12);--warning:#8A6A2F;--raised:#fff;--elevated:#ecece6;--primary-foreground:#FFFFFF;--destructive:#C93F2C;--glow-top-rgb:195,210,244;--btn-primary:#1D3372;--btn-primary-fg:#FFFFFF;color-scheme:light}
+:root{--background:var(--bg);--foreground:var(--ink);--primary:var(--accent);--ring:var(--accent);--card:var(--panel);--card-foreground:var(--ink);--popover:var(--raised);--popover-foreground:var(--ink);--border:var(--line);--input:var(--line-strong);--muted-foreground:var(--soft);--radius:18px;--pad:clamp(15px,3vw,26px);--shadow:0 12px 36px #0002;--speed:160ms;--control:44px;font-family:Geist,sans-serif}
+body,#root,.demo-stage,.phone-shell{background:var(--bg)!important}
+.phone-screen,.first-launch-screen{background:linear-gradient(180deg,rgba(var(--glow-top-rgb),.62)0,rgba(var(--glow-top-rgb),0)360px),var(--bg)!important}
 .demo-stage .phone-shell,.phone-shell .phone-screen,.phone-screen .app-shell{height:100%!important;width:100%!important;max-width:none!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .device-status,.first-launch-glow{display:none!important}
 h1,h2,h3,.page-name h1,.main-track-numbers b,.first-launch-brand b{font-family:Geist,sans-serif;letter-spacing:-.035em;font-weight:620}
