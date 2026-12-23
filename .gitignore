@@ -7,3 +7,4 @@ previews/
 .env.*
 !.env.example
 .DS_Store
+*.bundle
