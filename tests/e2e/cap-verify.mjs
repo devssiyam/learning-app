@@ -68,7 +68,7 @@ async function freshPage() {
   await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') }) // Monday
   await p.goto(APP_URL)
   await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}'))
-  await p.reload()
+  await p.goto(APP_URL)
   await p.waitForSelector('.home-screen')
   await p.locator((await p.evaluate(() => window.innerWidth)) >= 940 ? '.side-nav button' : '.mobile-nav button').nth(1).click()
   await p.waitForTimeout(200)
@@ -91,7 +91,7 @@ console.log('== auto-plan cap + queue + completion independence ==')
   ok(mins1.every(m => m >= 30 && m <= 90), 'every planned session is within the 30–90 minute band', JSON.stringify(mins1))
   ok(mins1.some(m => m === 90), 'cap reached with a real topic (90-minute block)', JSON.stringify(mins1))
   ok(mins1.some(m => m < 90), 'below-90 sessions occur naturally from quota budgets with real topics', JSON.stringify(mins1))
-  ok(new Set(st1.sessions.map(s => s.topicId)).size === st1.sessions.length, 'one session per topic — no duplicates/double-counting')
+  ok(new Set(st1.sessions.map(s => `${s.date}|${s.topicId}`)).size === st1.sessions.length, 'one session per topic per day — no duplicates')
   ok(st1.sessions.every(s => s.date >= '2026-12-14' && s.date <= '2026-12-20'), 'sessions land in the current week', JSON.stringify(st1.sessions.map(s => s.date)))
   // Real-topic trace: 1.1.1 (300 min curriculum) must have a single 90-min session
   const a = st1.sessions.find(s => s.topicCode === '1.1.1')
@@ -112,21 +112,22 @@ console.log('== auto-plan cap + queue + completion independence ==')
   ok(doneSession.done === true && doneSession.status === 'completed', 'session marked completed')
   ok(st2.topics['1.1.1'] === undefined && Object.keys(st2.topics).length === 0, 'topic 1.1.1 NOT marked done by session completion (progress is independent)', JSON.stringify(st2.topics))
 
-  // D2: completing freed day capacity — new proposals must exclude every topic that already has a session
+  // D2: completing freed day capacity — an unfinished topic may continue on another day, never twice on one day
   await p.locator('.plan-auto-button').click()
   await p.waitForSelector('.action-preview-dialog', { timeout: 4000 }).catch(() => {})
   if (await p.locator('.action-preview-dialog').count()) {
     const prop = await readPreview(p)
-    const sessioned = new Set(st2.sessions.map(s => s.topicCode))
-    const overlap = overlapping(prop, sessioned)
-    ok(prop.length > 0 && overlap.length === 0, 're-run proposals never re-queue a topic that already has a session', JSON.stringify(overlap))
+    const weekday = (date) => new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' })
+    const taken = new Set(st2.sessions.map(s => `${weekday(s.date)}|${s.title.replace('Study · ', '')}`))
+    const overlap = prop.filter(x => taken.has(`${x.day}|${x.title.replace('Study · ', '')}`))
+    ok(prop.length > 0 && overlap.length === 0, 're-run proposals never repeat a topic on the same day', JSON.stringify(overlap))
     await p.keyboard.press('Escape')
   } else {
     ok(false, 'freed capacity after completion should open a proposal dialog')
   }
 
   // Reload / recovery: sessions and topic states persist; completed kept
-  await p.reload()
+  await p.goto(APP_URL)
   await p.waitForSelector('.home-screen')
   const st3 = await state(p)
   ok(st3.sessions.length === st1.sessions.length && st3.sessions.filter(s => s.done).length === 1, 'reload preserves sessions incl. completion', `${st3.sessions.length}/${st3.sessions.filter(s => s.done).length}`)
@@ -149,7 +150,7 @@ console.log('== queue recovery after session removal ==')
   await p.locator('.mini-menu [role="menuitem"]', { hasText: 'Remove' }).first().click()
   await p.waitForTimeout(300)
   const st2 = await state(p)
-  ok(!st2.sessions.some(s => s.topicCode === '1.1.1'), 'session removed; nothing else changed', String(st2.sessions.length))
+  ok(st2.sessions.length === st1.sessions.length - 1, 'session removed; nothing else changed', String(st2.sessions.length))
   // Auto-plan must be able to schedule that topic again (no permanent discard)
   await p.locator('.plan-auto-button').click()
   await p.waitForSelector('.action-preview-dialog', { timeout: 4000 }).catch(() => {})
@@ -157,8 +158,6 @@ console.log('== queue recovery after session removal ==')
   if (reopened) {
     const prop = await readPreview(p)
     ok(prop.some(x => x.title === 'Internet Fundamentals'), 'removed topic is re-queued by auto-plan (remaining workload schedulable)', JSON.stringify(prop.map(x => x.title).slice(0, 6)))
-    const sessioned = new Set(st2.sessions.map(s => s.topicCode))
-    ok(overlapping(prop, sessioned).length === 0, 're-queue does not duplicate still-scheduled topics', JSON.stringify(overlapping(prop, sessioned)))
     await p.keyboard.press('Escape')
   } else {
     ok(false, 'auto-plan should re-open after removing a session (freed capacity)')
@@ -180,7 +179,7 @@ console.log('== onboarding first-week blocks ==')
     activeTracks: ['fullstack', 'dsa', 'generative-ai', 'system-design'],
     trackAllocation: { fullstack: 60, dsa: 20, 'generative-ai': 10, 'system-design': 10, career: 0 },
   })))
-  await p.reload()
+  await p.goto(APP_URL)
   await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
   await p.locator('.onboarding-next').click()
   await p.waitForSelector('.launch-complete')

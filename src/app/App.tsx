@@ -52,6 +52,7 @@ const notifyStoreWrite=(ok:boolean)=>{
  }else if(storeWriteFailed){storeWriteFailed=false;toast.success('Your progress was saved successfully.')}
 }
 const persistState=(s:AppState):boolean=>{
+ if(storeReadProblem==='blocked')return false
  try{localStorage.setItem(STORE,JSON.stringify(s));notifyStoreWrite(true);return true}
  catch{notifyStoreWrite(false);return false}
 }
@@ -122,9 +123,23 @@ function normalizeState(x:any):AppState{
  const resources=Array.isArray(x?.resources)?x.resources.filter((r:any)=>r&&r.id&&r.topicId&&r.title).map((r:any)=>{const nextId=seenResources.has(r.id)?uid():r.id;seenResources.add(nextId);return {...r,id:nextId}}):[];
  return {...defaults,...x,onboardingComplete:x?.onboardingComplete??true,profile:{...profile,availableDays,restDays,targetOptional:profile.targetOptional??false,entryMethod:['demo','signin','signup'].includes(profile.entryMethod)?profile.entryMethod:'demo',activeTracks,pausedTracks:validTracks(profile.pausedTracks,[]).filter(id=>!activeTracks.includes(id)),trackAllocation,homeSideTracks:Array.isArray(profile.homeSideTracks)?[...new Set(profile.homeSideTracks.filter((id:TrackId)=>trackCatalog.some(t=>t.type==='Side Track'&&t.id===id)))]:profile.homeSideTrack&&trackCatalog.some(t=>t.type==='Side Track'&&t.id===profile.homeSideTrack)?[profile.homeSideTrack]:['dsa'],homeSideTrack:undefined},topics,reviewNeeded:x?.reviewNeeded||{},confidence,subs,subtopicProgress,sessions,notes,resources,theme:x?.theme==='light'?'light':'dark'}
 }
-function readState():AppState{try{const raw=localStorage.getItem(STORE);return raw?normalizeState(JSON.parse(raw)):blankState()}catch{return blankState()}}
+// Unreadable saved data must never be overwritten silently: keep a copy first,
+// and if even that fails, block writes for this session.
+let storeReadProblem:'backed-up'|'blocked'|null=null
+function readState():AppState{
+ let raw:string|null=null
+ try{raw=localStorage.getItem(STORE);return raw?normalizeState(JSON.parse(raw)):blankState()}
+ catch{
+  storeReadProblem='blocked'
+  if(raw){try{const key=`${STORE}-unreadable`;const old=localStorage.getItem(key);if(old!==raw)localStorage.setItem(old?`${key}-${Date.now()}`:key,raw);storeReadProblem='backed-up'}catch{}}
+  return blankState()
+ }
+}
 function clearLocalPdfFiles():Promise<void>{return new Promise((resolve,reject)=>{const request=indexedDB.open('zero-job-ready-resource-files-v1',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('files'))request.result.createObjectStore('files')};request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('files')){db.close();resolve();return}const tx=db.transaction('files','readwrite');tx.objectStore('files').clear();tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}})}
 const navItems=[['dashboard','Home',Home],['plan','Plan',CalendarDays],['curriculum','Syllabus',BookOpen],['notes','Notes',NotebookPen],['progress','Progress',BarChart3]] as const
+const ROUTES=['dashboard','plan','curriculum','notes','progress','settings','topic']
+// Screens live in the URL hash (#/plan, #/topic/<id>) so Back and refresh work.
+const readHash=()=>{const match=/^#\/([a-z]+)(?:\/(.+))?$/.exec(window.location.hash);if(!match||!ROUTES.includes(match[1]))return null;const [,route,id='']=match;if(route==='topic'&&!allTopics.some(x=>x.topic.id===id))return null;return {route,topicId:route==='topic'?id:''}}
 const themeNames={dark:'Charcoal',light:'Cloud'}
 const statusLabel=(status:SessionStatus)=>status==='inProgress'?'In Progress':status==='completed'?'Completed':status==='missed'?'Missed':status==='rescheduled'?'Rescheduled':'Upcoming'
 
@@ -133,9 +148,9 @@ export default function App(){
  // prove the top-level Error Boundary recovers. Never set in production use.
  if((window as any).__LEARNX_FORCE_RENDER_ERROR)throw new Error('LearnX forced render error (test hook)')
   const [state,setState]=useState<AppState>(readState)
-  const [route,setRoute]=useState('dashboard')
-  const [returnRoute,setReturnRoute]=useState('dashboard')
-  const [hubTopicId,setHubTopicId]=useState('')
+  const [route,setRoute]=useState(()=>readHash()?.route||'dashboard')
+  const [returnRoute,setReturnRoute]=useState<string>(()=>window.history.state?.returnRoute||'curriculum')
+  const [hubTopicId,setHubTopicId]=useState(()=>readHash()?.topicId||'')
   const [trackFilter,setTrackFilter]=useState('all')
   const [notesView,setNotesView]=useState<'all'|'browse'>('all')
   const [editingNoteId,setEditingNoteId]=useState('')
@@ -159,7 +174,7 @@ export default function App(){
   const [resetMode,setResetMode]=useState<'progress'|'workspace'|null>(null)
   const [undoInfo,setUndoInfo]=useState<{message:string;restoreSession?:Session;restoreSessions?:Session[];removedNote?:Note}|null>(null)
   const [curriculumFilter,setCurriculumFilter]=useState<'all'|'todo'|'doing'|'done'|'review'>('all')
-  const [settingsReturn,setSettingsReturn]=useState('dashboard')
+  const [settingsReturn,setSettingsReturn]=useState<string>(()=>window.history.state?.settingsReturn||'dashboard')
   const [noteFiltersOpen,setNoteFiltersOpen]=useState(false)
   const [rebalanceOpen,setRebalanceOpen]=useState(false)
   const [rebalanceMoves,setRebalanceMoves]=useState<{id:string;title:string;from:string;to:string;startTime:string}[]>([])
@@ -193,8 +208,44 @@ export default function App(){
   const [focusRunning,setFocusRunning]=useState(false)
   const [focusLeft,setFocusLeft]=useState(FOCUS_DEFAULT_MIN*60)
   const [dayTick,setDayTick]=useState(0)
+  const externalState=useRef<AppState|null>(null)
 
-  useEffect(()=>{document.documentElement.dataset.theme=state.theme;document.documentElement.classList.toggle('dark',state.theme==='dark');persistState(state)},[state])
+  useEffect(()=>{
+    const hash=`#/${route}${route==='topic'?`/${hubTopicId}`:''}`
+    const current=window.history.state
+    const extra={returnRoute,settingsReturn}
+    if(window.location.hash===hash){window.history.replaceState({prev:current?.prev,...extra},'');return}
+    const from=readHash()?.route
+    // First load, and topic-to-topic moves, replace the entry instead of stacking.
+    if(!from||(from==='topic'&&route==='topic'))window.history.replaceState({prev:current?.prev,...extra},'',hash)
+    else window.history.pushState({prev:from,...extra},'',hash)
+  },[route,hubTopicId,returnRoute,settingsReturn])
+  useEffect(()=>{
+    const onPop=()=>{
+      const next=readHash();if(!next)return
+      setRoute(next.route);if(next.topicId)setHubTopicId(next.topicId)
+      if(window.history.state?.returnRoute)setReturnRoute(window.history.state.returnRoute)
+      if(window.history.state?.settingsReturn)setSettingsReturn(window.history.state.settingsReturn)
+      setTaskOpen(false);setNoteOpen(false);setAutoPlanOpen(false);setRescheduleOpen(false);setRebalanceOpen(false);setAuthOpen(false);setFeedbackOpen(false);setSearchOpen(false);setResetMode(null);setImportPending(null)
+    }
+    window.addEventListener('popstate',onPop)
+    return()=>window.removeEventListener('popstate',onPop)
+  },[])
+
+  useEffect(()=>{document.documentElement.dataset.theme=state.theme;document.documentElement.classList.toggle('dark',state.theme==='dark');if(externalState.current!==state)persistState(state)},[state])
+  // 5. Another tab saved or reset the workspace: adopt it instead of overwriting it.
+  useEffect(()=>{
+    const onStorage=(event:StorageEvent)=>{
+      if(event.storageArea!==localStorage||(event.key!==STORE&&event.key!==null))return
+      try{const next=event.newValue?normalizeState(JSON.parse(event.newValue)):blankState();externalState.current=next;setUndoInfo(null);setState(next)}catch{}
+    }
+    window.addEventListener('storage',onStorage)
+    return()=>window.removeEventListener('storage',onStorage)
+  },[])
+  useEffect(()=>{
+    if(!storeReadProblem)return
+    toast.error("Your saved data couldn't be read.",{id:'store-read',duration:Infinity,description:storeReadProblem==='backed-up'?'A copy was kept in this browser. You are seeing an empty workspace.':'Nothing will be saved this session, so the stored data stays untouched.'})
+  },[])
   useEffect(()=>{document.documentElement.dataset.theme=state.theme;document.documentElement.classList.toggle('dark',state.theme==='dark')},[])
   useEffect(()=>{if(!undoInfo)return;const id=window.setTimeout(()=>setUndoInfo(null),8000);return()=>clearTimeout(id)},[undoInfo])
   useEffect(()=>{
@@ -289,7 +340,7 @@ export default function App(){
   const totalHours=overviewPhases.reduce((a,p)=>a+p.hours,0)
   const excludedTrackCount=trackCatalog.filter(t=>!activeTrackSet.has(t.id)).length
   const filteredTopics=allTopics.filter(({topic,module,phase})=>!phase.extension||state.profile.includeExt).filter(x=>!currSearch||`${x.topic.code} ${x.topic.title} ${x.module.name} ${x.phase.name}`.toLowerCase().includes(currSearch.toLowerCase()))
-  const statusOf=(session:Session):SessionStatus=>{if(session.done||session.status==='completed')return 'completed';if(session.status==='inProgress')return 'inProgress';if(session.date<todayISO()&&!state.profile.restDays.includes(asDate(session.date).getDay()))return 'missed';return session.status==='rescheduled'?'rescheduled':'upcoming'}
+  const statusOf=(session:Session):SessionStatus=>{if(session.done||session.status==='completed')return 'completed';if(session.status==='inProgress')return 'inProgress';if(session.date<todayISO())return 'missed';return session.status==='rescheduled'?'rescheduled':'upcoming'}
   const todaySessions=state.sessions.filter(s=>s.date===todayISO()).sort((a,b)=>Number(statusOf(a)==='completed')-Number(statusOf(b)==='completed')||timeToMinutes(a.startTime)-timeToMinutes(b.startTime))
   const upcoming=state.sessions.filter(s=>s.date>=todayISO()&&statusOf(s)!=='completed').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4)
   const missedSessions=state.sessions.filter(s=>statusOf(s)==='missed')
@@ -385,7 +436,8 @@ export default function App(){
   const selectedHub=selectedHubRow?{...selectedHubRow,trackName:trackName(selectedHubRow.trackId)}:undefined
   const openTopicHub=(id:string,from=route)=>{const row=allTopics.find(x=>x.topic.id===id);if(!row)return;setHubTopicId(id);setReturnRoute(from==='topic'?returnRoute:from);setRoute('topic');update(s=>({...s,lastViewedTopicId:id}))}
   const openSettings=()=>{setSettingsReturn(prev=>route==='settings'?prev:(route==='topic'?returnRoute:route));setRoute('settings')}
-  const closeSettings=()=>setRoute(settingsReturn==='settings'?'dashboard':settingsReturn)
+  const leaveTo=(target:string)=>{if(window.history.state?.prev===target)window.history.back();else setRoute(target)}
+  const closeSettings=()=>leaveTo(settingsReturn==='settings'?'dashboard':settingsReturn)
   const reviewQueue=useMemo(()=>{
     const items:{key:string;kind:'topic'|'subtopic';title:string;meta:string;open:()=>void}[]=[]
     for(const x of overviewTopics){
@@ -397,7 +449,7 @@ export default function App(){
     }
     return items
   },[overviewTopics,state.reviewNeeded])
-  const closeTopicHub=()=>setRoute(returnRoute==='topic'?'curriculum':returnRoute)
+  const closeTopicHub=()=>leaveTo(returnRoute==='topic'?'curriculum':returnRoute)
   const saveHubNote=useCallback((note:HubNote)=>setState(s=>{const old=s.notes.find(n=>n.id===note.id);const saved:Note={...old,...note,topicCode:allTopics.find(x=>x.topic.id===note.topicId)?.topic.code};return {...s,notes:old?s.notes.map(n=>n.id===note.id?saved:n):[saved,...s.notes]}}),[])
   const addResource=useCallback((resource:LearningResource)=>setState(s=>({...s,resources:[resource,...s.resources]})),[])
   const deleteResource=useCallback((resource:LearningResource)=>setState(s=>({...s,resources:s.resources.filter(r=>r.id!==resource.id)})),[])
@@ -553,29 +605,44 @@ export default function App(){
   }
   const autoPlanWeek=()=>{
     const existing=state.sessions.filter(x=>weekDays.includes(x.date)&&statusOf(x)!=='completed');
-    const already=new Set(state.sessions.map(x=>x.topicId||topicMap.get(x.topicCode||'')?.topic.id).filter(Boolean));
+    // A topic stays plannable until it is done: schedule the minutes its sessions
+    // do not cover yet, in sessions of at most 90 minutes.
+    const topicIdOf=(x:Session)=>x.topicId||topicMap.get(x.topicCode||'')?.topic.id
+    const booked=new Map<string,number>(),open=new Set<string>(),onDay=new Set<string>()
+    for(const x of state.sessions){const id=topicIdOf(x);if(!id)continue;booked.set(id,(booked.get(id)||0)+x.minutes);onDay.add(`${x.date}|${id}`);if(statusOf(x)!=='completed')open.add(id)}
+    const need=new Map<string,number>()
+    for(const x of allTopics){const rest=Math.round(x.topic.hours*60)-(booked.get(x.topic.id)||0);need.set(x.topic.id,open.has(x.topic.id)?Math.max(0,rest):Math.max(30,rest))}
     const trackOrder:TrackId[]=['fullstack','dsa','generative-ai','system-design','career'];
     const queues=new Map<TrackId,typeof allTopics>();
-    for(const id of trackOrder)queues.set(id,allTopics.filter(x=>x.trackId===id&&(state.profile.includeExt||!x.phase.extension)&&state.profile.activeTracks.includes(id)&&topicStatus(x.topic.code)!=='done'&&!already.has(x.topic.id)));
-    const cursors:Record<TrackId,number>={fullstack:0,dsa:0,'generative-ai':0,'system-design':0,career:0};
+    for(const id of trackOrder)queues.set(id,allTopics.filter(x=>x.trackId===id&&(state.profile.includeExt||!x.phase.extension)&&state.profile.activeTracks.includes(id)&&topicStatus(x.topic.code)!=='done'&&need.get(x.topic.id)!>0));
+    const nextFor=(id:TrackId,day:string)=>(queues.get(id)||[]).find(x=>need.get(x.topic.id)!>0&&!onDay.has(`${day}|${x.topic.id}`))
     const activeOrder=trackOrder.filter(id=>state.profile.activeTracks.includes(id)).sort((a,b)=>(state.profile.trackAllocation[b]||0)-(state.profile.trackAllocation[a]||0)||trackOrder.indexOf(a)-trackOrder.indexOf(b));
     const additions:Session[]=[];
     for(const day of weekDays){
       if(day<todayISO()||state.profile.restDays.includes(asDate(day).getDay()))continue;
       let remaining=Math.max(0,state.profile.dailyMinutes-existing.filter(x=>x.date===day).reduce((sum,x)=>sum+x.minutes,0));
-      const available=activeOrder.filter(id=>(queues.get(id)||[]).length>cursors[id]);
+      const available=activeOrder.filter(id=>nextFor(id,day));
       const weightSum=available.reduce((sum,id)=>sum+Math.max(1,state.profile.trackAllocation[id]||0),0)||available.length||1;
       const quotas=new Map<TrackId,number>(available.map(id=>[id,Math.max(30,Math.round(state.profile.dailyMinutes*Math.max(1,state.profile.trackAllocation[id]||0)/weightSum))]));
       const plannedToday:Session[]=[];
-      const addFrom=(id:TrackId,budget:number)=>{let left=Math.min(remaining,budget);while(left>=30&&cursors[id]<(queues.get(id)||[]).length){const x=queues.get(id)![cursors[id]++];const mins=Math.min(90,left,Math.max(30,Math.round(x.topic.hours*60)));const dayScheduled=[...existing.filter(e=>e.date===day),...plannedToday];const startTime=minutesToTime(Math.max(9*60,...dayScheduled.map(e=>timeToMinutes(e.startTime)+e.minutes+15)));plannedToday.push({id:uid(),title:`Study · ${x.topic.title}`,date:day,startTime,minutes:mins,topicCode:x.topic.code,topicId:x.topic.id,trackId:x.trackId,custom:false,done:false,status:'upcoming',createdAt:Date.now()});remaining-=mins;left-=mins}};
+      const addFrom=(id:TrackId,budget:number)=>{let left=Math.min(remaining,budget);let x=nextFor(id,day);while(left>=30&&x){const mins=Math.min(90,left,Math.max(30,need.get(x.topic.id)!));const dayScheduled=[...existing.filter(e=>e.date===day),...plannedToday];const startTime=minutesToTime(Math.max(9*60,...dayScheduled.map(e=>timeToMinutes(e.startTime)+e.minutes+15)));plannedToday.push({id:uid(),title:`Study · ${x.topic.title}`,date:day,startTime,minutes:mins,topicCode:x.topic.code,topicId:x.topic.id,trackId:x.trackId,custom:false,done:false,status:'upcoming',createdAt:Date.now()});need.set(x.topic.id,need.get(x.topic.id)!-mins);onDay.add(`${day}|${x.topic.id}`);remaining-=mins;left-=mins;x=nextFor(id,day)}};
       for(const id of available){if(remaining<30)break;addFrom(id,quotas.get(id)||30)}
-      for(const id of activeOrder){if(remaining<30)break;if(cursors[id]<(queues.get(id)||[]).length)addFrom(id,remaining)}
+      for(const id of activeOrder){if(remaining<30)break;if(nextFor(id,day))addFrom(id,remaining)}
       additions.push(...plannedToday);
     }
     if(!additions.length){const remainingTopics=Array.from(queues.values()).some(q=>q.length);toast.info(remainingTopics?'No study days left this week, or your days are already full.':'Your upcoming active-track topics are already planned.');return}
     setPendingAutoPlan(additions);setAutoPlanOpen(true)
   }
-  const confirmAutoPlan=()=>{const known=new Set(state.sessions.map(x=>x.topicId||topicMap.get(x.topicCode||'')?.topic.id).filter(Boolean));const additions=pendingAutoPlan.filter(x=>state.profile.activeTracks.includes(x.trackId||'fullstack')&&!known.has(x.topicId||'')&&topicStatus(x.topicCode||'')!=='done');if(!additions.length){setAutoPlanOpen(false);setPendingAutoPlan([]);toast.info('The preview is already covered by your latest plan. No sessions were added.');return}update(s=>{const current=new Set(s.sessions.map(x=>x.topicId||topicMap.get(x.topicCode||'')?.topic.id).filter(Boolean));const safe=additions.filter(x=>s.profile.activeTracks.includes(x.trackId||'fullstack')&&!current.has(x.topicId||'')&&s.topics[x.topicCode||'']!=='done');return {...s,sessions:[...s.sessions,...safe]}});setAutoPlanOpen(false);toast.success('Plan preview confirmed',{description:`Added ${additions.length} sessions. Existing and completed sessions were kept.`});setPendingAutoPlan([])}
+  const confirmAutoPlan=()=>{
+    // Drop anything the plan already covers since the preview was built.
+    const keyOf=(x:Session)=>`${x.date}|${x.topicId||topicMap.get(x.topicCode||'')?.topic.id}`
+    const taken=new Set(state.sessions.map(keyOf))
+    const additions=pendingAutoPlan.filter(x=>state.profile.activeTracks.includes(x.trackId||'fullstack')&&!taken.has(keyOf(x))&&topicStatus(x.topicCode||'')!=='done')
+    setAutoPlanOpen(false)
+    if(!additions.length){setPendingAutoPlan([]);toast.info('The preview is already covered by your latest plan. No sessions were added.');return}
+    update(s=>{const current=new Set(s.sessions.map(keyOf));return {...s,sessions:[...s.sessions,...additions.filter(x=>!current.has(keyOf(x)))]}})
+    toast.success('Plan preview confirmed',{description:`Added ${additions.length} session${additions.length===1?'':'s'}. Existing and completed sessions were kept.`})
+  }
   const changeTheme=(theme:'dark'|'light')=>update(s=>({...s,theme}))
   const exportData=()=>{const blob=new Blob([JSON.stringify({...state,appVersion:6},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`zero-job-ready-${todayISO()}.json`;a.click();URL.revokeObjectURL(a.href);toast.success('Backup downloaded')}
   const importData=(file?:File)=>{if(!file)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(String(r.result));if(!x.profile||!Array.isArray(x.sessions)||!Array.isArray(x.notes))throw new Error('Invalid backup');setImportPending(normalizeState(x))}catch{toast.error('Could not read that backup file')}};r.readAsText(file)}
