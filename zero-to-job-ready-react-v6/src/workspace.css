@@ -123,6 +123,9 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .topic-hub .hub-header p{font:var(--meta);color:var(--muted)}
 .topic-hub .hub-section-head{margin-bottom:16px;align-items:center}
 .topic-hub .hub-subtopic-list{gap:0}
+/* Tab content sits directly on the page: the section heading, status, and
+   divided list carry hierarchy without a panel box stacked under the tab bar. */
+.view-area .topic-hub .hub-panel{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
 /* Divided list rows: controls kept, card chrome gone; the first row starts
    clean under the heading and rows separate with a hairline only. */
 .topic-hub .hub-subtopic-list .hub-subtopic{background:none;border:0;border-radius:0;border-top:var(--edge);padding:12px 0;transition:background-color .15s ease}
@@ -602,8 +605,9 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 /* Matched to the Cancel outline: same11px radius as every other hub button. */
 .hub-note-actions .primary{min-height:38px;padding:0 16px;font-size:12px;border-radius:11px}
 
-/* §6 Settings — one unified main surface */
-.view-area .settings-sections{display:flex;flex-direction:column;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);overflow:hidden;grid-template-columns:none}
+/* §6 Settings — sections read as page regions: headings, spacing, and
+   hairline dividers carry the grouping (no wrapper card around the page). */
+.view-area .settings-sections{display:flex;flex-direction:column;gap:0;background:none;border:0;border-radius:0;box-shadow:none;grid-template-columns:none}
 .view-area .settings-sections .setting-panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:22px 24px;min-width:0;overflow:visible}
 .view-area .settings-sections .setting-panel+.setting-panel{border-top:1px solid var(--line)}
 .settings-sections .setting-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
@@ -770,3 +774,4 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
  .onboarding-date-grid{gap:8px}
  .launch-step .onboarding-date-grid .onboarding-label{gap:6px}
 }
+
