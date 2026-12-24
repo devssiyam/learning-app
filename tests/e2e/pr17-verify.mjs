@@ -399,9 +399,10 @@ console.log('PR17 C22–C24 — export/import backup')
     const exp = [...document.querySelectorAll('.backup-actions button')].find((b) => /Export JSON backup/.test(b.textContent))
     const imp = document.querySelector('.import-button')
     const er = exp?.getBoundingClientRect(); const ir = imp?.getBoundingClientRect()
-    return { exp: !!exp, imp: !!imp, sameH: er && ir ? Math.abs(er.height - ir.height) <= 1.5 : false, sameY: er && ir ? Math.abs(er.top - ir.top) <= 2 : false }
+    // PR25: preview stacks Export/Import as full-width rows — they must share width, height and left edge.
+    return { exp: !!exp, imp: !!imp, sameH: er && ir ? Math.abs(er.height - ir.height) <= 1.5 : false, sameW: er && ir ? Math.abs(er.width - ir.width) <= 2 : false, sameX: er && ir ? Math.abs(er.left - ir.left) <= 2 : false }
   })
-  ok(g22a.exp && g22a.imp && g22a.sameH && g22a.sameY, '#22 export/import controls present with consistent dimensions/alignment', g22a)
+  ok(g22a.exp && g22a.imp && g22a.sameH && g22a.sameW && g22a.sameX, '#22 export/import controls present with consistent dimensions/alignment', g22a)
   const dl = p.waitForEvent('download')
   await p.getByRole('button', { name: 'Export JSON backup' }).click()
   const download = await dl

@@ -26,7 +26,7 @@ body :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px so
 .first-launch-panel .welcome-copy p,.first-launch-panel .step-description{font-size:14px;color:var(--muted)}
 .first-launch-panel .welcome-choice{padding:14px 16px;background:var(--panel-2);border-color:var(--line)}
 .first-launch-panel .welcome-choice b{font-size:15px}.first-launch-panel .welcome-choice small{font-size:12px;color:var(--muted)}
-body :is(.welcome-choice.primary,.onboarding-next,.primary-button,.hub-actions .primary,.auth-submit,[data-slot=button][data-variant=default],.theme-choice [aria-pressed=true]){background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important;border-color:transparent!important;box-shadow:none!important;font-weight:650;border-radius:999px}
+body :is(.welcome-choice.primary,.onboarding-next,.primary-button,.hub-actions .primary,.auth-submit,[data-slot=button][data-variant=default]){background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important;border-color:transparent!important;box-shadow:none!important;font-weight:650;border-radius:999px}
 .first-launch-panel .welcome-choice.primary small{color:inherit;opacity:.8}
 body .mobile-nav button span{font-size:11px!important}body .mobile-nav button.active svg{filter:none}body .mobile-nav button.active:after{box-shadow:none}
 body .view-area{animation:none!important;padding:var(--pad) var(--pad) 40px!important}
