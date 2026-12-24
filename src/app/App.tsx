@@ -372,7 +372,6 @@ export default function App(){
   const homeWeekMinutes=currentWeekDays.map(day=>state.sessions.filter(s=>s.date===day&&statusOf(s)==='completed').reduce((n,s)=>n+(s.actualMinutes||s.minutes),0))
   const homeWeekMax=Math.max(1,...homeWeekMinutes)
   const fmtDur=(m:number)=>{const h=Math.floor(m/60),r=m%60;return h&&r?`${h} hr ${r} min`:h?`${h} hr`:`${r} min`}
-  const homeInitials=(state.profile.name||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'L'
   const weekStart=(()=>{const d=asDate(currentWeekStart);d.setDate(d.getDate()+planOffset*7);return isoDate(d)})()
   const weekDays=Array.from({length:7},(_,i)=>{const d=asDate(weekStart);d.setDate(d.getDate()+i);return isoDate(d)})
   const monthAnchor=(()=>{const d=asDate(todayISO());d.setDate(1);d.setMonth(d.getMonth()+planMonthOffset);return d})()
@@ -713,14 +712,13 @@ export default function App(){
         {route==='dashboard'&&<section className="page-stack home-screen">
           <div className="home-heading">
             <div className="home-greet">
-              <button type="button" className={`home-avatar${state.profile.photo?' has-photo':''}`} aria-label="Profile and settings" onClick={openSettings}>{state.profile.photo?<img src={state.profile.photo} alt=""/>:<span aria-hidden="true">{homeInitials}</span>}</button>
               <div><span className="eyebrow">{fmt(todayISO(),{weekday:'long',month:'short',day:'numeric'})}</span><h2>{firstName?`Hi, ${firstName}`:'Hi there'}</h2></div>
             </div>
             <Button variant="outline" className="home-add" aria-label="Add study session" onClick={()=>setTaskOpen(true)}>Add</Button>
           </div>
           <div className="home-layout">
             <div className="study-column">
-          <div className="main-track-card"><div className="track-heading"><span>Main Track</span><button className="track-browse" onClick={()=>{setTrackFilter('fullstack');setRoute('curriculum')}}>Syllabus <ArrowUpRight size={15}/></button></div><div className="track-hero"><h2>Full-Stack Development</h2><div className="main-track-numbers"><b>{Math.round(mainTrackStats.done/Math.max(1,mainTrackStats.total)*100)}<i>%</i></b></div><p className="track-done-line">{mainTrackStats.done} of {mainTrackStats.total} topics done</p><Progress className="track-progress" aria-label="Track completion" value={Math.round(mainTrackStats.done/Math.max(1,mainTrackStats.total)*100)}/></div><div className="track-today"><div className="track-today-head"><h3>Today’s topics</h3><button type="button" data-manage-side-tracks onClick={()=>setManageTracksOpen(true)}>Manage</button></div>{todayTopics.length?<ul className="track-today-list">{todayTopics.map(info=><li key={info.topic.id}>{info.topic.title}</li>)}</ul>:<p className="track-today-empty">No topics scheduled today.</p>}</div></div>
+          <div className="main-track-card"><div className="track-heading"><span>Main Track</span><button className="track-browse" onClick={()=>{setTrackFilter('fullstack');setRoute('curriculum')}}>Syllabus <ArrowUpRight size={15}/></button></div><div className="track-hero"><h2>Full-Stack Development</h2><div className="main-track-numbers"><b>{Math.round(mainTrackStats.done/Math.max(1,mainTrackStats.total)*100)}<i>%</i></b></div><p className="track-done-line">{mainTrackStats.done} of {mainTrackStats.total} topics done</p><Progress className="track-progress" aria-label="Track completion" value={Math.round(mainTrackStats.done/Math.max(1,mainTrackStats.total)*100)}/></div></div>
               <div className="week-chart" role="group" aria-label="Study minutes this week">{currentWeekDays.map((day,i)=>{const mins=homeWeekMinutes[i];const isToday=day===todayISO();return <div key={day} className={`week-day${isToday?' is-today':''}`} role="img" aria-label={`${fmt(day,{weekday:'long'})}: ${mins} minutes studied`}><div className="week-bar-track"><i style={{height:mins>0?`${Math.max(12,Math.round(mins/homeWeekMax*100))}%`:'0px'}}/></div><small>{fmt(day,{weekday:'short'})}</small></div>})}</div>
               {missedSessions.length>0&&<div className="behind-schedule-card"><span className="behind-mark"><Clock3 size={16}/></span><div><b>{missedSessions.length} session{missedSessions.length===1?' is':'s are'} behind schedule</b><small>Review and reschedule missed sessions.</small></div><button onClick={jumpToMissed}>Review <ArrowRight size={14}/></button></div>}
               <section className="study-summary"><h2>Activity</h2>
@@ -731,6 +729,7 @@ export default function App(){
                 {todaySessions.length?<ul className="today-plan-list">{todaySessions.map(s=>{const done=statusOf(s)==='completed';return <li key={s.id} className={`today-plan-row${done?' done':''}`}><span className="today-plan-check" aria-hidden="true">{done&&<Check size={13}/>}</span><span className="today-plan-copy"><b>{s.title}</b><small>{trackName(s.trackId)}</small></span><span className="today-plan-dur">{fmtDur(s.minutes)}</span></li>})}</ul>:<p className="today-plan-empty">No sessions planned for today.</p>}
               </div>
               <div className="track-next-milestone">{mainTrackStats.next?<Button size="action" aria-label={`Continue: ${mainTrackStats.next.topic.title}`} onClick={()=>openTopicHub(mainTrackStats.next!.topic.id,'dashboard')}><span>Continue learning</span></Button>:<b>Main Track complete</b>}</div>
+              <div className="track-today"><div className="track-today-head"><h3>Today’s topics</h3><button type="button" data-manage-side-tracks onClick={()=>setManageTracksOpen(true)}>Manage</button></div>{todayTopics.length?<ul className="track-today-list">{todayTopics.map(info=><li key={info.topic.id}>{info.topic.title}</li>)}</ul>:<p className="track-today-empty">No topics scheduled today.</p>}</div>
           </div>
             <div className="summary-column">
               <FocusCard running={focusRunning} seconds={focusLeft} toggle={()=>{if(focusLeft===0)setFocusLeft(FOCUS_DEFAULT_MIN*60);setFocusRunning(x=>!x)}} reset={resetTimer}/>

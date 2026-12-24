@@ -81,19 +81,12 @@ body .mobile-nav button.active span{font-weight:680;color:var(--ink)}
 body .mobile-nav button.active:after{display:none!important}
 
 /* ---------- 5. HOME ---------- */
-.home-screen{max-width:760px;margin-inline:auto;width:100%}
+.home-screen{max-width:760px;margin-inline:auto;width:100%;padding-inline:8px;padding-bottom:80px;gap:14px!important}
+.home-screen .study-column{gap:clamp(10px,1.4vw,16px);row-gap:10px!important}
 .home-screen .home-heading{align-items:center;gap:14px;margin-bottom:2px}
 .home-screen .home-greet{display:flex;align-items:center;gap:14px;min-width:0}
-.home-avatar{
-  width:54px!important;height:54px!important;border-radius:50%!important;border:0!important;
-  background:var(--accent)!important;color:#fff!important;
-  font-size:17px!important;font-weight:700!important;letter-spacing:.02em;flex:none;
-  display:grid;place-items:center;overflow:hidden;padding:0!important;
-}
-:root[data-theme=light] .home-avatar{background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important}
-.home-avatar img{width:100%;height:100%;object-fit:cover}
 .home-greet .eyebrow{font-size:11.5px;letter-spacing:.1em;font-weight:620;color:var(--soft);margin-bottom:3px}
-.view-area .home-heading h2{font-size:clamp(23px,4.6vw,27px);font-weight:660;letter-spacing:-.035em;line-height:1.12}
+.view-area .home-heading h2{font-size:clamp(25px,6vw,30px);font-weight:670;letter-spacing:-.035em;line-height:1.12}
 .home-screen .home-add{
   min-height:46px!important;padding:0 20px!important;border-radius:var(--r-pill)!important;
   background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--ink)!important;
@@ -106,24 +99,24 @@ body .mobile-nav button.active:after{display:none!important}
   box-shadow:none!important;
 }
 .home-screen .track-heading{display:none}
-.home-screen .track-hero{display:grid;justify-items:center;gap:6px;text-align:center;padding-top:10px}
+.home-screen .track-hero{display:grid;justify-items:center;gap:4px;text-align:center;padding-top:2px}
 .home-screen .track-hero h2{
   font-size:16px!important;font-weight:560!important;letter-spacing:0!important;
   color:var(--muted)!important;margin:0!important;text-align:center;
 }
 .main-track-card .main-track-numbers{justify-content:center;margin-top:2px}
 .main-track-card .main-track-numbers>b{
-  font-size:clamp(84px,23vw,128px)!important;font-weight:730!important;line-height:.98!important;
+  font-size:clamp(84px,21vw,120px)!important;font-weight:730!important;line-height:.98!important;
   letter-spacing:-.06em!important;color:var(--ink);
 }
 .main-track-card .main-track-numbers>i{font-size:.46em;font-style:normal;font-weight:640;letter-spacing:-.03em;margin-left:.04em}
-.main-track-card .track-done-line{font-size:15.5px;color:var(--muted);margin:6px 0 0;text-align:center}
+.main-track-card .track-done-line{font-size:15px;color:var(--muted);margin:4px 0 0;text-align:center}
 .home-screen .main-track-card .track-progress{display:none}
 
 /* Today's topics — a quiet panel under the hero. */
 .home-screen .track-today{
-  margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);
-  padding:18px 20px;display:grid;gap:12px;
+  margin-top:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);
+  padding:16px 18px;display:grid;gap:10px;
 }
 .home-screen .track-today-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .home-screen .track-today-head h3{
@@ -142,22 +135,22 @@ body .mobile-nav button.active:after{display:none!important}
 .home-screen .track-today-empty{margin:0;font-size:14.5px;color:var(--muted)}
 
 /* Week chart — gradient bars, baseline, emphasized today. */
-.week-chart{margin-top:6px;padding-top:4px}
+.week-chart{margin-top:0;padding-top:0}
 .week-chart .week-day{gap:8px}
 .week-chart .week-bar-track{
-  height:148px;border-bottom:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  height:84px;border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
   align-items:end;
 }
 .week-chart .week-bar-track i{
-  width:70%;max-width:34px;border-radius:7px 7px 3px 3px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff) 0%,color-mix(in srgb,var(--accent) 34%,var(--bg)) 100%);
+  width:82%;max-width:42px;border-radius:6px 6px 3px 3px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 64%,var(--panel)) 0%,color-mix(in srgb,var(--accent) 20%,var(--bg)) 100%);
   min-height:4px;
 }
 .week-chart .week-day.is-today .week-bar-track i{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 65%,#fff) 0%,color-mix(in srgb,var(--accent) 40%,var(--bg)) 100%);
-  box-shadow:inset 0 3px 0 color-mix(in srgb,var(--ink) 88%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 78%,#fff) 0%,color-mix(in srgb,var(--accent) 34%,var(--bg)) 100%);
+  box-shadow:inset 0 2px 0 color-mix(in srgb,var(--ink) 80%,transparent);
 }
-.week-chart .week-day small{font-size:13.5px;color:var(--muted);font-weight:520;letter-spacing:.01em}
+.week-chart .week-day small{font-size:13.5px;line-height:1.3;color:var(--muted);font-weight:520;letter-spacing:.01em}
 .week-chart .week-day.is-today small{color:var(--ink);font-weight:700}
 
 /* Activity stat cards — label over a large value. */
@@ -165,26 +158,26 @@ body .mobile-nav button.active:after{display:none!important}
 .study-summary h2{display:none}
 .study-summary .home-plan-metrics{gap:14px;padding:0;border:0;background:transparent}
 .study-summary .home-plan-metrics>div{
-  display:grid;gap:8px;align-content:start;padding:20px 22px;
+  display:grid;gap:4px;align-content:start;padding:12px 14px;
   border:1px solid var(--line)!important;border-left:1px solid var(--line)!important;
   border-radius:var(--r-card)!important;background:var(--panel)!important;
-  box-shadow:0 10px 30px -26px rgba(0,0,0,.4);
+  box-shadow:none!important;
 }
 .study-summary .home-plan-metrics span{
-  font-size:15px!important;color:var(--muted)!important;letter-spacing:0!important;
-  text-transform:none!important;font-weight:520;
+  font-size:12.5px!important;color:var(--muted)!important;letter-spacing:0!important;
+  text-transform:none!important;font-weight:560;white-space:nowrap;
 }
 .study-summary .home-plan-metrics b{
-  font-size:clamp(27px,5.4vw,33px)!important;font-weight:700!important;
+  font-size:clamp(26px,7.6vw,32px)!important;font-weight:700!important;
   letter-spacing:-.035em!important;color:var(--ink);line-height:1.05;
 }
 
 /* Today's plan — preview rows: circle check, title, track, duration. */
-.today-plan{gap:14px}
+.today-plan{gap:10px}
 .today-plan-head h3{font-size:21px!important;font-weight:670!important;letter-spacing:-.03em!important}
-.today-plan-list{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.today-plan-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .today-plan-row{
-  min-height:76px;padding:16px 20px;gap:16px;
+  min-height:64px;padding:10px 18px;gap:14px;
   border:1px solid var(--line)!important;border-radius:var(--r-card)!important;
   background:var(--panel)!important;
 }
@@ -194,19 +187,19 @@ body .mobile-nav button.active:after{display:none!important}
   display:grid;place-items:center;color:transparent;
 }
 .today-plan-row.done .today-plan-check{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--primary-foreground)!important}
-.today-plan-copy{display:grid;gap:3px;min-width:0}
-.today-plan-copy b{font-size:17px!important;font-weight:640!important;letter-spacing:-.02em!important}
-.today-plan-copy small{font-size:14px!important;color:var(--muted)!important}
+.today-plan-copy{display:grid;gap:2px;min-width:0}
+.today-plan-copy b{font-size:17px!important;font-weight:640!important;letter-spacing:-.02em!important;line-height:1.25}
+.today-plan-copy small{font-size:14px!important;color:var(--muted)!important;line-height:1.3}
 .today-plan-dur{font-size:15px!important;color:var(--muted)!important;font-weight:540;margin-left:auto}
 .today-plan-empty{margin:0;padding:18px 20px;border:1px dashed var(--line-strong);border-radius:var(--r-card);color:var(--muted);font-size:15px}
 
 /* Continue learning — the one full-width pill of the screen. */
-.track-next-milestone{margin-top:4px}
+.track-next-milestone{margin-top:0}
 .study-column>.track-next-milestone button{
-  width:100%;min-height:62px!important;border-radius:var(--r-pill)!important;
+  width:100%;min-height:54px!important;border-radius:var(--r-pill)!important;
   background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important;
-  border:0!important;font-size:17px!important;font-weight:660!important;letter-spacing:-.015em!important;
-  justify-content:center;gap:10px;box-shadow:0 16px 36px -22px rgba(0,0,0,.6);
+  border:0!important;font-size:16.5px!important;font-weight:660!important;letter-spacing:-.015em!important;
+  justify-content:center;gap:10px;box-shadow:0 12px 28px -22px rgba(0,0,0,.5);
 }
 .study-column>.track-next-milestone button span{font:inherit;color:inherit}
 .study-column>.track-next-milestone>b{font-size:16px;text-align:center;padding:14px}
@@ -229,23 +222,32 @@ body .focus-controls button{flex:1;min-height:48px!important;height:auto!importa
 }
 .behind-schedule-card button{border-radius:var(--r-pill)!important;min-height:40px;padding:0 16px;font-weight:640}
 
+@media(max-width:859px){
+  .home-screen .track-today{order:7}
+  .home-screen .focus-panel{order:8}
+}
+
+@media(max-width:380px){
+  .study-summary .home-plan-metrics span{white-space:normal}
+}
+
 /* ---------- 6. SETTINGS ---------- */
 /* PR25 scoped many rules under .settings-page — this block reuses that scope
    (same specificity, later file) so the reference layout wins cleanly. */
-.settings-page{max-width:660px;margin-inline:auto;width:100%;gap:26px}
+.settings-page{max-width:660px;margin-inline:auto;width:100%;gap:24px}
 .settings-page .settings-profile{
-  display:flex;align-items:center;gap:20px;
-  background:color-mix(in srgb,var(--accent) 7%,var(--panel))!important;
+  display:flex;align-items:center;gap:18px;
+  background:color-mix(in srgb,var(--accent) 5%,var(--panel))!important;
   border:1px solid var(--line)!important;border-radius:28px!important;
-  padding:24px 26px!important;box-shadow:none!important;
+  padding:18px 22px!important;box-shadow:none!important;
 }
 .settings-page .settings-profile .profile-avatar{
-  width:84px!important;height:84px!important;border-radius:50%!important;flex:none;
+  width:76px!important;height:76px!important;border-radius:50%!important;flex:none;
   background:var(--accent)!important;color:#fff!important;border:0!important;
   display:grid;place-items:center;overflow:hidden;padding:0!important;
 }
 :root[data-theme=light] .settings-page .settings-profile .profile-avatar{background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important}
-.settings-page .settings-profile .profile-avatar svg{width:34px!important;height:34px!important;opacity:.9}
+.settings-page .settings-profile .profile-avatar svg{width:30px!important;height:30px!important;opacity:.9}
 .settings-page .settings-profile .profile-avatar img{width:100%;height:100%;object-fit:cover}
 .settings-page .settings-profile .profile-identity{flex:1;min-width:0;display:grid;gap:4px}
 .settings-page .settings-profile .profile-identity h2{
@@ -260,20 +262,19 @@ body .focus-controls button{flex:1;min-height:48px!important;height:auto!importa
 .settings-page .settings-profile .profile-edit:hover{background:var(--glass-white);color:var(--ink)}
 .settings-page .settings-profile .field-error{flex-basis:100%}
 
-.settings-sections{gap:26px}
-.settings-page .setting-panel[data-group]::before{
-  content:attr(data-group)!important;display:block;
-  font:670 19px/1.25 var(--display)!important;letter-spacing:-.02em!important;
-  color:var(--ink)!important;margin:10px 0 14px!important;
-}
+.settings-sections{gap:0}
 .settings-page .setting-panel{
-  background:var(--panel)!important;border:1px solid var(--line)!important;
-  border-radius:var(--r-card)!important;padding:6px 22px!important;
-  box-shadow:0 14px 34px -28px rgba(0,0,0,.4)!important;display:grid;align-content:start;
+  background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;
+  padding:16px 2px 8px!important;display:grid;align-content:start;
+}
+.settings-page .setting-panel+.setting-panel{
+  border-top:1px solid var(--line)!important;
+  padding-top:18px!important;margin-top:6px!important;
 }
 .settings-page .setting-head{
-  display:flex;align-items:center;flex-wrap:wrap;gap:15px;min-height:var(--row-h)!important;
-  padding:12px 0;border:0!important;background:transparent!important;margin-bottom:4px!important;
+  display:flex;align-items:center;flex-wrap:wrap;gap:14px;min-height:58px!important;
+  padding:8px 0;border:0!important;background:transparent!important;margin-bottom:2px!important;
 }
 .settings-page .setting-head .setting-icon{
   width:34px!important;height:34px!important;border-radius:11px!important;flex:none;
@@ -302,8 +303,8 @@ body .focus-controls button{flex:1;min-height:48px!important;height:auto!importa
 
 /* Link + action rows inside panels (flat dividers, like the reference). */
 .settings-page .settings-link-row{
-  display:flex;align-items:center;gap:12px;min-height:58px!important;
-  border:0!important;border-top:1px solid var(--line)!important;
+  display:flex;align-items:center;gap:12px;min-height:56px!important;
+  border:0!important;
   background:transparent!important;border-radius:0!important;padding:8px 0!important;margin:0!important;
   font-size:16.5px!important;font-weight:620!important;letter-spacing:-.015em;color:var(--ink);
   width:100%;
@@ -312,15 +313,14 @@ body .focus-controls button{flex:1;min-height:48px!important;height:auto!importa
 .settings-page .settings-link-row b,.settings-page .settings-link-row span b{font-size:16.5px!important;font-weight:620!important;letter-spacing:-.015em!important}
 .settings-page .settings-link-row svg{color:var(--muted);flex:none}
 .settings-page .settings-link-row:hover{background:transparent!important;color:var(--accent);border-top-color:var(--line)!important}
-.settings-page .backup-actions{display:grid;gap:0;padding:4px 0 14px}
+.settings-page .backup-actions{display:grid;gap:4px;padding:2px 0 12px}
 .settings-page .backup-actions button,.settings-page .import-button{
-  display:flex;align-items:center;gap:12px;min-height:56px!important;width:100%;
-  border:0!important;border-top:1px solid var(--line)!important;background:transparent!important;
+  display:flex;align-items:center;gap:12px;min-height:54px!important;width:100%;
+  border:0!important;background:transparent!important;
   border-radius:0!important;padding:8px 0!important;margin:0!important;
   font-size:16.5px!important;font-weight:620!important;letter-spacing:-.015em;color:var(--ink);
   cursor:pointer;text-align:left;justify-content:flex-start;white-space:normal;
 }
-.settings-page .backup-actions button:first-child,.settings-page .backup-actions .import-button:first-child{border-top:0!important}
 .settings-page .backup-actions button:hover,.settings-page .import-button:hover{background:transparent!important;color:var(--accent)}
 .settings-page .backup-actions .row-chevron,.settings-page .import-button .row-chevron{margin-left:auto;color:var(--muted);flex:none}
 .settings-page .backup-actions button svg:first-child,.settings-page .import-button svg:first-child{color:var(--muted);flex:none}
@@ -341,12 +341,11 @@ body .focus-controls button{flex:1;min-height:48px!important;height:auto!importa
 .settings-page .danger-outline:hover{background:color-mix(in srgb,var(--destructive) 10%,transparent)!important}
 
 /* About + feedback rows. */
-.settings-page .about-rows{display:grid;padding:2px 0 16px}
+.settings-page .about-rows{display:grid;gap:4px;padding:2px 0 14px}
 .settings-page .about-rows>div{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
-  min-height:56px;border-top:1px solid var(--line);padding:8px 0!important;
+  min-height:52px;padding:6px 0!important;
 }
-.settings-page .about-rows>div:first-child{border-top:0}
 .settings-page .about-rows b{font-size:16px!important;font-weight:620!important;letter-spacing:-.015em!important}
 .settings-page .about-rows small{font-size:14.5px!important;color:var(--muted)!important;text-align:right}
 .settings-page .about-feedback{padding:6px 0 16px}
@@ -806,8 +805,8 @@ body .first-launch-panel .complete-cta{min-height:60px!important;padding:0 40px!
   body .mobile-nav{left:10px;right:10px;bottom:10px;height:64px}
   body .mobile-nav button.active svg{width:42px!important;height:42px!important;padding:11px}
   .home-screen .track-today{padding:16px 16px}
-  .today-plan-row{padding:14px 16px;gap:12px}
-  .study-summary .home-plan-metrics>div{padding:18px 18px}
+  .today-plan-row{padding:10px 16px;gap:12px}
+  .study-summary .home-plan-metrics>div{padding:12px 14px}
   .focus-time{font-size:40px!important}
   .topbar.topbar-settings{min-height:104px}
   .plan-track-group{padding:4px 14px}
