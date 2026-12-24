@@ -339,6 +339,7 @@ console.log('PR16 C6 — Curriculum Progress heading cleanup + phase content int
       pillCount: section?.querySelectorAll('.quiet-pill').length ?? -1,
       heading: section?.querySelector('h2')?.textContent ?? null,
       rowTexts: rows.map((r) => r.innerText.replace(/\n/g, ' | ')),
+      badges: rows.map((r) => r.querySelector('.phase-number')?.textContent ?? null),
       counts: rows.map((r) => r.querySelector('.phase-meter-wrap > span')?.textContent),
       widths: rows.map((r) => r.querySelector('.phase-meter i')?.style.width),
       meters: rows.length ? rows.every((r) => r.querySelector('.phase-meter')) : false,
@@ -357,7 +358,7 @@ console.log('PR16 C6 — Curriculum Progress heading cleanup + phase content int
     const wantCount = `${done}/${total}`
     const hasMeta = new RegExp(`Weeks ${phase.weeks[0]}–${phase.weeks[1]} · ${phase.hours} hours`).test(c.rowTexts[i] || '')
     const hasName = (c.rowTexts[i] || '').includes(phase.name)
-    const hasNum = (c.rowTexts[i] || '').includes(String(phase.num).padStart(2, '0'))
+    const hasNum = c.badges?.[i] === String(phase.num) // round-6 spec: simple unpadded number
     if (!(hasMeta && hasName && hasNum && c.counts[i] === wantCount)) {
       rowsOk = false
       bad.push({ phase: phase.name, got: c.rowTexts[i], count: c.counts[i], wantCount })
