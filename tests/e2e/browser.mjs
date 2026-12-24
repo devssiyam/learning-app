@@ -80,7 +80,7 @@ try {
         console.log(name, 'onboarded')
         if (name != 'Log in') {
           await p.evaluate(() => localStorage.clear())
-          await p.reload()
+          await goto()
           await p.waitForSelector('.launch-welcome')
         }
       }
@@ -147,7 +147,7 @@ try {
       await text('Download PDF')
       assert(pdf.equals(fs.readFileSync(await (await dl).path())))
       await esc()
-      await p.reload()
+      await goto()
       await click('.track-next-milestone button')
       await click('[role=tab]:has-text("Resources")')
       await click('.resource-view-switch button:has-text("PDFs & Links")')
@@ -205,7 +205,7 @@ try {
       await text('Reset All')
       await click('.danger-confirm')
       await p.waitForSelector('.launch-welcome')
-      await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+      await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
       await click('.profile-trigger')
       await p.waitForSelector('.settings-page')
       await p
@@ -234,7 +234,7 @@ try {
   await run('plan', async ({ p, click, text, esc, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     await click('.home-add')
     await esc()
     await p.waitForTimeout(200)
@@ -350,14 +350,14 @@ try {
         localStorage.removeItem('zero-job-ready-react-v1')
         localStorage.removeItem('zero-job-ready-onboarding-draft-v1')
       })
-      await p.reload()
+      await goto()
       await p.waitForSelector('.launch-welcome')
     }
   })
   await run('history', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     await nav(3)
     await click('.notes-empty button')
     await p.fill('.shared-note-title', 'Protocol')
@@ -380,14 +380,14 @@ try {
     await p.waitForTimeout(250)
     assert((await state()).sessions.some((s) => s.done))
     await p.clock.fastForward(4 * 86400000)
-    await p.reload()
+    await goto()
     await nav(4)
     assert.match(
       await p.locator('.finish-forecast').innerText(),
       /\w{3} \d{1,2}, \d{4}/,
     )
     await p.clock.fastForward(2 * 86400000)
-    await p.reload()
+    await goto()
     await nav(1)
     assert.equal(
       await p
@@ -399,7 +399,7 @@ try {
   await run('view', async ({ p, click, text, esc, nav, goto, shot, state }) => {
     await goto()
     await shot('welcome')
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     await p.waitForTimeout(2600)
     const check = async (n) => {
       let w = p.viewportSize().width
@@ -472,7 +472,7 @@ try {
     const wait = () => p.waitForTimeout(400)
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     // Two non-overlapping missed sessions on Thursday 2026-12-10 (90 + 90 = 180 min,
     // exactly the default 180-min daily availability).
     await click('.home-add')
@@ -547,7 +547,7 @@ try {
   await run('engine-week', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     // One session in the following week (Mon 2026-12-21).
     await click('.home-add')
     await p.fill('#sessionTitle', 'Next week block')
@@ -574,7 +574,7 @@ try {
       // still start on the preceding Monday and include today.
       await p.clock.install({ time: new Date('2026-12-20T06:00:00Z') })
       await goto()
-      await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+      await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
       await nav(1)
       const strip = await p.locator('.day-strip button').allInnerTexts()
       assert.equal(strip.length, 7)
@@ -592,7 +592,7 @@ try {
   await run('engine-timer', async ({ p, click, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     const clock = () => p.locator('.focus-time').innerText()
     // Elapsed time is deadline-based: 60s in, 44:00 remains.
     await click('.focus-controls button')
@@ -632,7 +632,7 @@ try {
     await click('.focus-controls button')
     await p.clock.fastForward(30_000)
     await p.waitForTimeout(250)
-    await p.reload()
+    await goto()
     await p.waitForTimeout(300)
     assert.equal(await clock(), '45:00', 'active timer resets on reload')
     assert.equal(
@@ -645,7 +645,7 @@ try {
   await run('engine-persistence', async ({ p, click, text, nav, goto, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     const createdAt = Date.UTC(2026, 11, 5, 12, 0, 0)
     const backup = {
       onboardingComplete: true,
@@ -942,7 +942,7 @@ try {
     await p.waitForTimeout(200)
     assert(await p.locator('.mobile-nav button').nth(2).evaluate((el) => el.classList.contains('active')), 'active state survives the settings round-trip')
     // Refresh: active state always matches the loaded route.
-    await p.reload()
+    await goto()
     await p.waitForTimeout(500)
     assert(await p.locator('.mobile-nav button').nth(0).evaluate((el) => el.classList.contains('active')), 'refresh lands on Home with Home active')
     assert.equal(await p.$eval('.mobile-nav-pill', (el) => getComputedStyle(el).transform), 'matrix(1, 0, 0, 1, 0, 0)')
@@ -1062,7 +1062,7 @@ try {
     const subKeys = Object.keys(st.reviewNeeded).filter((k) => k.includes(':subtopic:'))
     assert.equal(subKeys.length, 1, 'subtopic review marker stored')
     // Self-assessment survives a refresh; backup export keeps it (state is on the AppState).
-    await p.reload()
+    await goto()
     await p.waitForTimeout(500)
     st = await state()
     assert.equal(st.confidence[topicId], 'understood', 'confidence persists across refresh')
@@ -1111,7 +1111,7 @@ try {
   })
   await run('home-refine', async ({ p, click, esc, goto, shot }) => {
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     // Global header is part of the page: no divider, no background, not fixed.
     const head = await p.locator('.topbar').evaluate((el) => {
       const s = getComputedStyle(el)
@@ -1142,7 +1142,7 @@ try {
       s.profile.name = 'Siyam Rahman'
       localStorage.setItem(k, JSON.stringify(s))
     })
-    await p.reload()
+    await goto()
     await p.waitForTimeout(250)
     assert.equal((await p.locator('.home-heading h2').innerText()).trim(), 'Hi, Siyam')
     await p.evaluate(() => {
@@ -1151,7 +1151,7 @@ try {
       s.profile.name = ''
       localStorage.setItem(k, JSON.stringify(s))
     })
-    await p.reload()
+    await goto()
     await p.waitForTimeout(250)
     assert.equal((await p.locator('.home-heading h2').innerText()).trim(), 'Hi there')
     // Add action: text only, original location, original behavior.
@@ -1186,7 +1186,7 @@ try {
   })
   await run('side-manage', async ({ p, click, esc, goto, shot, state }) => {
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     const SIDE_IDS = ['dsa', 'generative-ai', 'system-design', 'career']
     const visible = async () => {
       await click('[data-manage-side-tracks]')
@@ -1244,7 +1244,7 @@ try {
     await p.waitForTimeout(250)
     assert.equal(await p.locator('.manage-tracks-dialog').count(), 0, 'Escape closes the overlay')
     assert.deepEqual(await visible(), ['dsa', 'generative-ai'], 'visibility follows the switches')
-    await p.reload()
+    await goto()
     await p.waitForTimeout(250)
     assert.deepEqual(await visible(), ['dsa', 'generative-ai'], 'visibility persists across reload')
     const after = await state()
@@ -1263,7 +1263,7 @@ try {
   await run('focus-ui', async ({ p, click, goto, shot }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     const order = await p
       .locator('.focus-panel')
       .evaluate((el) => [...el.children].map((c) => c.className.split(' ')[0]))
@@ -1309,7 +1309,7 @@ try {
   await run('pr8-plan', async ({ p, click, text, nav, goto, shot }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     // Seed: session today, unfinished past session (overdue), completed past session.
     await click('.home-add')
     await p.fill('#sessionTitle', 'Hierarchy check')
@@ -1395,7 +1395,7 @@ try {
   })
   await run('pr8-hub', async ({ p, click, text, esc, nav, goto, shot }) => {
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     await nav(0)
     await click('.track-next-milestone button')
     await p.waitForSelector('.topic-hub')
@@ -1478,7 +1478,7 @@ try {
   })
   await run('pr8-search', async ({ p, click, nav, goto }) => {
     await goto()
-    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await p.reload(); await p.waitForSelector('.home-screen')
+    await p.evaluate(() => localStorage.setItem('zero-job-ready-react-v1', '{}')); await goto(); await p.waitForSelector('.home-screen')
     // Shared curriculum search: one leading icon inside the field, text starts after it.
     await nav(2)
     await p.waitForSelector('.curr-search input')

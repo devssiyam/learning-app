@@ -44,10 +44,10 @@ await scan('home')
 await nav('Plan'); await scan('plan')
 // plan empty
 await p.evaluate(b => localStorage.setItem('zero-job-ready-react-v1', JSON.stringify({ ...b, sessions: [] })), BASE)
-await p.reload(); await p.waitForSelector('.home-screen'); await nav('Plan'); await scan('plan-empty')
+await p.goto(URL); await p.waitForSelector('.home-screen'); await nav('Plan'); await scan('plan-empty')
 // restore
 await p.evaluate(b => localStorage.setItem('zero-job-ready-react-v1', JSON.stringify(b)), BASE)
-await p.reload(); await p.waitForSelector('.home-screen')
+await p.goto(URL); await p.waitForSelector('.home-screen')
 // topic hub: overview + resources + notes
 await p.click('.track-next-milestone button'); await p.waitForSelector('.topic-hub')
 await scan('hub-overview')
