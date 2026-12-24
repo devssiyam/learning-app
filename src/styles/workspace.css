@@ -843,8 +843,6 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 /* Appearance value sits beside its segmented control. */
 .settings-page .theme-choice{margin-left:8px}
 @media(max-width:400px){.settings-page .setting-value{display:none}.settings-page .theme-choice{padding:3px;gap:3px}.settings-page .theme-choice button{width:30px;height:30px;min-height:30px}}
-/* Settings screen title matches the preview's large centered heading. */
-body .topbar.topbar-settings .page-name h1{font-size:clamp(30px,3.4vw,42px);font-weight:650;letter-spacing:-.035em}
 /* Data rows are flat like the preview (icon + label + chevron). */
 .settings-page .backup-actions button,.settings-page .import-button{background:transparent;border-color:transparent;padding:0 6px;min-height:48px}
 .settings-page .backup-actions button:hover,.settings-page .import-button:hover{background:var(--panel-2)}
