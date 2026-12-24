@@ -188,7 +188,7 @@ body .shared-note-fields .note-textarea[data-slot=textarea]{min-height:clamp(160
 .analytics .progress-heading{flex-direction:row;gap:8px;min-height:40px}
 .analytics .progress-heading .quiet-pill{min-height:36px;font:var(--meta)}
 .topic-hub .hub-overview{grid-template-columns:minmax(0,1fr)}
-.topic-hub .hub-subtopic .hub-review{min-height:36px;font:var(--meta)}
+.topic-hub .hub-subtopic .hub-review{min-height:44px;font:var(--meta)}
 .topic-hub .hub-actions{display:flex;flex-wrap:wrap;gap:8px}
 .topic-hub .hub-actions button{flex:1 1 auto;white-space:normal}
 .view-area .hub-resource{background:none;box-shadow:none;border:0;border-bottom:var(--edge);border-radius:0;padding:12px 0}
@@ -920,3 +920,22 @@ body .month-day.selected.overdue b{color:inherit}
 :root[data-theme="light"] .month-day{background:var(--panel-2);border-color:var(--line);color:var(--muted)}
 :root[data-theme="light"] body .month-day.selected{background:var(--btn-primary);border-color:transparent;color:var(--btn-primary-fg);box-shadow:none}
 :root[data-theme="light"] body .month-day.selected b{color:inherit}
+
+/* ===== PR25 step 5 — Syllabus + Topic hub ===== */
+/* Phase accordion cards get the navy panel surface and 18px radius. */
+.phase-accordion-item{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.phase-number{border-radius:999px}
+.hours-badge{border-radius:999px;background:var(--panel-2)}
+/* Modules are sections inside the phase card split by hairlines — not nested cards. */
+.module-card{background:transparent;border-radius:0}
+.module-build{border-radius:14px}
+/* Topic hub tabs: pill segmented control, filled primary for the active tab. */
+.topic-hub .tabs-list{border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
+.topic-hub [role=tab]{border-radius:999px;color:var(--muted);min-height:40px}
+.topic-hub [role=tab][data-state=active]{background:var(--btn-primary);color:var(--btn-primary-fg);box-shadow:none}
+.topic-hub [role=tab]:hover:not([data-state=active]){color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+/* Hub secondary actions become pills. */
+.hub-back{border-radius:999px}
+.hub-review{border-radius:999px;min-height:40px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink)}
+.hub-review:hover{background:var(--elevated)}
+.hub-assess-chips button{border-radius:999px}

@@ -85,9 +85,9 @@ body [data-slot=checkbox][data-state=checked],body .hub-subtopic-check[aria-pres
 body [data-slot=progress]{background:var(--elevated);height:5px;border-radius:8px;overflow:hidden}
 body [data-slot=progress-indicator]{background:var(--primary);height:100%;transition:transform .24s ease}
 body [data-slot=skeleton]{background:var(--elevated);border-radius:10px}
-body .hub-tabs[data-slot=tabs-list]{width:100%;height:auto;padding:4px;background:var(--panel-2);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:15px}
-body .hub-tabs button[data-slot=tabs-trigger]{min-height:40px;min-width:0;padding:4px;gap:5px;font-size:13px;color:var(--muted);border-radius:11px}
-body .hub-tabs button[data-state=active]{background:var(--elevated)!important;color:var(--ink)!important;border-color:var(--line)!important}
+body .hub-tabs[data-slot=tabs-list]{width:100%;height:auto;padding:4px;background:var(--panel-2);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:999px}
+body .hub-tabs button[data-slot=tabs-trigger]{min-height:40px;min-width:0;padding:4px;gap:5px;font-size:13px;color:var(--muted);border-radius:999px}
+body .hub-tabs button[data-state=active]{background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important;border-color:transparent!important}
 body .topic-hub [data-slot=tabs-content]{min-width:0;margin-top:8px}
 body .topic-hub [data-slot=tabs-content][hidden]{display:none}
 body .first-launch-panel .welcome-choice{white-space:normal;justify-content:space-between;height:auto;text-align:left}
