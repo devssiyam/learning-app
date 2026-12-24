@@ -550,6 +550,11 @@ console.log('== FX-010 dialog opacity ==')
     const p = await newPage(s => { s.theme = theme })
     await p.waitForSelector('.home-screen')
     await nav(p, 'Plan')
+    // Plan from next week: late in the current week (e.g. Friday before a rest-day
+    // Saturday) there may be no plannable day left, and Auto-plan then toasts
+    // instead of opening the preview dialog.
+    await p.locator('[aria-label="Next week"]').click()
+    await p.waitForTimeout(300)
     await p.click('button:has-text("Auto-plan"):visible')
     await p.waitForTimeout(500)
     const auto = await p.evaluate(() => {
