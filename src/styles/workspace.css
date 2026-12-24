@@ -958,3 +958,9 @@ body .month-day.selected.overdue b{color:inherit}
 /* Quiet pills use the navy panel surface instead of the legacy cream tint. */
 .quiet-pill{background:var(--panel-2)}
 .quiet-pill:hover{background:var(--elevated)}
+
+/* ===== PR25 step 7 — Welcome + launch ===== */
+/* Welcome actions: both pills — filled primary, secondary as card + thin border. */
+.launch-welcome .welcome-actions button{border-radius:999px;min-height:48px}
+.launch-welcome .welcome-actions button + button{background:var(--panel-2);border:1px solid var(--line);color:var(--ink)}
+.launch-welcome .welcome-actions button + button:hover{background:var(--elevated);border-color:var(--line-strong)}
