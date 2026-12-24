@@ -282,6 +282,14 @@ body .focus-controls button{flex:1;min-height:48px!important;height:auto!importa
   border-top:1px solid var(--line)!important;
   padding-top:18px!important;margin-top:6px!important;
 }
+/* Round-4 correction: Appearance is separated from its neighbours by balanced
+   vertical spacing only — no decorative hairline immediately above or below it. */
+.settings-page .setting-panel.appearance-panel{
+  border-top:0!important;padding-top:16px!important;
+}
+.settings-page .setting-panel.appearance-panel+.setting-panel{
+  border-top:0!important;padding-top:16px!important;
+}
 .settings-page .setting-head{
   display:flex;align-items:center;flex-wrap:wrap;gap:14px;min-height:58px!important;
   padding:8px 0;border:0!important;background:transparent!important;margin-bottom:2px!important;
