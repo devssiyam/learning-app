@@ -80,9 +80,10 @@ console.log('== home (dates, topic list, activity, focus) ==')
   ok(await p.locator('.track-next-milestone button').count() === 1, 'Continue action kept')
   ok(await p.locator('.study-summary .home-plan-metrics > div').count() === 2, 'Activity keeps both metrics')
   const metricStyle = await p.locator('.study-summary .home-plan-metrics > div').first().evaluate((el) => ({
-    border: getComputedStyle(el).borderTopWidth, bg: getComputedStyle(el).backgroundColor,
+    border: getComputedStyle(el).borderTopWidth, bg: getComputedStyle(el).backgroundColor, radius: getComputedStyle(el).borderTopLeftRadius,
   }))
-  ok(metricStyle.border === '0px' && metricStyle.bg === 'rgba(0, 0, 0, 0)', 'Activity metrics no longer boxed', JSON.stringify(metricStyle))
+  // PR25: approved preview shows Activity metrics as two stat cards (design update, not behaviour).
+  ok(metricStyle.border === '1px' && metricStyle.bg !== 'rgba(0, 0, 0, 0)' && metricStyle.radius !== '0px', 'Activity metrics presented as stat cards (PR25)', JSON.stringify(metricStyle))
   const focus = (await p.locator('.focus-time').innerText()).replace(/\s/g, '')
   ok(focus === '45:00', `focus default is 45:00 (${focus})`)
   // completion records 45 minutes

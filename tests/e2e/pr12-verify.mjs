@@ -106,7 +106,8 @@ console.log('== main track card ==')
   ok(await p.locator('.schedule-state').count() === 0, 'status badge removed')
   const card = await p.locator('.main-track-card').innerText()
   ok(!/On track|On Track|Behind Schedule|Not enough data/.test(card), 'no status badge text', card.replace(/\n/g, ' | '))
-  ok(/\d+\s*\/\s*\d+ topics/.test(card), 'actual topic count kept', card.replace(/\n/g, ' | '))
+  // PR25 hero copy: "N of M topics done" (was "N / M topics") — still the real counts.
+  ok(/\d+\s*\/\s*\d+ topics|\d+ of \d+ topics done/.test(card), 'actual topic count kept', card.replace(/\n/g, ' | '))
   await p.close()
 }
 

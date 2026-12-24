@@ -848,7 +848,7 @@ try {
     // The profile icon opens a dedicated screen — never a dropdown or popover.
     await click('.profile-trigger')
     await p.waitForSelector('.settings-page')
-    assert.equal(await p.locator('.page-name h1').textContent(), 'Profile')
+    assert.equal(await p.locator('.page-name h1').textContent(), 'Settings')
     assert.equal(await p.locator('.profile-menu').count(), 0, 'profile dropdown must be gone')
     // Every supported settings group exists exactly where the app implements it.
     for (const heading of ['Account', 'Appearance', 'Data & Storage', 'Danger Zone', 'About']) {
@@ -993,8 +993,8 @@ try {
     await click('.profile-trigger')
     await p.waitForSelector('.settings-page')
     let m = await measure()
-    assert(Math.abs(m.delta) < 1, 'mobile Profile title off-center')
-    assert.equal(m.title, 'Profile')
+    assert(Math.abs(m.delta) < 1, 'mobile Settings title off-center')
+    assert.equal(m.title, 'Settings')
     await click('.top-back')
     // Desktop: same three-region header with unequal side controls.
     await p.setViewportSize({ width: 1280, height: 800 })
