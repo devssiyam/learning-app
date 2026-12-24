@@ -730,7 +730,7 @@ export default function App(){
                 <div className="today-plan-head"><h3>Today’s plan</h3></div>
                 {todaySessions.length?<ul className="today-plan-list">{todaySessions.map(s=>{const done=statusOf(s)==='completed';return <li key={s.id} className={`today-plan-row${done?' done':''}`}><span className="today-plan-check" aria-hidden="true">{done&&<Check size={13}/>}</span><span className="today-plan-copy"><b>{s.title}</b><small>{trackName(s.trackId)}</small></span><span className="today-plan-dur">{fmtDur(s.minutes)}</span></li>})}</ul>:<p className="today-plan-empty">No sessions planned for today.</p>}
               </div>
-              <div className="track-next-milestone">{mainTrackStats.next?<Button size="action" onClick={()=>openTopicHub(mainTrackStats.next!.topic.id,'dashboard')}><span>Continue: {mainTrackStats.next.topic.title}</span><ArrowRight size={17}/></Button>:<b>Main Track complete</b>}</div>
+              <div className="track-next-milestone">{mainTrackStats.next?<Button size="action" aria-label={`Continue: ${mainTrackStats.next.topic.title}`} onClick={()=>openTopicHub(mainTrackStats.next!.topic.id,'dashboard')}><span>Continue learning</span></Button>:<b>Main Track complete</b>}</div>
           </div>
             <div className="summary-column">
               <FocusCard running={focusRunning} seconds={focusLeft} toggle={()=>{if(focusLeft===0)setFocusLeft(FOCUS_DEFAULT_MIN*60);setFocusRunning(x=>!x)}} reset={resetTimer}/>

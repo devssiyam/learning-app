@@ -290,7 +290,9 @@ console.log('== settings + avatar ==')
   const panel = await p.locator('.settings-sections > .setting-panel').first().evaluate((el) => {
     const s = getComputedStyle(el); return { bg: s.backgroundColor, bw: s.borderTopWidth, radius: s.borderTopLeftRadius }
   })
-  ok(panel.bg === 'rgba(0, 0, 0, 0)' && panel.radius === '0px', 'sections are one surface (no per-section cards)', JSON.stringify(panel))
+  // PR26 redesign: the approved settings preview presents each group as a distinct
+  // rounded card surface (bg + border + radius) instead of one flat transparent surface.
+  ok(panel.bg !== 'rgba(0, 0, 0, 0)' && parseFloat(panel.radius) >= 20 && panel.bw === '1px', 'sections are distinct rounded card surfaces (PR26 preview)', JSON.stringify(panel))
   ok(await p.locator('.danger-actions .danger-card').count() === 2, 'Danger Zone keeps both actions')
   const dangerBg = await p.locator('.danger-actions .danger-card').first().evaluate((el) => getComputedStyle(el).backgroundColor)
   ok(dangerBg === 'rgba(0, 0, 0, 0)', 'danger actions without big card backgrounds', dangerBg)
