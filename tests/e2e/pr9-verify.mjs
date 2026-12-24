@@ -136,8 +136,10 @@ async function notesChecks(p, label) {
   ok(tabs.count === 2, `${label} All notes + By topic tabs`, JSON.stringify(tabs))
   ok(Math.abs(tabs.h0 - tabs.h1) <= 1, `${label} tab heights balanced`, `${tabs.h0}/${tabs.h1}`)
   ok(tabs.gap >= 6, `${label} tab spacing`, String(tabs.gap))
-  const accent = hexRgb(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent')))
-  ok(tabs.activeColor === accent, `${label} active tab uses accent`, `${tabs.activeColor} vs ${accent}`)
+  // PR25: active notes tab is now a filled primary pill, so its text uses the
+  // primary foreground token instead of the accent color.
+  const fg = hexRgb(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--btn-primary-fg')))
+  ok(tabs.activeColor === fg, `${label} active tab uses primary fg`, `${tabs.activeColor} vs ${fg}`)
   ok(!tabs.overlap, `${label} tabs do not overlap New note button`)
   ok(tabs.newText === 'New note', `${label} New note text only`, String(tabs.newText))
   ok(tabs.newSvgs === 0, `${label} New note has no icon`, String(tabs.newSvgs))

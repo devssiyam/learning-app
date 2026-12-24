@@ -939,3 +939,22 @@ body .month-day.selected.overdue b{color:inherit}
 .hub-review{border-radius:999px;min-height:40px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink)}
 .hub-review:hover{background:var(--elevated)}
 .hub-assess-chips button{border-radius:999px}
+
+/* ===== PR25 step 6 — Notes + Progress ===== */
+/* Notes view switch becomes a pill segmented control with a filled primary tab. */
+.view-area .notes-view-tabs{padding:4px;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2)}
+.view-area .notes-view-tabs button{border-radius:999px;color:var(--muted);border-color:transparent;background:transparent}
+.view-area .notes-view-tabs button.active{background:var(--btn-primary);color:var(--btn-primary-fg);border-color:transparent;font-weight:650}
+.view-area .notes-view-tabs button:hover:not(.active){color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border-color:transparent}
+/* Note cards on the 18px card radius. */
+.note-card{border-radius:18px}
+/* Browse tree: navy cards, modules as plain sections. */
+.notes-browse-track{background:var(--panel);border-color:var(--line);border-radius:18px}
+.notes-browse-module{background:transparent;border-color:var(--line)}
+/* Progress hero number reads like the preview's big display figures. */
+.analytics .progress-signal strong{font:650 clamp(34px,3.4vw,46px)/1.05 var(--display);letter-spacing:-.03em}
+.surface-card{border-radius:18px}
+.finish-forecast .forecast-card{border-radius:18px}
+/* Quiet pills use the navy panel surface instead of the legacy cream tint. */
+.quiet-pill{background:var(--panel-2)}
+.quiet-pill:hover{background:var(--elevated)}
