@@ -42,6 +42,21 @@ async function reachSetup(p, mode = 'signup') {
   await p.waitForSelector('.launch-setup')
 }
 
+// Date-rollover guard: first-week sessions start on the next study day, so on
+// weekends/holidays the selected day may legitimately have no sessions. Walk
+// to the next week/day that has sessions (no-op when today already does, which
+// is the case the assertions below were authored against).
+async function gotoPlanDayWithSessions(p) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (await p.locator('.plan-subtopics summary').count()) return true
+    await p.locator('.week-switcher button[aria-label="Next week"]').first().click().catch(() => {})
+    await p.waitForTimeout(450)
+    await p.locator('.day-strip button').first().click().catch(() => {})
+    await p.waitForTimeout(450)
+  }
+  return (await p.locator('.plan-subtopics summary').count()) > 0
+}
+
 // ---------- 1. Welcome / Get Started ----------
 console.log('== welcome ==')
 {
@@ -274,6 +289,7 @@ console.log('== plan ==')
   await p.waitForSelector('.home-screen')
   await p.locator('.mobile-nav button').nth(1).click()
   await p.waitForTimeout(800)
+  await gotoPlanDayWithSessions(p)
   await p.locator('.plan-subtopics summary').first().click()
   await p.waitForTimeout(450)
   const pl = await p.evaluate(() => {
@@ -499,6 +515,7 @@ console.log('== round-2: onboarding polish ==')
   console.log('== round-2: plan checkbox, durations, selected day ==')
   await p.evaluate(() => document.querySelector('.hub-back')?.click()); await p.waitForTimeout(500)
   await navTo('Plan')
+  await gotoPlanDayWithSessions(p)
   const planNow = await p.evaluate(() => {
     const d = document.querySelector('.plan-done'); const r = d?.getBoundingClientRect(); const ds = d ? getComputedStyle(d) : null
     const sel = document.querySelector('.day-strip button.selected'); const ss = sel ? getComputedStyle(sel) : null
@@ -539,6 +556,7 @@ console.log('== round-3 ==')
 
   console.log('== round-3: plan outline-only track sections ==')
   await navTo('Plan')
+  await gotoPlanDayWithSessions(p)
   const pg = await p.evaluate(() => {
     const g = document.querySelector('.plan-track-group'); const s = g ? getComputedStyle(g) : null
     const weekly = document.querySelector('.plan-view-switch'); const ws = weekly ? getComputedStyle(weekly) : null
@@ -645,6 +663,69 @@ console.log('== round-3 ==')
   ok(await linkRow.locator('a').count() >= 1, 'R3 ordinary Link resource retains Open')
   await shot(p, 'r3-resources-dark-390')
   await p.close()
+}
+
+console.log('== round-5: Home background integration, alignment, typography ==')
+{
+  const homeProbe = () => {
+    const info = el => { if (!el) return null; const c = getComputedStyle(el); return { bg: c.backgroundColor, img: c.backgroundImage, bw: c.borderTopWidth } }
+    const bs = [...document.querySelectorAll('.home-plan-metrics b')].map(e => Math.round(e.getBoundingClientRect().bottom))
+    const hero = document.querySelector('.main-track-card .main-track-numbers>b')
+    return { focus: info(document.querySelector('.focus-panel')),
+      metrics: [...document.querySelectorAll('.home-plan-metrics>div')].map(info), metricBottoms: bs,
+      heroFs: hero ? getComputedStyle(hero).fontSize : null, overflowX: document.documentElement.scrollWidth - window.innerWidth }
+  }
+  const numScan = () => {
+    const bad = []; const re = /^\d{1,3}([./]\d{1,3})*%?$/; const re2 = /^\d+\/\d+$/; const re3 = /^\d+h$/
+    for (const el of document.querySelectorAll('span,b,i,small,div,button')) {
+      if (el.children.length) continue
+      const t = el.textContent.trim(); if (!t || t.length > 9) continue
+      if (!(re.test(t) || re2.test(t) || re3.test(t))) continue
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) bad.push(t)
+    }
+    return bad
+  }
+  for (const theme of ['dark', 'light']) {
+    const p = await newPage(360, 740, theme)
+    await p.waitForSelector('.launch-welcome')
+    await reachSetup(p)
+    await p.fill('#onboardName', 'Ada Lovelace')
+    await p.locator('.setup-done').click(); await p.waitForSelector('.launch-ready')
+    await p.locator('.complete-cta').click(); await p.waitForSelector('.app-shell')
+    const hp = await p.evaluate(homeProbe)
+    ok(hp.focus && hp.focus.bg === 'rgba(0, 0, 0, 0)' && hp.focus.img === 'none' && hp.focus.bw === '1px', `R5 ${theme}: Focus panel background-integrated with subtle outline`, JSON.stringify(hp.focus))
+    ok(hp.metrics.length === 2 && hp.metrics.every(m => m.bg === 'rgba(0, 0, 0, 0)' && m.bw === '1px'), `R5 ${theme}: session metric boxes background-integrated`, JSON.stringify(hp.metrics))
+    ok(hp.metricBottoms.length === 2 && Math.abs(hp.metricBottoms[0] - hp.metricBottoms[1]) <= 1, `R5 ${theme}: metric numbers share one baseline`, JSON.stringify(hp.metricBottoms))
+    ok(hp.heroFs === '74px', `R5 ${theme}: mobile hero percentage size unchanged (74px cap)`, hp.heroFs)
+    ok(hp.overflowX <= 1, `R5 ${theme}: Home no horizontal overflow at 360`, String(hp.overflowX))
+    ok((await p.evaluate(numScan)).length === 0, `R5 ${theme}: no wrapped/clipped numeric text on Home`)
+    // timer behavior preserved (real clock)
+    await p.locator('.focus-panel .focus-controls button').first().click(); await p.waitForTimeout(1250)
+    const during = (await p.locator('.focus-time').innerText()).replace(/\s/g, '')
+    const duringLabel = await p.locator('.focus-panel .focus-controls button').first().innerText()
+    ok(during !== '45:00' && /Pause/.test(duringLabel), `R5 ${theme}: Focus timer starts and counts (${during}, ${duringLabel})`)
+    await p.locator('.focus-panel .focus-controls button').first().click(); await p.waitForTimeout(250)
+    await p.locator('.focus-panel .focus-controls button', { hasText: 'Reset' }).click(); await p.waitForTimeout(250)
+    const resetTime = (await p.locator('.focus-time').innerText()).replace(/\s/g, '')
+    ok(resetTime === '45:00', `R5 ${theme}: Focus timer reset restores 45:00`, resetTime)
+    await shot(p, `r5-home-${theme}-360`)
+    await p.close()
+  }
+  const pw = await newPage(1280, 900, 'dark')
+  await pw.waitForSelector('.launch-welcome')
+  await reachSetup(pw)
+  await pw.fill('#onboardName', 'Ada Lovelace')
+  await pw.locator('.setup-done').click(); await pw.waitForSelector('.launch-ready')
+  await pw.locator('.complete-cta').click(); await pw.waitForSelector('.app-shell')
+  const hpw = await pw.evaluate(homeProbe)
+  ok(hpw.heroFs === '96px', 'R5 hero percentage capped at 96px on desktop (was 120px)', hpw.heroFs)
+  ok((await pw.evaluate(numScan)).length === 0, 'R5 no wrapped/clipped numeric text on Home at 1280')
+  await pw.evaluate(() => { const b = [...document.querySelectorAll('.sidebar button,.mobile-nav button')].find(x => x.textContent.trim().startsWith('Syllabus')); b?.click() })
+  await pw.waitForTimeout(650)
+  await pw.locator('.phase-trigger').first().click(); await pw.waitForTimeout(500)
+  ok((await pw.evaluate(numScan)).length === 0, 'R5 no wrapped/clipped numeric badges/codes in Syllabus')
+  await pw.close()
 }
 
 await browser.close()

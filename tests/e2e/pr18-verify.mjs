@@ -82,8 +82,9 @@ console.log('== home (dates, topic list, activity, focus) ==')
   const metricStyle = await p.locator('.study-summary .home-plan-metrics > div').first().evaluate((el) => ({
     border: getComputedStyle(el).borderTopWidth, bg: getComputedStyle(el).backgroundColor, radius: getComputedStyle(el).borderTopLeftRadius,
   }))
-  // PR25: approved preview shows Activity metrics as two stat cards (design update, not behaviour).
-  ok(metricStyle.border === '1px' && metricStyle.bg !== 'rgba(0, 0, 0, 0)' && metricStyle.radius !== '0px', 'Activity metrics presented as stat cards (PR25)', JSON.stringify(metricStyle))
+  // PR27 Round 5: Activity metrics are background-integrated (transparent fill,
+  // subtle 1px outline + radius retained) instead of filled stat cards.
+  ok(metricStyle.border === '1px' && metricStyle.bg === 'rgba(0, 0, 0, 0)' && metricStyle.radius !== '0px', 'Activity metrics background-integrated with subtle outline (R5)', JSON.stringify(metricStyle))
   const focus = (await p.locator('.focus-time').innerText()).replace(/\s/g, '')
   ok(focus === '45:00', `focus default is 45:00 (${focus})`)
   // completion records 45 minutes

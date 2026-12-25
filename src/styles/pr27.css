@@ -394,3 +394,35 @@ body .first-launch-panel .enter-learnx{
 .topic-hub .hub-resource:has(> .hub-resource-actions .resource-play):not(:has(> .resource-delete)){
   grid-template-columns:34px minmax(0,1fr) auto!important;
 }
+
+/* ===== Round 5: Home background integration + alignment/typography =====
+   Focus Session panel and the Today's/This week's session metric boxes were
+   filled --panel cards; they become background-integrated with the same
+   subtle 1px outline they already had (no fill, no gradient, no shadow).
+   Timer internals, controls and behavior are untouched. The Main Track hero,
+   week chart and Today's topics list were already transparent (verified by
+   computed-style probe) and are left alone; the behind-schedule alert keeps
+   its surface because it is a meaningful status indicator, not a summary box. */
+:root[data-theme=dark] .home-screen .focus-panel,
+:root[data-theme=light] .home-screen .focus-panel{
+  background:transparent!important;background-image:none!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;
+}
+body .home-screen .study-summary .home-plan-metrics>div{
+  background:transparent!important;background-image:none!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;
+}
+/* Metric numbers bottom-align so both values share one baseline even when a
+   label wraps to two lines on narrow screens (<=380px). */
+body .home-screen .study-summary .home-plan-metrics>div{
+  grid-template-rows:auto 1fr;align-content:stretch;
+}
+body .home-screen .study-summary .home-plan-metrics b{align-self:end}
+/* Timer colon: pull the mono glyph's side bearings in so "45:00" reads as one
+   tight time instead of "45 : 00". Digits/tabular figures unchanged. */
+.focus-time i{margin:0 -.1em!important}
+/* Hero percentage: cap the tablet/desktop size (was 120px from a 21vw clamp);
+   mobile sizes (74px <=365px, 84px above) are unchanged. */
+@media(min-width:768px){
+  .main-track-card .main-track-numbers>b{font-size:96px!important}
+}
