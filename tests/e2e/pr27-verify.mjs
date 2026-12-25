@@ -728,6 +728,81 @@ console.log('== round-5: Home background integration, alignment, typography ==')
   await pw.close()
 }
 
+console.log('== round-6: Today dot alignment + double-digit phase badges ==')
+{
+  const p = await newPage(390, 844, 'dark')
+  await p.waitForSelector('.launch-welcome')
+  await reachSetup(p)
+  await p.fill('#onboardName', 'Ada Lovelace')
+  await p.locator('.setup-done').click(); await p.waitForSelector('.launch-ready')
+  await p.locator('.complete-cta').click(); await p.waitForSelector('.app-shell')
+  // Seed two sessions onto today (Asia/Dhaka, as the app computes it) so Home
+  // renders real Today topics on any weekday; reload as returning user.
+  await p.evaluate(() => {
+    const k = 'zero-job-ready-react-v1'; const st = JSON.parse(localStorage.getItem(k))
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+    st.sessions.slice(0, 2).forEach(x => { x.date = today })
+    localStorage.setItem(k, JSON.stringify(st))
+  })
+  await p.reload(); await p.waitForSelector('.app-shell'); await p.waitForTimeout(500)
+  await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
+  const dotProbe = () => [...document.querySelectorAll('.track-today-list li')].map(li => {
+    const r = li.getBoundingClientRect(); const before = getComputedStyle(li, '::before')
+    const range = document.createRange(); range.selectNodeContents(li.firstChild)
+    const first = range.getClientRects()[0]; const lh = parseFloat(getComputedStyle(li).lineHeight)
+    const dotCenter = r.top + parseFloat(before.marginTop) + parseFloat(before.height) / 2
+    return { off: Math.abs(dotCenter - (first.top + first.height / 2)), lines: Math.round(range.getBoundingClientRect().height / lh) }
+  })
+  const dots = await p.evaluate(dotProbe)
+  ok(dots.length >= 1 && dots.every(d => d.off <= 1), 'R6 Today topic dots centred on first text line', JSON.stringify(dots))
+  // Multiline probe row (injected for measurement only): dot stays on line 1,
+  // wrapped text starts under the first line, not under the dot.
+  const multi = await p.evaluate(() => {
+    const ul = document.querySelector('.track-today-list'); if (!ul) return null
+    const li = document.createElement('li'); li.textContent = 'A deliberately long topic title that wraps onto a second line at this width'
+    ul.appendChild(li)
+    const r = li.getBoundingClientRect(); const before = getComputedStyle(li, '::before')
+    const range = document.createRange(); range.selectNodeContents(li.firstChild)
+    const rects = [...range.getClientRects()]
+    const res = { lines: rects.length, off: Math.abs((r.top + parseFloat(before.marginTop) + parseFloat(before.height) / 2) - (rects[0].top + rects[0].height / 2)), wrappedStartsAtTextX: rects.length > 1 ? Math.abs(rects[1].left - rects[0].left) <= 1 : null }
+    li.remove(); return res
+  })
+  ok(multi && multi.lines > 1 && multi.off <= 1 && multi.wrappedStartsAtTextX, 'R6 multiline label: dot on first line, wrap aligned under text', JSON.stringify(multi))
+  await shot(p, 'r6-todaystopics-dark-390')
+  // notification dot (equivalent pattern)
+  await p.locator('.top-actions button[aria-label^="Notifications"]').first().click(); await p.waitForTimeout(600)
+  const notifOff = await p.evaluate(() => {
+    const mark = document.querySelector('.notification-mark'); const item = mark?.closest('.notification-item'); const b = item?.querySelector('b')
+    if (!mark || !b) return null
+    const mr = mark.getBoundingClientRect(); const range = document.createRange(); range.selectNodeContents(b.firstChild); const tr = range.getClientRects()[0]
+    return Math.abs((mr.top + mr.height / 2) - (tr.top + tr.height / 2))
+  })
+  ok(notifOff !== null && notifOff <= 1, 'R6 notification dot centred on first text line', String(notifOff))
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300)
+  // Syllabus double-digit phase badges (Extensions on reveals phases 10-15)
+  await p.evaluate(() => { const b = [...document.querySelectorAll('.sidebar button,.mobile-nav button')].find(x => x.textContent.trim().startsWith('Syllabus')); b?.click() })
+  await p.waitForTimeout(650)
+  await p.locator('.ext-toggle [data-slot=switch], .ext-toggle button[role=switch]').first().click(); await p.waitForTimeout(700)
+  const phaseProbe = sel => [...document.querySelectorAll(sel)].map(el => {
+    const c = getComputedStyle(el); const range = document.createRange(); if (el.firstChild) range.selectNodeContents(el.firstChild)
+    const tr = el.firstChild ? range.getBoundingClientRect() : { height: 0 }
+    return { text: el.textContent.trim(), w: Math.round(el.getBoundingClientRect().width), lines: Math.round(tr.height / parseFloat(c.lineHeight)), sw: el.scrollWidth, cw: el.clientWidth, sh: el.scrollHeight, ch: el.clientHeight }
+  })
+  const phases = await p.evaluate(phaseProbe, '.phase-trigger .phase-number')
+  const badPhases = phases.filter(x => x.lines > 1 || x.sh > x.ch || x.sw > x.cw + 1)
+  const p10 = phases.find(x => x.text === '10'); const p1 = phases.find(x => x.text === '1')
+  ok(phases.length >= 15 && badPhases.length === 0, 'R6 every Phase badge (incl. 10-15) single-line and contained', JSON.stringify(badPhases))
+  ok(p10 && p10.lines === 1 && p1 && p10.w >= p1.w, 'R6 double-digit badge widens to fit, single digits unchanged', JSON.stringify({ p1w: p1?.w, p10 }))
+  await p.locator('.phase-accordion-item').nth(9).scrollIntoViewIfNeeded(); await p.waitForTimeout(350)
+  await shot(p, 'r6-phase10-dark-390')
+  // Progress phase badges with extensions included
+  await p.evaluate(() => { const b = [...document.querySelectorAll('.sidebar button,.mobile-nav button')].find(x => x.textContent.trim().startsWith('Progress')); b?.click() })
+  await p.waitForTimeout(650)
+  const progPhases = await p.evaluate(phaseProbe, '.phase-progress-label .phase-number')
+  ok(progPhases.length >= 10 && progPhases.every(x => x.lines === 1 && x.sh <= x.ch && x.sw <= x.cw + 1), 'R6 Progress double-digit phase badges single-line and contained', JSON.stringify(progPhases.filter(x => x.lines > 1)))
+  await p.close()
+}
+
 await browser.close()
 console.log(`\n${checks - failures}/${checks} checks passed, ${failures} failed`)
 process.exit(failures ? 1 : 0)

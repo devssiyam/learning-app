@@ -426,3 +426,28 @@ body .home-screen .study-summary .home-plan-metrics b{align-self:end}
 @media(min-width:768px){
   .main-track-card .main-track-numbers>b{font-size:96px!important}
 }
+
+/* ===== Round 6: dot alignment + double-digit phase badges =====
+   Today's Topics rows used align-items:center while the dot still carried
+   an older margin-top:6px, landing its centre ~3px below the first text
+   line's centre (and centred against the whole block when a label wraps).
+   Rows now start-align and the dot's top margin is derived from the line
+   box (1.5em line-height minus the 5px dot), so the dot centre sits exactly
+   on the first line's centre at any font size; wrapped lines stay indented
+   under the first line. Dot/text colours, content and order unchanged. */
+.home-screen .track-today-list li{align-items:flex-start}
+.home-screen .track-today-list li::before{margin-top:calc((1.5em - 5px)/2)}
+/* Phase-number badges kept a fixed 30-35px width while later layers added
+   18-20px horizontal padding at 13px font, leaving a 10-15px content box:
+   "10"-"15" wrapped into stacked digits overflowing the badge. The badge is
+   now content-fitting: auto width with the existing minimums (30px syllabus,
+   29px progress) and nowrap, so single digits keep their exact shape and
+   double digits widen the badge only as much as the value needs. */
+.phase-number{
+  width:auto!important;min-width:30px;flex:none;white-space:nowrap;
+}
+.phase-progress-label .phase-number{min-width:29px}
+/* Equivalent dot pattern: notification status dot was tuned for an older
+   line box and sat 1.5px below the first text line's centre (measured).
+   4px top margin centres the 7px dot on the 14.85px first line. */
+.notification-mark{margin-top:4px}
