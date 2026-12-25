@@ -186,6 +186,10 @@ export default function App(){
   const searchReturnRef=useRef<HTMLElement|null>(null)
   const dialogReturnRef=useRef<HTMLElement|null>(null)
   const [authOpen,setAuthOpen]=useState(false)
+  // PR #27: true only between a successful DONE save and the explicit ENTER LEARNX
+  // click. The persisted state is already complete at that point; this flag merely
+  // keeps the launch surface (Ready screen) mounted instead of the app shell.
+  const [setupSaved,setSetupSaved]=useState(false)
   const [feedbackOpen,setFeedbackOpen]=useState(false)
   const [importPending,setImportPending]=useState<AppState|null>(null)
   const [photoError,setPhotoError]=useState('')
@@ -596,10 +600,12 @@ export default function App(){
     setRebalanceOpen(false);toast.success('Overloaded day rebalanced',{description:`${rebalanceMoves.length} session${rebalanceMoves.length===1?'':'s'} moved to available days. Undo is available for 8 seconds.`});setRebalanceMoves([])
   }
   const jumpToMissed=()=>{if(!missedSessions.length)return;const date=missedSessions[0].date;const monday=(value:string)=>{const d=asDate(value);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};const weekDelta=Math.round((monday(date).getTime()-monday(todayISO()).getTime())/(7*86400000));setPlanOffset(weekDelta);setPlanMonthOffset(monthOffsetFor(date));setSelectedPlanDay(date);setRoute('plan')}
-  const confirmOnboarding=(plan:FirstLaunchPlan,firstWeek:Session[]):true|string=>{try{const target=plan.targetDate||addMonths(plan.startDate,plan.includeExt?12:9);const next:AppState={...blankState(),onboardingComplete:true,profile:{name:plan.name,startDate:plan.startDate,targetDate:target,targetOptional:plan.targetOptional,dailyMinutes:plan.dailyMinutes,availableDays:plan.availableDays,restDays:plan.restDays,includeExt:plan.includeExt,activeTracks:plan.activeTracks,pausedTracks:trackCatalog.filter(t=>t.type==='Side Track'&&!plan.activeTracks.includes(t.id)).map(t=>t.id),trackAllocation:plan.trackAllocation||blankState().profile.trackAllocation,entryMethod:plan.entryMethod,photo:plan.photo},sessions:firstWeek.map(x=>({...x,id:uid(),createdAt:Date.now(),status:'upcoming'}))};
-  // Persist before navigating: if storage fails the learner stays on the completion
-  // screen with an honest error and a retry, never a false success.
-  localStorage.setItem(STORE,JSON.stringify(next));setState(next);setRoute('dashboard');toast.success('Your first-week plan is ready',{description:`${firstWeek.length} sessions confirmed. You can adjust them any time.`});return true}catch{return "Couldn't save your plan to this browser's storage. Free some space, then try again."}}
+  const confirmOnboarding=(plan:FirstLaunchPlan,firstWeek:Session[]):true|string=>{try{const target=plan.targetDate||addMonths(plan.startDate,plan.includeExt?12:9);const next:AppState={...blankState(),theme:state.theme,onboardingComplete:true,profile:{name:plan.name,startDate:plan.startDate,targetDate:target,targetOptional:plan.targetOptional,dailyMinutes:plan.dailyMinutes,availableDays:plan.availableDays,restDays:plan.restDays,includeExt:plan.includeExt,activeTracks:plan.activeTracks,pausedTracks:trackCatalog.filter(t=>t.type==='Side Track'&&!plan.activeTracks.includes(t.id)).map(t=>t.id),trackAllocation:plan.trackAllocation||blankState().profile.trackAllocation,entryMethod:plan.entryMethod,photo:plan.photo},sessions:firstWeek.map(x=>({...x,id:uid(),createdAt:Date.now(),status:'upcoming'}))};
+  // Persist before advancing: setup is marked complete only after the write
+  // succeeds, and the learner then lands on the separate Ready screen (never
+  // straight into the app). If storage fails they stay on Profile & Study Setup
+  // with an honest error and a retry, never a false success.
+  localStorage.setItem(STORE,JSON.stringify(next));setState(next);setSetupSaved(true);return true}catch{return "Couldn't save your plan to this browser's storage. Free some space, then try again."}}
   const saveNote=()=>{
     if(!noteTitle.trim()||!noteBody.trim()){toast.error('Add a title and note before saving');return}
     const now=Date.now();const row=topicMap.get(noteTopic);const saved:Note={id:editingNoteId||uid(),title:noteTitle.trim(),body:noteBody.trim(),topicId:row?.topic.id,topicCode:noteTopic||undefined,subtopicId:noteSubtopic||undefined,createdAt:editingNoteId?state.notes.find(n=>n.id===editingNoteId)?.createdAt||now:now,updatedAt:now};update(s=>({...s,notes:editingNoteId?s.notes.map(n=>n.id===editingNoteId?saved:n):[saved,...s.notes]}))
@@ -681,7 +687,7 @@ export default function App(){
   const rescheduleTarget=state.sessions.find(s=>s.id===rescheduleId)
   const rescheduleConflicts=rescheduleTarget?sessionConflicts(rescheduleDate,rescheduleTarget.startTime||'09:00',rescheduleTarget.minutes,rescheduleTarget.id):{overlaps:[],loadExceeded:false,totalMinutes:0}
 
-  if(!state.onboardingComplete)return <><FirstLaunch onConfirm={confirmOnboarding}/><Toaster position="top-right" theme={state.theme} offset={80} mobileOffset={{top:68,left:14,right:14}} duration={2400} toastOptions={{style:{fontFamily:'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'}}}/></>
+  if(!state.onboardingComplete||setupSaved)return <><FirstLaunch onConfirm={confirmOnboarding} onEnter={()=>{setSetupSaved(false);setRoute('dashboard')}}/><Toaster position="top-right" theme={state.theme} offset={80} mobileOffset={{top:68,left:14,right:14}} duration={2400} toastOptions={{style:{fontFamily:'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'}}}/></>
 
   return <div className="demo-stage"><div className="phone-shell"><div className="phone-screen"><div className="device-status" aria-hidden="true"><span>9:41</span><i/><span className="status-marks">◔ ▰</span></div><div className="app-shell">
     <aside className="sidebar">

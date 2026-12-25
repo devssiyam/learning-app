@@ -134,7 +134,7 @@ export default function TopicLearningHub(p:Props){
   <Dialog open={Boolean(pdfUrl)} onOpenChange={open=>{if(!open){setPdfUrl('');setPdfRemote(false)}}}>
     <DialogContent className="pdf-reader" showCloseButton={false} aria-describedby={undefined}>
       <header><DialogTitle>{pdfTitle}</DialogTitle>{pdfRemote?<a href={pdfUrl} target="_blank" rel="noreferrer">Open in new tab</a>:<a href={pdfUrl} download={`${pdfTitle}.pdf`}>Download PDF</a>}<DialogClose aria-label="Close PDF preview"><X size={18}/></DialogClose></header>
-      <iframe title={`${pdfTitle} PDF preview`} src={pdfUrl}/>
+      {pdfUrl&&<iframe title={`${pdfTitle} PDF preview`} src={pdfUrl}/>}
     </DialogContent>
   </Dialog>
   <Dialog open={Boolean(playVideo)} onOpenChange={open=>{if(!open)setPlayVideo(null)}}>

@@ -72,7 +72,7 @@ async function readEstimate(patch) {
   await p.goto(APP_URL)
   await p.evaluate(d => localStorage.setItem('zero-job-ready-onboarding-draft-v1', d), JSON.stringify({ ...BASE_DRAFT, ...patch }))
   await p.reload()
-  await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
+  await p.waitForSelector('.launch-setup')  // PR27: seeded legacy draft (screen:'onboarding') resumes on the combined setup screen
   const out = await p.evaluate(() => ({
     estimate: document.querySelector('.estimate-value')?.textContent?.trim() || '',
     programme: document.querySelector('.programme-row')?.textContent?.replace(/\s+/g, ' ').trim() || '',

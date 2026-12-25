@@ -241,7 +241,8 @@ for (const theme of ['dark', 'light']) {
   const det = p.locator('.plan-session details.plan-subtopics').first()
   await det.evaluate(d => { d.open = true }); await p.waitForTimeout(200)
   const listBg = await det.locator('.plan-subtopic-list').evaluate(el => getComputedStyle(el).backgroundColor)
-  ok(listBg !== 'rgba(0, 0, 0, 0)', `C/${theme}: expanded subtopics sit in a quiet inset`, listBg)
+  // PR27: subtopic list is fully transparent (no inset surface) to match reference; hierarchy comes from indentation + hairline separators
+  ok(listBg === 'rgba(0, 0, 0, 0)' || listBg === 'transparent', `C/${theme}: expanded subtopics have transparent surface (PR27)`, listBg)
   // interactions kept
   const done = p.locator('.plan-session .plan-done').first()
   const was = await done.getAttribute('aria-pressed')

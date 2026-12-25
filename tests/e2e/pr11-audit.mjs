@@ -141,20 +141,17 @@ for (const theme of ['dark', 'light']) {
   await p.goto(URL)
   await p.waitForSelector('.first-launch-panel')
   await p.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme)
-  for (const step of ['entry', 'signup', 'step1', 'step2', 'complete']) {
-    if (step === 'signup') await p.locator('.welcome-signup').click()
-    else if (step === 'step1') {
+  for (const step of ['entry', 'signup', 'setup', 'ready']) {
+    if (step === 'signup') await p.locator('.welcome-get-started').click()
+    else if (step === 'setup') {
       await p.fill('#authEmail', 'ada@example.com')
       await p.fill('#authPassword', 'correct-horse-battery')
       await p.locator('.auth-submit-button').click()
-      await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
-    } else if (step === 'step2') {
+      await p.waitForSelector('.launch-setup')
       await p.fill('#onboardName', 'Ada')
-      await p.locator('.onboarding-next').click()
-      await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-    } else if (step === 'complete') {
-      await p.locator('.onboarding-next').click()
-      await p.waitForSelector('.launch-complete')
+    } else if (step === 'ready') {
+      await p.locator('.setup-done').click()
+      await p.waitForSelector('.launch-ready')
     }
     await p.waitForTimeout(150)
     const f = await p.evaluate(probe)
