@@ -451,3 +451,48 @@ body .home-screen .study-summary .home-plan-metrics b{align-self:end}
    line box and sat 1.5px below the first text line's centre (measured).
    4px top margin centres the 7px dot on the 14.85px first line. */
 .notification-mark{margin-top:4px}
+
+/* ===== Round 7: hero %, metric labels, Plan menu, syllabus rows, Danger Zone, About icon =====
+   Hero percentage was still dominant (74px mobile / 96px desktop). Moderate
+   reduction at every breakpoint; the % glyph scales proportionally via em.
+   Value, calculation and data unchanged. */
+.main-track-card .main-track-numbers>b{font-size:64px!important}
+@media(min-width:768px){
+  .main-track-card .main-track-numbers>b{font-size:80px!important}
+}
+/* Session metric labels one step down (12.5px -> 11.5px) so values lead;
+   numbers, integrated boxes and shared-baseline alignment unchanged. */
+body .home-screen .study-summary .home-plan-metrics>div{gap:6px}
+body .home-screen .study-summary .home-plan-metrics span{font-size:11.5px!important}
+/* Plan session three-dot menu: the visible box (filled bg + border, 36x40)
+   is removed; the button keeps a full 44px hit area with the bare icon
+   centred, vertically aligned with the duration text. Menu behaviour,
+   options and keyboard access unchanged (Plan screen only). */
+.plan-screen .mini-menu-trigger{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  width:44px!important;height:44px!important;min-width:44px;min-height:44px;
+  display:grid!important;place-items:center;color:var(--muted);
+}
+.plan-screen .mini-menu-trigger:hover{background:transparent!important;color:var(--ink)}
+/* Syllabus topic rows: code pill was top-aligned (flex-start + 2px margin),
+   landing its centre 6.6px below the title's first-line centre. Rows now
+   centre-align code, title and duration on the same axis; the code column
+   (56px) and title start position are unchanged, and wrapped titles remain
+   a single flex item whose later lines align under the first line. */
+.topic-open{align-items:center!important}
+.topic-open .topic-code{margin-top:0}
+.topic-open small{padding-top:0}
+/* Danger Zone: actions become two compact full-width rows of equal height
+   (48px), same typography/radius, labels above each — no oversized empty
+   card space at any width. Scopes, confirmations and destructive
+   distinction (red outline on Reset All) unchanged. */
+.settings-page .danger-actions{gap:16px!important}
+.settings-page .danger-card{gap:8px!important}
+.settings-page .danger-outline{width:100%!important;justify-self:stretch;min-height:48px!important}
+/* About icon was the last boxed settings icon (34px filled chip, via a
+   higher-specificity panel rule). It now follows the same unboxed treatment
+   as Account/Appearance/Danger Zone: bare icon, soft foreground, no chip. */
+.settings-page .about-panel .setting-icon{
+  background:transparent!important;border:0!important;
+  width:auto!important;height:auto!important;color:var(--soft)!important;
+}
