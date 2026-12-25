@@ -280,13 +280,17 @@ body .first-launch-panel .enter-learnx{
 .plan-screen .plan-done.done,.plan-screen .plan-done.done:hover{
   background:#1B6044!important;border-color:#1B6044!important;color:#fff!important;
 }
+/* Round 4: selected day restores the original White selected-state
+   background (the existing dark-theme --btn-primary/#FFFFFF value used by
+   the Weekly selector's selected pill); only weekday + date text go dark
+   (#0A1210, the existing dark-theme --btn-primary-fg value). */
 .day-strip button.selected{
-  background:#2D966D!important;border-color:transparent!important;color:#0A2118!important;
+  background:#FFFFFF!important;border-color:var(--line-strong)!important;color:#0A1210!important;
   box-shadow:none!important;
 }
-.day-strip button.selected small{color:#0A2118!important}
-.day-strip button.selected b{color:#0A2118!important}
-.day-strip button.selected i.day-dot{background:#0A2118!important}
+.day-strip button.selected small{color:#0A1210!important}
+.day-strip button.selected b{color:#0A1210!important}
+.day-strip button.selected i.day-dot{background:#0A1210!important}
 .day-strip button.selected i.day-dot.overdue{background:#F08F7C!important;box-shadow:0 0 7px rgba(240,143,124,.6)}
 
 /* --- Syllabus: stable code column; BUILD transparent with genuine dashed outline --- */
