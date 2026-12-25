@@ -290,6 +290,8 @@ console.log('== settings + avatar ==')
   const panel = await p.locator('.settings-sections > .setting-panel').first().evaluate((el) => {
     const s = getComputedStyle(el); return { bg: s.backgroundColor, bw: s.borderTopWidth, radius: s.borderTopLeftRadius }
   })
+  // PR26 round 2: settings groups sit directly on the page background (no boxed
+  // cards); hierarchy comes from spacing + hairline dividers between sections.
   ok(panel.bg === 'rgba(0, 0, 0, 0)' && panel.radius === '0px', 'sections are one surface (no per-section cards)', JSON.stringify(panel))
   ok(await p.locator('.danger-actions .danger-card').count() === 2, 'Danger Zone keeps both actions')
   const dangerBg = await p.locator('.danger-actions .danger-card').first().evaluate((el) => getComputedStyle(el).backgroundColor)

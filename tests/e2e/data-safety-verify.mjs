@@ -28,6 +28,10 @@ await page.reload(); await page.waitForTimeout(500); assert.match(page.url(), /#
 assert.equal(await page.locator('.nav-link .nav-count').first().textContent(), '1', 'past rest-day session counts as missed')
 
 // 2. an unfinished topic is planned again after its session is completed
+// Plan from next week so the preview always spans multiple days (the current week
+// can be exhausted late in the week — e.g. Friday with a rest-day Saturday).
+await page.locator('[aria-label="Next week"]').click()
+await page.waitForTimeout(300)
 await page.getByRole('button', { name: /auto.?plan/i }).first().click()
 await page.getByRole('button', { name: /confirm and add/i }).click()
 await page.waitForTimeout(300)

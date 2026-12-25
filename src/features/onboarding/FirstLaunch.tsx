@@ -213,7 +213,7 @@ export default function FirstLaunch({onConfirm}:Props){
   </main>}
   {(draft.screen==='signup'||draft.screen==='login')&&<main key={draft.screen} className={`launch-auth launch-anim launch-anim-${navDir}`}>
    <div className="auth-topline">
-    <button type="button" className="launch-back" onClick={goBackFromAuth}><ArrowLeft size={16}/> Back</button>
+    <button type="button" className="launch-back" aria-label="Go back" onClick={goBackFromAuth}><ArrowLeft size={18}/></button>
     <div className="first-launch-brand auth-brand"><span><GraduationCap size={22}/></span><div><b>LearnX</b></div></div>
    </div>
    <div className="auth-body">
@@ -282,7 +282,7 @@ export default function FirstLaunch({onConfirm}:Props){
    </section>}
    {finishError&&<div className="onboarding-errors" role="alert"><p>{finishError}</p></div>}
    <div className="onboarding-actions">
-    <Button variant="ghost" className="onboarding-back" onClick={goBackFromStep}><ArrowLeft size={16}/> Back</Button>
+    <Button variant="ghost" className="onboarding-back" aria-label="Go back" onClick={goBackFromStep}><ArrowLeft size={18}/></Button>
     <Button variant="ghost" size="action" className="onboarding-next" onClick={nextStep}>Continue <ArrowRight size={16}/></Button>
    </div>
   </main>}

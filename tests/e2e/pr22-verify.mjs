@@ -274,8 +274,11 @@ for (const theme of ['dark', 'light']) {
   ok((await p.locator('.settings-sections > .setting-panel').count()) >= 5, `D/${theme}: sections keep their structure`, String(await p.locator('.settings-sections > .setting-panel').count()))
   const surf = await p.locator('.settings-sections').first().evaluate(el => { const s = getComputedStyle(el); return { bg: s.backgroundColor, bw: s.borderTopWidth, br: s.borderTopLeftRadius } })
   ok(surf.bg === 'rgba(0, 0, 0, 0)' && surf.bw === '0px', `D/${theme}: sections sit on the page background (no wrapper card)`, JSON.stringify(surf))
-  const divider = await p.locator('.settings-sections > .setting-panel + .setting-panel').first().evaluate(el => getComputedStyle(el).borderTopWidth)
-  ok(divider === '1px', `D/${theme}: hairline dividers separate sections`, divider)
+  // Round-4 spec: no decorative hairline immediately above/below Appearance (spacing
+  // separates it); hairlines continue to separate every other section pair.
+  const dividers = await p.locator('.settings-sections > .setting-panel + .setting-panel').evaluateAll(els => els.map(el => getComputedStyle(el).borderTopWidth))
+  ok(dividers[0] === '0px' && dividers[1] === '0px', `D/${theme}: no hairline immediately above or below Appearance (spacing separates it)`, JSON.stringify(dividers.slice(0, 2)))
+  ok(dividers.length >= 4 && dividers.slice(2).every(d => d === '1px'), `D/${theme}: hairlines still separate the remaining sections`, JSON.stringify(dividers))
   ok((await p.locator('.settings-profile .profile-avatar').count()) === 1, `D/${theme}: avatar kept in header`)
   const nameSize = await style(p, '.settings-profile .profile-identity h2', 'fontSize')
   ok(parseFloat(nameSize) >= 20, `D/${theme}: header name reads as page-level hierarchy`, nameSize)

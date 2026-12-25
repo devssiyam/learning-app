@@ -506,7 +506,8 @@ console.log('== FX-009 typography ==')
       rowOverflow: row ? row.scrollWidth <= row.clientWidth + 2 : null,
     }
   })
-  ok(syl.hoursBadge === '10px', 'FX-009: hours badge is10px', syl.hoursBadge)
+  // PR26 redesign: type scale lifted from the 10px audit floor to the new 13px meta size.
+  ok(syl.hoursBadge === '13px', 'FX-009: hours badge matches PR26 scale at13px', syl.hoursBadge)
   ok(syl.topicHours === '10px', 'FX-009: topic hour label is10px', syl.topicHours)
   ok(syl.moduleBuild === '10px', 'FX-009: module build label is10px', syl.moduleBuild)
   ok(syl.reviewChip === '11px', 'FX-009: review chip hierarchy preserved at11px', syl.reviewChip)
@@ -518,8 +519,8 @@ console.log('== FX-009 typography ==')
     const g = s => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontSize : null }
     return { phaseNumber: g('.phase-progress-label .phase-number'), phaseSmall: g('.phase-progress-label small') }
   })
-  ok(prog.phaseNumber === '10px', 'FX-009: progress phase number is10px', prog.phaseNumber)
-  ok(prog.phaseSmall === '10px', 'FX-009: progress week/hour summary is10px', prog.phaseSmall)
+  ok(prog.phaseNumber === '12.5px', 'FX-009: progress phase number matches PR26 scale at12.5px', prog.phaseNumber)
+  ok(prog.phaseSmall === '13.5px', 'FX-009: progress week/hour summary matches PR26 scale at13.5px', prog.phaseSmall)
   await shot(p, 'fx009-progress-dark')
   await p.close()
 
@@ -549,6 +550,11 @@ console.log('== FX-010 dialog opacity ==')
     const p = await newPage(s => { s.theme = theme })
     await p.waitForSelector('.home-screen')
     await nav(p, 'Plan')
+    // Plan from next week: late in the current week (e.g. Friday before a rest-day
+    // Saturday) there may be no plannable day left, and Auto-plan then toasts
+    // instead of opening the preview dialog.
+    await p.locator('[aria-label="Next week"]').click()
+    await p.waitForTimeout(300)
     await p.click('button:has-text("Auto-plan"):visible')
     await p.waitForTimeout(500)
     const auto = await p.evaluate(() => {

@@ -111,7 +111,7 @@ body .first-launch-panel .welcome-copy h1{font:600 clamp(30px,5vw,36px)/1.1 var(
 .manage-track-copy{min-width:0;display:grid;gap:2px}
 .manage-track-copy b{font:var(--label);color:var(--ink)}
 .manage-track-head .manage-visibility{width:36px;height:20px;flex:none;cursor:pointer}
-@media(max-width:859px){.home-layout,.study-column,.summary-column{display:contents}.home-screen .home-heading{order:0}.home-screen .main-track-card{order:1}.home-screen .week-chart{order:2}.home-screen .behind-schedule-card{order:3}.home-screen .study-summary{order:4}.home-screen .today-plan{order:5}.home-screen .track-next-milestone{order:6}.home-screen .focus-panel{order:7}}
+@media(max-width:859px){.home-layout,.study-column,.summary-column{display:contents}.home-screen .home-heading{order:0}.home-screen .main-track-card{order:1}.home-screen .week-chart{order:2}.home-screen .behind-schedule-card{order:3}.home-screen .study-summary{order:4}.home-screen .track-next-milestone{order:6}.home-screen .focus-panel{order:7}}
 @media(min-width:860px){.home-layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}}
 
 /* Reading and writing surfaces */
@@ -798,17 +798,6 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .week-day small{font:var(--meta);color:var(--muted);letter-spacing:normal;text-transform:none;padding-top:2px}
 .week-day.is-today small{color:var(--ink);font-weight:650}
 /* Today's plan rows (today's sessions, display-only). */
-.today-plan{display:grid;gap:12px;min-width:0}
-.today-plan-head h3{font:var(--section);letter-spacing:-.025em;margin:0;color:var(--ink)}
-.today-plan-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.today-plan-row{display:flex;align-items:center;gap:14px;min-height:64px;padding:13px 18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);min-width:0}
-.today-plan-check{width:24px;height:24px;flex:none;border-radius:999px;border:1.5px solid var(--line-strong);display:grid;place-items:center;color:transparent;background:transparent}
-.today-plan-row.done .today-plan-check{background:var(--accent);border-color:var(--accent);color:var(--primary-foreground)}
-.today-plan-copy{display:grid;gap:3px;min-width:0;flex:1}
-.today-plan-copy b{font:600 14.5px/1.35 var(--display);letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.today-plan-copy small{font:var(--meta);color:var(--muted);letter-spacing:normal;text-transform:none}
-.today-plan-dur{flex:none;font:500 12.5px/1.2 var(--mono);color:var(--muted)}
-.today-plan-empty{margin:0;font:var(--secondary-copy);color:var(--muted)}
 /* Continue action spans the column under the plan. */
 .study-column>.track-next-milestone{display:grid}
 .study-column>.track-next-milestone button{width:100%;min-height:54px;justify-content:center;gap:10px;text-align:center;white-space:normal;padding-block:12px}
@@ -854,8 +843,6 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 /* Appearance value sits beside its segmented control. */
 .settings-page .theme-choice{margin-left:8px}
 @media(max-width:400px){.settings-page .setting-value{display:none}.settings-page .theme-choice{padding:3px;gap:3px}.settings-page .theme-choice button{width:30px;height:30px;min-height:30px}}
-/* Settings screen title matches the preview's large centered heading. */
-body .topbar.topbar-settings .page-name h1{font-size:clamp(30px,3.4vw,42px);font-weight:650;letter-spacing:-.035em}
 /* Data rows are flat like the preview (icon + label + chevron). */
 .settings-page .backup-actions button,.settings-page .import-button{background:transparent;border-color:transparent;padding:0 6px;min-height:48px}
 .settings-page .backup-actions button:hover,.settings-page .import-button:hover{background:var(--panel-2)}
