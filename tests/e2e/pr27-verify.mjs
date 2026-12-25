@@ -514,13 +514,136 @@ console.log('== round-2: onboarding polish ==')
   ok(planNow.radius === '7px', 'R2 Plan checkbox rounded-square radius', planNow.radius)
   ok(planNow.durations.length > 0 && planNow.durations.every(t => /^\d+m$|^\d+h( \d+m)?$/.test(t)), 'R2 Plan durations compact h/m (no hr/min words)', JSON.stringify(planNow.durations))
   ok(/(?:\d+h(?: \d+m)?|\d+m) planned/.test(planNow.summary || ''), 'R2 day summary uses compact h/m ("3h planned")', planNow.summary)
-  ok(planNow.selBg === 'rgb(27, 96, 68)', 'R2 selected day is deep green', JSON.stringify(planNow))
-  ok(planNow.selBColor === 'rgb(255, 255, 255)' || planNow.selBColor === 'rgb(242, 251, 246)', 'R2 selected day label high-contrast', planNow.selBColor)
+  ok(planNow.selBg === 'rgb(45, 150, 109)', 'R3 selected day tile is the reference green', JSON.stringify(planNow))
+  ok(planNow.selBColor === 'rgb(10, 33, 24)' && planNow.selColor === 'rgb(10, 33, 24)', 'R3 selected day text is dark + readable on green (weekday + date)', JSON.stringify(planNow))
   await p.locator('.plan-done').first().click(); await p.waitForTimeout(300)
   const doneNow = await state(p)
   ok(doneNow.sessions.some(s => s.done), 'R2 Plan checkbox completion persists to state')
   await p.locator('.plan-done').first().click(); await p.waitForTimeout(250)
   await shot(p, 'r2-plan-dark-390')
+  await p.close()
+}
+
+// ---------- 9. Round-3: background-integrated surfaces, spacing, flag review, video Play ----------
+console.log('== round-3 ==')
+{
+  const p = await newPage()
+  await p.waitForSelector('.launch-welcome')
+  await reachSetup(p)
+  await p.fill('#onboardName', 'Ada Lovelace')
+  await p.locator('.setup-done').click()
+  await p.waitForSelector('.launch-ready')
+  await p.locator('.enter-learnx').click()
+  await p.waitForSelector('.app-shell')
+  const navTo = async (name) => { await p.evaluate(n => { const b = [...document.querySelectorAll('.mobile-nav button,.sidebar button')].find(x => x.textContent.trim().startsWith(n)); b?.click() }, name); await p.waitForTimeout(600) }
+
+  console.log('== round-3: plan outline-only track sections ==')
+  await navTo('Plan')
+  const pg = await p.evaluate(() => {
+    const g = document.querySelector('.plan-track-group'); const s = g ? getComputedStyle(g) : null
+    const weekly = document.querySelector('.plan-view-switch'); const ws = weekly ? getComputedStyle(weekly) : null
+    const activeWeekly = document.querySelector('.plan-view-switch button.active'); const as = activeWeekly ? getComputedStyle(activeWeekly) : null
+    return { groupBg: s?.backgroundColor, groupBw: s?.borderTopWidth, weeklyBg: ws?.backgroundColor, weeklyActiveBg: as?.backgroundColor }
+  })
+  ok(pg.groupBg === 'rgba(0, 0, 0, 0)' && pg.groupBw === '1px', 'R3 Main/Side Track sections are outline-only (no filled card)', JSON.stringify(pg))
+  ok(pg.weeklyBg !== pg.weeklyActiveBg, 'R3 Weekly selector outer/active surfaces preserved (untouched)', JSON.stringify(pg))
+
+  console.log('== round-3: syllabus phase outline-only (both themes) ==')
+  await navTo('Syllabus')
+  for (const t of ['dark', 'light']) {
+    await p.evaluate(x => document.documentElement.setAttribute('data-theme', x), t)
+    await p.waitForTimeout(150)
+    const ph = await p.evaluate(() => { const el = document.querySelector('.phase-accordion-item'); const s = getComputedStyle(el); return { bg: s.backgroundColor, bw: s.borderTopWidth } })
+    ok(ph.bg === 'rgba(0, 0, 0, 0)' && ph.bw === '1px', `R3 syllabus Phase outline-only (${t})`, JSON.stringify(ph))
+  }
+  await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
+
+  console.log('== round-3: progress background-integrated ==')
+  await navTo('Progress')
+  const pr = await p.evaluate(() => {
+    const g = (sel) => { const el = document.querySelector(sel); if (!el) return null; const s = getComputedStyle(el); return { bg: s.backgroundColor, bw: s.borderTopWidth } }
+    return {
+      signal: g('.progress-signal'), surface: g('.surface-card'), track: g('.track-card'), phaseList: g('.phase-progress-list'),
+      signalText: document.querySelector('.progress-signal')?.textContent.replace(/\s+/g, ' ').trim(),
+      forecastText: document.querySelector('.forecast-card')?.textContent.replace(/\s+/g, ' ').trim(),
+      trackName: document.querySelector('.track-card b')?.textContent,
+    }
+  })
+  for (const [k, v] of Object.entries({ signal: pr.signal, surface: pr.surface, track: pr.track, phaseList: pr.phaseList })) {
+    ok(v && v.bg === 'rgba(0, 0, 0, 0)' && v.bw === '1px', `R3 progress ${k} container is outline-only`, JSON.stringify(v))
+  }
+  ok(/%/.test(pr.signalText || '') && /of \d+/.test(pr.signalText || ''), 'R3 progress values intact (percent + counts)', pr.signalText)
+  ok(pr.forecastText && pr.forecastText.length > 0, 'R3 finish forecast content intact', pr.forecastText)
+  await shot(p, 'r3-progress-dark-390')
+
+  console.log('== round-3: settings spacing, bare theme icons, compact danger ==')
+  await p.locator('.profile-trigger').click()
+  await p.waitForSelector('.settings-page')
+  const st3 = await p.evaluate(() => {
+    const r = sel => { const el = document.querySelector(sel); const q = el?.getBoundingClientRect(); return q ? { top: Math.round(q.top), bottom: Math.round(q.bottom) } : null }
+    const acct = r('.setting-panel[data-group="Learning"] .setting-head')
+    const signin = r('.settings-link-row')
+    const appear = r('.appearance-panel .setting-head')
+    const btns = [...document.querySelectorAll('.theme-choice button')].map(b => { const s = getComputedStyle(b); return { label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), bg: s.backgroundColor, bw: s.borderTopWidth } })
+    const dangerIcon = document.querySelector('.danger-panel .setting-icon')
+    const dangerBtns = [...document.querySelectorAll('.danger-actions .danger-outline')].map(b => { const q = b.getBoundingClientRect(); const s = getComputedStyle(b); return { text: b.textContent.trim(), w: Math.round(q.width), h: Math.round(q.height), color: s.color, cls: b.className } })
+    const panelW = Math.round(document.querySelector('.danger-panel')?.getBoundingClientRect().width || 0)
+    return {
+      gap1: acct && signin ? signin.top - acct.bottom : null,
+      gap2: signin && appear ? appear.top - signin.bottom : null,
+      btns, dangerIconBg: dangerIcon ? getComputedStyle(dangerIcon).backgroundColor : null, dangerBtns, panelW,
+    }
+  })
+  ok(st3.gap1 !== null && st3.gap2 !== null && Math.abs(st3.gap2 - st3.gap1) <= 4, 'R3 Sign-in -> Appearance spacing matches Account -> Sign-in rhythm', JSON.stringify({ g1: st3.gap1, g2: st3.gap2 }))
+  const unsel = st3.btns.find(b => b.pressed === 'false'); const selB = st3.btns.find(b => b.pressed === 'true')
+  ok(unsel && unsel.bg === 'rgba(0, 0, 0, 0)' && unsel.bw === '0px', 'R3 unselected theme icon has no outer box', JSON.stringify(unsel))
+  ok(selB && selB.bg !== 'rgba(0, 0, 0, 0)' && selB.bw === '0px', 'R3 selected theme tinted but borderless/distinguishable', JSON.stringify(selB))
+  ok(st3.dangerIconBg === 'rgba(0, 0, 0, 0)', 'R3 Danger Zone icon directly on background', st3.dangerIconBg)
+  const resetAll = st3.dangerBtns.find(b => /Reset All/.test(b.text)); const resetProg = st3.dangerBtns.find(b => /Reset Learning/.test(b.text))
+  ok(resetAll && resetProg && resetAll.h <= 48 && resetProg.h <= 48 && resetAll.w < st3.panelW && resetProg.w < st3.panelW, 'R3 danger actions are compact (not full-width cards)', JSON.stringify(st3.dangerBtns))
+  ok(resetAll && resetProg && resetAll.color !== resetProg.color, 'R3 destructive distinction kept (Reset All vs Reset Learning Progress)', JSON.stringify({ a: resetAll?.color, p: resetProg?.color }))
+  await shot(p, 'r3-settings-dark-390')
+
+  console.log('== round-3: hub review flag + arrow order, video Play-only ==')
+  await navTo('Syllabus')
+  await p.locator('.phase-trigger').first().click(); await p.waitForTimeout(500)
+  await p.locator('.topic-open').first().click(); await p.waitForSelector('.topic-hub')
+  const tid0 = curriculum[0].modules[0].topics[0].id
+  const flag0 = p.locator('.hub-review-flag').first()
+  ok(await flag0.count() === 1, 'R3 review flag present on subtopic row')
+  await flag0.click(); await p.waitForTimeout(250)
+  let stF = await state(p)
+  ok(await flag0.getAttribute('aria-pressed') === 'true' && stF.reviewNeeded?.[`${tid0}:subtopic:1`] === true, 'R3 flag marks subtopic for review (persisted)', JSON.stringify(stF.reviewNeeded?.[`${tid0}:subtopic:1`]))
+  await p.reload(); await p.waitForSelector('.app-shell')
+  stF = await state(p)
+  ok(stF.reviewNeeded?.[`${tid0}:subtopic:1`] === true, 'R3 review marker survives reload')
+  await navTo('Syllabus')
+  await p.locator('.phase-trigger').first().click(); await p.waitForTimeout(400)
+  await p.locator('.topic-open').first().click(); await p.waitForSelector('.topic-hub')
+  const order = await p.evaluate(() => { const row = document.querySelector('.hub-subtopic'); const f = row.querySelector('.hub-review-flag')?.getBoundingClientRect(); const a = row.querySelector('.hub-row-arrow')?.getBoundingClientRect(); const r = row.getBoundingClientRect(); return { flagRight: f ? Math.round(f.right) : null, arrowRight: a ? Math.round(a.right) : null, rowRight: Math.round(r.right) } })
+  ok(order.arrowRight > order.flagRight && Math.abs(order.rowRight - order.arrowRight) <= 20, 'R3 single navigation arrow is the far-right control', JSON.stringify(order))
+  await p.locator('.hub-review-flag').first().click(); await p.waitForTimeout(250)
+  stF = await state(p)
+  ok(stF.reviewNeeded?.[`${tid0}:subtopic:1`] !== true, 'R3 flag unmarks the subtopic')
+  await shot(p, 'r3-hub-dark-390')
+  // videos: Play only
+  await p.getByRole('tab', { name: /Resources/ }).click(); await p.waitForTimeout(350)
+  const vid = await p.evaluate(() => {
+    const row = document.querySelector('.hub-resource')
+    const play = row?.querySelector('.resource-play'); const pr2 = play?.getBoundingClientRect(); const rr = row?.getBoundingClientRect()
+    return { plays: document.querySelectorAll('.hub-resource .resource-play').length, anchors: document.querySelectorAll('.hub-resource a').length, playGap: pr2 && rr ? Math.round(rr.right - pr2.right) : null }
+  })
+  ok(vid.plays >= 1 && vid.anchors === 0, 'R3 video rows: Play only, no Open', JSON.stringify(vid))
+  ok(vid.playGap !== null && vid.playGap <= 48, 'R3 Play sits at the right edge of the video row', JSON.stringify(vid))
+  // PDFs & Links: ordinary link keeps Open
+  await p.evaluate(() => { const b = [...document.querySelectorAll('.resource-view-switch button')].find(x => x.textContent.includes('PDFs')); b?.click() })
+  await p.waitForTimeout(350)
+  await p.fill('input[placeholder="Resource title"]', 'MDN docs')
+  await p.fill('input[placeholder*="example.com/resource"]', 'https://developer.mozilla.org/')
+  await p.locator('.hub-resource-form .primary').click(); await p.waitForTimeout(350)
+  const linkRow = p.locator('.hub-resource', { hasText: 'MDN docs' })
+  ok(await linkRow.locator('a').count() >= 1, 'R3 ordinary Link resource retains Open')
+  await shot(p, 'r3-resources-dark-390')
   await p.close()
 }
 

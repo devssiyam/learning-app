@@ -132,10 +132,9 @@ try {
       const url = 'https://www.youtube.com/watch?v=8mAITcNt710'
       await p.fill('[type=url]', url)
       await text('Add video')
-      assert.equal(
-        await p.locator('.hub-resource a').first().getAttribute('href'),
-        url,
-      )
+      assert.equal(await p.locator('.hub-resource a').count(), 0, 'video rows have no Open link (PR27 round 3)')
+      assert((await p.locator('.hub-resource .resource-play').count()) >= 1, 'video rows keep Play')
+      assert((await state()).resources.some((r) => r.url === url), 'added video stored with its URL')
       await click('.resource-view-switch button:has-text("PDFs & Links")')
       await p
         .locator('.hub-file-picker input')
@@ -1050,10 +1049,9 @@ try {
     assert.equal(st.sessions.filter((s) => s.actualMinutes > 0).length, 0, 'assessment must not add study time')
     // Re-mark the topic, then mark one subtopic for revision too.
     await p.locator('.hub-actions button').filter({ hasText: 'Review' }).click()  // PR27 round 2 label
-    // PR27 round 2 removed the per-row Mark review control; seed a stored
-    // subtopic marker directly so persistence + Syllabus surface coverage of
-    // the underlying review data is retained at equal strength.
-    await p.evaluate((tid) => { const k = 'zero-job-ready-react-v1'; const s = JSON.parse(localStorage.getItem(k)); s.reviewNeeded = s.reviewNeeded || {}; s.reviewNeeded[`${tid}:subtopic:1`] = true; localStorage.setItem(k, JSON.stringify(s)) }, topicId)
+    // PR27 round 3: per-subtopic review is toggled by the compact flag icon.
+    await p.locator('.hub-review-flag').first().click()
+    assert.equal(await p.locator('.hub-review-flag').first().getAttribute('aria-pressed'), 'true', 'subtopic review flag toggles on')
     await p.waitForTimeout(150)
     st = await state()
     const subKeys = Object.keys(st.reviewNeeded).filter((k) => k.includes(':subtopic:'))

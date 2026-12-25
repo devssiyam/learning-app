@@ -379,7 +379,7 @@ console.log('PR17 C18–C21 — compact icon-only appearance selector')
     const lum = (c) => { const m = c.match(/[\d.]+/g); return m ? Number(m[0]) + Number(m[1]) + Number(m[2]) : -1 }
     const pc = getComputedStyle(pressed).backgroundColor
     const rc = getComputedStyle(rest).backgroundColor
-    return { pc, rc, differ: pc !== rc && pc !== 'rgba(0, 0, 0, 0)' && rc !== 'rgba(0, 0, 0, 0)' }
+    return { pc, rc, differ: pc !== rc && pc !== 'rgba(0, 0, 0, 0)' }  // PR27 round 3: selected tinted, resting icon bare
   })
   const focusCss = await p.evaluate(() => {
     const texts = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules].map((r) => r.cssText) } catch { return [] } })
@@ -640,7 +640,7 @@ console.log('PR17 sweep — light/charcoal × 320/390/768/1280/1440')
           themeInVp: tb.length === 2 && tb.every((b) => b.x >= 0 && b.x + b.w <= window.innerWidth + 1),
           themeRight: tb.length === 2 && hr ? tb[0].x > hr.x + 60 : false,
           themeCompact: tb.length === 2 && tb.every((b) => b.w <= 40 && b.h <= 40),
-          themeContrast: pc.length === 2 && pc[0] !== pc[1] && lum(pc[0]) !== 0 && lum(pc[1]) !== 0,
+          themeContrast: pc.length === 2 && pc[0] !== pc[1] && ((pc[0] === 'rgba(0, 0, 0, 0)') !== (pc[1] === 'rgba(0, 0, 0, 0)')) && Math.max(lum(pc[0]), lum(pc[1])) > 0,  // round 3: one bare, one tinted
         }
       })
       ok(g.hScroll, `sweep ${label} settings: no horizontal overflow`)

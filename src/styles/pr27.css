@@ -242,7 +242,7 @@ body .first-launch-panel .enter-learnx{
 .settings-page .backup-panel .backup-actions{padding-top:0}
 
 /* --- Topic Hub overview rows: square checkbox, one trailing arrow --- */
-.hub-subtopic{grid-template-columns:44px minmax(0,1fr)!important}
+.hub-subtopic{grid-template-columns:44px minmax(0,1fr) 44px 44px!important}
 .hub-subtopic-check{
   width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   padding:0!important;border:0!important;border-radius:12px!important;background:transparent!important;
@@ -281,12 +281,12 @@ body .first-launch-panel .enter-learnx{
   background:#1B6044!important;border-color:#1B6044!important;color:#fff!important;
 }
 .day-strip button.selected{
-  background:#1B6044!important;border-color:#2D966D!important;color:#F2FBF6!important;
+  background:#2D966D!important;border-color:transparent!important;color:#0A2118!important;
   box-shadow:none!important;
 }
-.day-strip button.selected b{color:#fff!important}
-.day-strip button.selected small{color:#CFEEDC!important}
-.day-strip button.selected i.day-dot{background:#B9E4CC!important}
+.day-strip button.selected small{color:#0A2118!important}
+.day-strip button.selected b{color:#0A2118!important}
+.day-strip button.selected i.day-dot{background:#0A2118!important}
 .day-strip button.selected i.day-dot.overdue{background:#F08F7C!important;box-shadow:0 0 7px rgba(240,143,124,.6)}
 
 /* --- Syllabus: stable code column; BUILD transparent with genuine dashed outline --- */
@@ -306,4 +306,87 @@ body .first-launch-panel .enter-learnx{
 }
 @media(max-height:700px){
   .launch-hero{width:88px;height:88px;border-radius:26px}
+}
+
+/* ============================================================
+   PR27 round 3 — background-integrated Plan/Syllabus/Progress
+   surfaces, Settings spacing + bare theme icons + compact
+   Danger actions, Hub review flag, video Play-only rows.
+   Outer selector (Weekly) surface is intentionally untouched.
+   ============================================================ */
+
+/* Plan: track sections sit on the screen background; the existing
+   1px outline + radius from pr26 defines each logical section. */
+.plan-track-group{background:transparent!important}
+
+/* Syllabus: Phase sections outlined only (no filled card); module/topic
+   content already sits on the Phase surface from round 1. */
+.phase-accordion-item{background:transparent!important}
+:root[data-theme="light"] .phase-accordion-item{background:transparent!important}
+
+/* Progress: every standalone container becomes outline-only on the
+   page background; charts/meters/data inside are untouched. */
+.analytics :is(.progress-signal,.surface-card,.track-card,.phase-progress-list,.focus-chart){
+  background:transparent!important;box-shadow:none!important;
+}
+
+/* Settings: Sign-in options -> Appearance gap matches the internal
+   Account -> Sign-in rhythm (10px) instead of the old 26px. */
+.settings-page .setting-panel.appearance-panel{margin-top:0!important;padding-top:6px!important}
+
+/* Appearance: bare Sun/Moon icons; selected gets only a soft green tint. */
+.settings-page .setting-head .theme-choice button,
+.settings-page .setting-head .theme-choice button:not([aria-pressed="true"]){
+  background:transparent!important;border:0!important;color:var(--muted)!important;
+}
+.settings-page .setting-head .theme-choice button[aria-pressed="true"]{
+  background:var(--accent-soft)!important;color:var(--accent)!important;
+}
+
+/* Danger Zone: icon directly on the background; actions become compact
+   outlined buttons (captions stay as flat scope labels). Destructive
+   distinction is kept on Reset All; scopes/confirmations unchanged. */
+.settings-page .danger-panel .setting-icon{
+  background:transparent!important;border:0!important;
+  width:auto!important;height:auto!important;color:var(--soft)!important;
+}
+.settings-page .danger-actions{gap:8px 24px!important;padding:2px 0 14px!important}
+.settings-page .danger-card{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  padding:0!important;gap:6px!important;align-content:start;
+}
+.settings-page .danger-outline{
+  width:auto!important;justify-self:start;min-height:44px!important;padding:0 18px!important;
+  border-color:var(--line-strong)!important;color:var(--ink)!important;
+}
+.settings-page .danger-outline.destructive{
+  border-color:color-mix(in srgb,var(--destructive) 55%,transparent)!important;
+  color:var(--destructive)!important;
+}
+.settings-page .danger-outline.destructive:hover{background:color-mix(in srgb,var(--destructive) 10%,transparent)!important}
+
+/* Topic Hub: per-subtopic review flag (44px hit area) beside the single
+   trailing navigation chevron. Selected = warning tint, matching the
+   established review color language. */
+.hub-review-flag{
+  width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;
+  background:transparent;border:0;border-radius:12px;color:var(--muted);cursor:pointer;
+  transition:color .15s ease,background-color .15s ease;
+}
+.hub-review-flag:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.hub-review-flag.selected{color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)}
+.hub-review-flag:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Resources videos: Play alone at the right edge of the row. */
+.topic-hub .hub-resource .hub-resource-actions{justify-self:end!important;flex:none}
+
+.hub-row-arrow{
+  width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;
+  background:transparent;border:0;color:var(--muted);cursor:pointer;border-radius:12px;
+}
+.hub-row-arrow:hover{color:var(--accent)}
+.hub-row-arrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Video rows without a delete action: Play hugs the right edge. */
+.topic-hub .hub-resource:has(> .hub-resource-actions .resource-play):not(:has(> .resource-delete)){
+  grid-template-columns:34px minmax(0,1fr) auto!important;
 }
