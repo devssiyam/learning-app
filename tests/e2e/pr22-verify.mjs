@@ -258,7 +258,7 @@ for (const theme of ['dark', 'light']) {
   ok((await done.getAttribute('aria-pressed')) !== was, `C/${theme}: completion control toggles`)
   await done.click(); await p.waitForTimeout(200)
   ok((await p.locator('.plan-session .mini-menu-trigger').count()) >= 1, `C/${theme}: action menu kept`)
-  ok(/(?:\d+h(?: \d+m)?|\d+m) planned/.test(await p.locator('.plan-day-summary').innerText()), `C/${theme}: day summary intact (compact h/m)`) 
+  ok(/(?:\d+h(?: \d+m)?|\d+m) planned/.test(await p.locator('.plan-day-summary').innerText()), `C/${theme}: day summary intact (compact h/m)`)
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   ok(overflow <= 1, `C/${theme}: no horizontal overflow`, String(overflow))
   if (theme === 'dark') {
