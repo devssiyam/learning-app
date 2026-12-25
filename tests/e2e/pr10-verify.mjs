@@ -137,7 +137,7 @@ async function assertChart(p, label) {
   })
   ok(c.n === 7, `${label} seven bars`, String(c.n))
   ok(c.plotH >= 140, `${label} plot has valid height`, String(c.plotH))
-  ok(c.aria[0]?.includes('45 min') && c.aria[1]?.includes('1 hr 40 min') && c.aria[2]?.includes('25 min'), `${label} actual minutes in labels`, JSON.stringify(c.aria))
+  ok(c.aria[0]?.includes('45m') && c.aria[1]?.includes('1h 40m') && c.aria[2]?.includes('25m'), `${label} actual compact h/m durations in labels`, JSON.stringify(c.aria))
   ok(c.aria.every(a => !a.includes('999')), `${label} last-week record excluded from week`)
   ok(c.todayIdx >= 0 && c.todayAccent && c.labelsToday, `${label} today accent`, JSON.stringify({ t: c.todayIdx, a: c.todayAccent }))
   ok(c.scale[0] === '2h' && c.scale[2] === '0', `${label} clean scale ticks`, JSON.stringify(c.scale))
@@ -151,14 +151,14 @@ async function assertChart(p, label) {
   await p.locator('.focus-chart-bar').first().hover()
   await p.waitForSelector('.focus-chart-tip')
   const tip = await p.locator('.focus-chart-tip').innerText()
-  ok(/45 min/.test(tip) && /Mon/.test(tip), `${label} hover tooltip = day + duration`, tip)
+  ok(/45m/.test(tip) && /Mon/.test(tip), `${label} hover tooltip = day + duration`, tip)
   // tooltip on keyboard focus
   await p.mouse.move(0, 0)
   await p.waitForTimeout(120)
   ok((await p.locator('.focus-chart-tip').count()) === 0, `${label} tooltip hides on leave`)
   await p.locator('.focus-chart-bar').nth(2).focus()
   await p.waitForSelector('.focus-chart-tip')
-  ok((await p.locator('.focus-chart-tip').innerText()).includes('25 min'), `${label} focus shows tooltip (keyboard)`)
+  ok((await p.locator('.focus-chart-tip').innerText()).includes('25m'), `${label} focus shows tooltip (keyboard)`)
 }
 
 async function assertChartEmpty(p, label) {
@@ -238,7 +238,7 @@ async function assertCurriculum(p, label) {
   ok(c.pill === '', `${label} curriculum heading summary removed`, c.pill)
   ok(c.rows >= 4 && c.meters === c.rows, `${label} phase rows + meters`, JSON.stringify(c))
   ok(c.counts.every(x => /^\d+\/\d+$/.test(x)), `${label} done/total counts`, JSON.stringify(c.counts))
-  ok(/Weeks \d+–\d+ · \d+ hours/.test(c.first), `${label} phase meta intact`, c.first)
+  ok(/Weeks \d+–\d+ · (?:\d+h(?: \d+m)?|\d+m)/.test(c.first), `${label} phase meta intact (compact h/m)`, c.first)
 }
 
 // ---------------- suites ----------------
@@ -312,7 +312,7 @@ console.log('== real Focus Timer record flows into chart ==')
   await nav(p)
   await p.waitForSelector('.focus-chart, .focus-chart-empty')
   const aria = await p.locator('.focus-chart-bar').nth(2).getAttribute('aria-label') // Wed = today, pinned clock
-  ok(/45 min/.test(aria || ''), 'focus timer completion recorded as today activity', String(aria))
+  ok(/45m/.test(aria || ''), 'focus timer completion recorded as today activity', String(aria))
   const sessions = await p.evaluate(() => JSON.parse(localStorage.getItem('zero-job-ready-react-v1')).sessions.filter(s => s.title === 'Focus session'))
   ok(sessions.length === 1 && sessions[0].actualMinutes === 45 && sessions[0].date === '2026-12-16', 'timer record shape/date', JSON.stringify(sessions))
   await p.close()

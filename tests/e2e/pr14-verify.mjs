@@ -355,7 +355,7 @@ console.log('PR14 G — topic completion & progress unchanged')
   ok(progressBefore === `0/${wantTotal}`, 'phase progress starts at 0', progressBefore)
   await item.locator('.topic-open').first().click()
   await p.waitForSelector('.topic-hub')
-  await p.getByRole('button', { name: 'Mark topic complete' }).click()
+  await p.getByRole('button', { name: 'Complete', exact: true }).click()  // PR27 round 2 label
   await p.waitForTimeout(250)
   await p.locator('.hub-back').click()
   await p.waitForSelector('.curriculum-tools')

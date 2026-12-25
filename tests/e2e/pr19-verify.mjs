@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // PR19/PR27 targeted verification: welcome (Get Started), authentication,
-// combined Profile & Study Setup (Name + Image + Study Days, DONE), Ready,
+// combined Profile & Setup (Name + Image + Study Days, DONE), Ready,
 // persistence/resume, offline, and honest provider behavior.
 // Updated for the PR27 flow; coverage intent is preserved from the original
 // two-step version. Photo *decode* success depends on browser image codecs:
@@ -165,13 +165,14 @@ console.log('== setup: profile (photo + name) ==')
     segments: document.querySelectorAll('.onboarding-progress i').length,
     on: document.querySelectorAll('.onboarding-progress i.on').length,
     sameProfileBlock: Boolean(document.querySelector('.setup-profile .onboarding-avatar') && document.querySelector('.setup-profile #onboardName')),
-    addPhoto: document.querySelector('.photo-add')?.textContent.trim(),
+    addPhotoBtns: document.querySelectorAll('.photo-add').length,
+    cameraBadges: document.querySelectorAll('.photo-camera').length,
     optional: /optional/i.test(document.body.innerText),
   }))
-  ok(s1.heading === 'Profile & Study Setup' && s1.indicator.replace(/\s+/g, ' ') === 'STEP 2 OF 3', 'combined setup heading + indicator', JSON.stringify(s1))
+  ok(s1.heading === 'Profile & Setup' && s1.indicator.replace(/\s+/g, ' ') === 'STEP 2 OF 3', 'combined setup heading + indicator', JSON.stringify(s1))
   ok(s1.segments === 3 && s1.on === 2, 'three-stage progress (Account, Setup, Ready)', JSON.stringify(s1))
   ok(s1.sameProfileBlock, 'avatar and name are connected in one profile block')
-  ok(s1.addPhoto === 'Add photo' && s1.optional === false, 'Add photo only, no Optional badge', JSON.stringify(s1))
+  ok(s1.addPhotoBtns === 0 && s1.cameraBadges === 1 && s1.optional === false, 'single avatar camera badge; no visible Add photo button, no Optional badge', JSON.stringify(s1))
   // photo intake through the real picker; preview when the browser can decode,
   // otherwise the documented decode-error guidance (then seed via the draft)
   const png = await p.screenshot()
@@ -228,7 +229,7 @@ console.log('== setup: schedule ==')
     estimate: document.querySelector('.estimate-value')?.textContent,
     hours: !!document.querySelector('input[type=number]') || /hours per day|daily study hours/i.test(document.body.innerText),
   }))
-  ok(s2.heading === 'Profile & Study Setup' && s2.indicator.replace(/\s+/g, ' ') === 'STEP 2 OF 3' && s2.on === 2, 'combined setup heading + progress', JSON.stringify(s2))
+  ok(s2.heading === 'Profile & Setup' && s2.indicator.replace(/\s+/g, ' ') === 'STEP 2 OF 3' && s2.on === 2, 'combined setup heading + progress', JSON.stringify(s2))
   ok(s2.days.length === 7 && s2.days.map(d => d.t).join() === 'Sun,Mon,Tue,Wed,Thu,Fri,Sat' && s2.days.filter(d => d.pressed === 'true').length === 5, 'Sun–Sat with existing defaults', JSON.stringify(s2.days))
   ok(/Full-Stack Development/.test(s2.programme) && /39 weeks/.test(s2.programme), 'programme row from config', s2.programme)
   ok(s2.extLabel === 'Include extensions', 'compact extensions control', s2.extLabel)
@@ -288,7 +289,7 @@ console.log('== done, ready & persistence ==')
     appEntered: Boolean(document.querySelector('.home-screen')),
   }))
   ok(c.h1 === 'Your plan is ready.' && c.brand === 'LearnX', 'ready copy', JSON.stringify(c))
-  ok(c.buttons.join() === 'Enter LearnX', 'single Enter LearnX action', JSON.stringify(c.buttons))
+  ok(c.buttons.join() === 'ENTER LEARNX', 'single Enter LearnX action', JSON.stringify(c.buttons))
   ok(c.cards === 0 && c.animated === 0, 'no summaries/cards/animations')
   ok(c.setupComplete === true && !c.appEntered, 'Done persisted setup-complete but did not enter the app')
   await p.close()
@@ -354,7 +355,7 @@ console.log('== login & resume ==')
   await p.fill('#onboardName', 'Sam')
   await p.reload()
   await p.waitForSelector('.launch-setup')
-  ok((await p.locator('.onboarding-head h1').innerText()) === 'Profile & Study Setup', 'interrupted onboarding resumes at combined setup')
+  ok((await p.locator('.onboarding-head h1').innerText()) === 'Profile & Setup', 'interrupted onboarding resumes at combined setup')
   const d = await draft(p)
   ok(d.name === 'Sam' && d.entryMethod === 'signin', 'draft keeps identity + entry method', JSON.stringify(d))
   await p.locator('.setup-done').click()

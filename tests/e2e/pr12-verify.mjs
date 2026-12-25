@@ -169,8 +169,8 @@ console.log('== home topic list + plan card ==')
     'card layout: completion control left, topic center, duration right')
   ok(!anatomy.clock && !anatomy.breadcrumb, 'no clock range and no breadcrumb line')
   const deepCardText = await p.locator('.plan-session').nth(1).innerText()
-  ok(anatomy.durationText === '1 hr' && /Internet Fundamentals/.test(deepCardText) && !/Deep work block/.test(deepCardText),
-    'topic-linked card shows the topic name + actual duration (1 hr)', `${anatomy.durationText} | ${deepCardText.replace(/\n/g, ' / ')}`)
+  ok(anatomy.durationText === '1h' && /Internet Fundamentals/.test(deepCardText) && !/Deep work block/.test(deepCardText),
+    'topic-linked card shows the topic name + actual duration (1h)', `${anatomy.durationText} | ${deepCardText.replace(/\n/g, ' / ')}`)
   const deepState = await state(p)
   const deepCode = deepState.sessions.find((x) => x.title === 'Deep work block')?.topicCode
   const deepChecks = (deepCode && deepState.subs[deepCode]) || []
@@ -178,7 +178,7 @@ console.log('== home topic list + plan card ==')
   ok(anatomy.subtopic === null, 'no subtopic line: no reliable session<->subtopic association in data', String(anatomy.subtopic))
   ok(/Complete Deep work block/.test(anatomy.label || ''), 'completion control has an accessible label', anatomy.label)
   const dur45 = await p.locator('.plan-session').first().locator('.plan-duration').innerText()
-  ok(dur45 === '45 min', '45 min format preserved', dur45)
+  ok(dur45 === '45m', 'compact 45m format preserved', dur45)
   // long titles wrap without pushing the control or duration out of the card
   await nav(p, 0)
   await addSession(p, { title: 'Understanding asynchronous event loops and microtask queues in depth for interviews', topic: 'main', time: '16:00', minutes: '45' })

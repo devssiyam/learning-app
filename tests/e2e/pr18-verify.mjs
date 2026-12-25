@@ -282,7 +282,7 @@ console.log('== settings + avatar ==')
   await p.waitForSelector('.settings-sections')
 
   const heads = await p.locator('.settings-sections > .setting-panel .setting-head h2').allInnerTexts()
-  ok(heads.length >= 5 && heads[0] === 'Account', `sections keep their headings (${heads.join(' / ')})`)
+  ok(heads.length >= 4 && heads[0] === 'Account' && !heads.includes('Data & Storage'), `sections keep their headings (${heads.join(' / ')})`)  // PR27 round 2
   const order = await p.locator('.settings-sections > .setting-panel').evaluateAll((els) => els.map((e) => e.className))
   ok(order[order.length - 1].includes('feedback-panel'), 'Give Us Feedback is the final section', JSON.stringify(order))
   ok(await p.locator('.settings-sections .feedback-panel .feedback-card').count() === 1, 'feedback lives inside the unified surface')

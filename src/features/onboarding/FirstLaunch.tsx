@@ -281,16 +281,16 @@ export default function FirstLaunch({onConfirm,onEnter}:Props){
    <header className="onboarding-head setup-head">
     <span className="step-indicator">STEP 2 OF 3</span>
     <div className="onboarding-progress" role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={2}><i className="on"/><i className="on"/><i/></div>
-    <h1>Profile &amp; Study Setup</h1>
+    <h1>Profile &amp; Setup</h1>
    </header>
    <section className="onboarding-step setup-fields">
     <div className="setup-profile">
      <div className="profile-photo-block">
       <label className="onboarding-avatar" title="Add photo">
        {draft.photo?<img src={draft.photo} alt="Profile preview"/>:<UserRound size={26}/>}
-       <input id="onboardPhoto" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Profile photo" onChange={e=>{pickPhoto(e.target.files?.[0]);e.target.value=''}}/>
+       <span className="photo-camera" aria-hidden="true"><Camera size={15}/></span>
+       <input id="onboardPhoto" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload profile photo" onChange={e=>{pickPhoto(e.target.files?.[0]);e.target.value=''}}/>
       </label>
-      <label className="photo-add" htmlFor="onboardPhoto"><Camera size={14}/> Add photo</label>
       {draft.photo&&<button type="button" className="photo-remove" onClick={()=>set({photo:undefined})}>Remove</button>}
       {photoError&&<p className="field-error" role="alert">{photoError}</p>}
      </div>
@@ -316,7 +316,7 @@ export default function FirstLaunch({onConfirm,onEnter}:Props){
    </section>
    {finishError&&<div className="onboarding-errors" role="alert"><p>{finishError}</p></div>}
    <div className="setup-actions">
-    <Button className="onboarding-next setup-done" aria-busy={saving} disabled={saving} onClick={done}>{saving?'Saving…':'Done'}</Button>
+    <Button className="onboarding-next setup-done" aria-busy={saving} disabled={saving} onClick={done}>{saving?'SAVING…':'DONE'}</Button>
    </div>
   </main>}
   {draft.screen==='ready'&&<main key="ready" className={`launch-complete launch-ready launch-anim launch-anim-${navDir}`}>
@@ -326,7 +326,7 @@ export default function FirstLaunch({onConfirm,onEnter}:Props){
     <h1>Your plan is ready.</h1>
    </div>
    <div className="ready-actions">
-    <Button className="complete-cta enter-learnx" onClick={onEnter}>Enter LearnX <ChevronRight size={18}/></Button>
+    <Button className="complete-cta enter-learnx" onClick={onEnter}>ENTER LEARNX <ChevronRight size={18}/></Button>
    </div>
   </main>}
  </div></div>

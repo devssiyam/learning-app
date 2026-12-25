@@ -73,10 +73,10 @@ const dayDiff = (a, b) => Math.round((asDate(b) - asDate(a)) / 86400000)
 const fmtDate = (s, opts) => new Intl.DateTimeFormat(undefined, opts).format(asDate(s))
 const fmtDuration = (minutes) => {
   const m = Math.max(0, Math.round(minutes))
-  if (m < 60) return `${m} min`
+  if (m < 60) return `${m}m`
   const h = Math.floor(m / 60)
   const rest = m % 60
-  return rest ? `${h} hr ${rest} min` : `${h} hr`
+  return rest ? `${h}h ${rest}m` : `${h}h`
 }
 // projectedDays: done>0 && observedDays>=5 && dataSpanDays>=5 →
 // ceil(remaining / (done / span)) days at the measured completion pace.
@@ -356,7 +356,7 @@ console.log('PR16 C6 — Curriculum Progress heading cleanup + phase content int
   phases.forEach((phase, i) => {
     const [done, total] = phaseProgressOf(baseline, phase)
     const wantCount = `${done}/${total}`
-    const hasMeta = new RegExp(`Weeks ${phase.weeks[0]}–${phase.weeks[1]} · ${phase.hours} hours`).test(c.rowTexts[i] || '')
+    const hasMeta = new RegExp(`Weeks ${phase.weeks[0]}–${phase.weeks[1]} · ${fmtDuration(phase.hours*60)}`).test(c.rowTexts[i] || '')  // PR27 round 2 compact h/m
     const hasName = (c.rowTexts[i] || '').includes(phase.name)
     const hasNum = c.badges?.[i] === String(phase.num) // round-6 spec: simple unpadded number
     if (!(hasMeta && hasName && hasNum && c.counts[i] === wantCount)) {

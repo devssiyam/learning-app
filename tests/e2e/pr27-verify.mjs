@@ -104,7 +104,7 @@ console.log('== authentication ==')
   await p.close()
 }
 
-// ---------- 3. Combined Profile & Study Setup ----------
+// ---------- 3. Combined Profile & Setup ----------
 console.log('== profile & study setup (combined screen) ==')
 {
   const p = await newPage()
@@ -124,10 +124,10 @@ console.log('== profile & study setup (combined screen) ==')
       sameScreen: Boolean(document.querySelector('.launch-setup #onboardName') && document.querySelector('.launch-setup #onboardPhoto') && document.querySelector('.launch-setup .onboard-days')),
     }
   })
-  ok(s.heading === 'Profile & Study Setup', 'setup heading', s.heading)
+  ok(s.heading === 'Profile & Setup', 'setup heading is exactly Profile & Setup', s.heading)
   ok(s.sameScreen, 'Name + Profile Image + Study Days on ONE screen')
   ok(JSON.stringify(s.days) === JSON.stringify(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']), 'all seven study days in order', JSON.stringify(s.days))
-  ok(s.doneText === 'Done', 'primary setup action is Done (not Enter LearnX)', s.doneText)
+  ok(s.doneText === 'DONE', 'primary setup action is DONE (not ENTER LEARNX)', s.doneText)
   // photo intake validation (existing mechanism): wrong type is rejected with guidance
   await p.locator('#onboardPhoto').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') })
   await p.waitForTimeout(400)
@@ -251,7 +251,7 @@ console.log('== syllabus ==')
     }
   })
   ok(sy.moduleBg === 'rgba(0, 0, 0, 0)', 'no nested Module Card background (content sits on the Phase surface)', JSON.stringify({ bg: sy.moduleBg }))
-  ok(sy.buildBg === 'rgba(0, 0, 0, 0)' && sy.buildBorder === '0px' && sy.buildBorderStyle === 'none', 'BUILD has no container surface', JSON.stringify({ bg: sy.buildBg, b: sy.buildBorder }))
+  ok(sy.buildBg === 'rgba(0, 0, 0, 0)' && sy.buildBorderStyle === 'dashed' && parseFloat(sy.buildBorder) > 0, 'BUILD transparent with genuine DASHED outline (PR27 round 2)', JSON.stringify({ bg: sy.buildBg, b: sy.buildBorder, style: sy.buildBorderStyle }))
   ok(sy.buildHasIcon, 'BUILD keeps its original icon')
   ok(sy.buildLabel === 'Build', 'BUILD label unchanged (rendered uppercase by CSS)', sy.buildLabel)
   const expectedBuild = curriculum[0].modules[0].build
@@ -335,6 +335,192 @@ for (const [name, width] of [['light-390', 390], ['light-1280', 1280]]) {
   await p.locator('.setup-done').click()
   await p.waitForSelector('.launch-ready')
   await shot(p, `ready-${name}`)
+  await p.close()
+}
+
+// ---------- 8. Round-2 refinement (Settings / Resources / Hub / Plan / Syllabus / durations) ----------
+console.log('== round-2: onboarding polish ==')
+{
+  const p = await newPage()
+  await p.waitForSelector('.launch-welcome')
+  await reachSetup(p)
+  const ob = await p.evaluate(() => ({
+    heading: document.querySelector('.launch-setup h1')?.textContent,
+    addPhotoBtns: document.querySelectorAll('.photo-add').length,
+    cameraBadges: document.querySelectorAll('.photo-camera').length,
+    cameraSvg: Boolean(document.querySelector('.photo-camera svg')),
+    aria: document.querySelector('#onboardPhoto')?.getAttribute('aria-label'),
+    done: document.querySelector('.setup-done')?.textContent.trim(),
+    loginVisible: Boolean(document.querySelector('.welcome-login-link')),
+  }))
+  ok(ob.heading === 'Profile & Setup', 'R2 setup title is exactly "Profile & Setup"', ob.heading)
+  ok(ob.addPhotoBtns === 0 && ob.cameraBadges === 1 && ob.cameraSvg, 'R2 single camera-icon avatar control, no visible Add photo button', JSON.stringify(ob))
+  ok(ob.aria === 'Upload profile photo', 'R2 accessible avatar label preserved', ob.aria)
+  ok(ob.done === 'DONE', 'R2 primary action reads DONE', ob.done)
+  await p.fill('#onboardName', 'Ada Lovelace')
+  await p.locator('.setup-done').click()
+  await p.waitForSelector('.launch-ready')
+  const readyBtns = await p.locator('.launch-ready button').allTextContents()
+  ok(readyBtns.length === 1 && readyBtns[0].trim().startsWith('ENTER LEARNX'), 'R2 Ready single ENTER LEARNX action (no auto-redirect)', JSON.stringify(readyBtns))
+  await p.locator('.enter-learnx').click()
+  await p.waitForSelector('.app-shell')
+
+  const navTo = async (name) => { await p.evaluate(n => { const b = [...document.querySelectorAll('.mobile-nav button,.sidebar button')].find(x => x.textContent.trim().startsWith(n)); b?.click() }, name); await p.waitForTimeout(600) }
+
+  console.log('== round-2: settings background-first ==')
+  await p.locator('.profile-trigger').click()
+  await p.waitForSelector('.settings-page')
+  const set = await p.evaluate(() => {
+    const cs = (el, prop) => el ? getComputedStyle(el)[prop] : null
+    const grp = document.querySelector('.setting-panel[data-group="Your data and support"]')
+    const learn = document.querySelector('.setting-panel[data-group="Learning"]')
+    return {
+      bodyHasDataStorage: document.body.innerText.includes('Data & Storage'),
+      backupHead: grp?.querySelector('.setting-head')?.textContent.trim() || null,
+      groupLabel: grp ? getComputedStyle(grp, '::before').content : null,
+      learnLabel: learn ? getComputedStyle(learn, '::before').content : null,
+      accountHeadBg: cs(document.querySelector('.row-group .setting-head'), 'backgroundColor'),
+      signinBg: cs(document.querySelector('.settings-link-row'), 'backgroundColor'),
+      iconBg: cs(document.querySelector('.row-group .setting-icon'), 'backgroundColor'),
+      iconBorder: cs(document.querySelector('.row-group .setting-icon'), 'borderTopWidth'),
+      appearanceIconBg: cs(document.querySelector('.appearance-panel .setting-icon'), 'backgroundColor'),
+      exportText: document.querySelector('.backup-actions button')?.textContent.replace(/\s+/g, ' ').trim(),
+      importText: document.querySelector('.import-button')?.textContent.replace(/\s+/g, ' ').trim(),
+      sunPressed: document.querySelector('.theme-choice button[aria-label="Light theme"]')?.getAttribute('aria-pressed'),
+      moonPressed: document.querySelector('.theme-choice button[aria-label="Charcoal theme"]')?.getAttribute('aria-pressed'),
+    }
+  })
+  ok(!set.bodyHasDataStorage && set.backupHead === null, 'R2 redundant Data & Storage title row removed', JSON.stringify(set))
+  ok(/Your data and support/.test(set.groupLabel || '') && /Learning/.test(set.learnLabel || ''), 'R2 section group headings preserved (Learning / Your data and support)', JSON.stringify({ g: set.groupLabel, l: set.learnLabel }))
+  ok(set.accountHeadBg === 'rgba(0, 0, 0, 0)' && set.signinBg === 'rgba(0, 0, 0, 0)', 'R2 Account + Sign-in options sit directly on the page background (no pill cards)', JSON.stringify(set))
+  ok(set.iconBg === 'rgba(0, 0, 0, 0)' && set.iconBorder === '0px' && set.appearanceIconBg === 'rgba(0, 0, 0, 0)', 'R2 icon-box backgrounds removed (Account/Appearance)', JSON.stringify({ i: set.iconBg, b: set.iconBorder, a: set.appearanceIconBg }))
+  ok(/Export JSON backup/.test(set.exportText || '') && /Import backup/.test(set.importText || ''), 'R2 Export/Import actions retained under the section heading', JSON.stringify(set))
+  ok(set.sunPressed !== set.moonPressed, 'R2 Sun/Moon selected state remains distinguishable', JSON.stringify(set))
+  await shot(p, 'r2-settings-dark-390')
+
+  console.log('== round-2: syllabus alignment + BUILD dashed ==')
+  await navTo('Syllabus')
+  await p.locator('.phase-trigger').first().click(); await p.waitForTimeout(600)
+  const sy2 = await p.evaluate(() => {
+    const rows = [...document.querySelectorAll('.topic-open')].slice(0, 4).map(el => {
+      const c = el.querySelector('.topic-code').getBoundingClientRect()
+      const b = el.querySelector('b').getBoundingClientRect()
+      return { cw: Math.round(c.width), bx: Math.round(b.x) }
+    })
+    const build = document.querySelector('.module-build'); const bcs = build ? getComputedStyle(build) : null
+    return {
+      rows,
+      buildStyle: bcs?.borderTopStyle, buildWidth: bcs?.borderTopWidth, buildBg: bcs?.backgroundColor,
+      buildText: build?.textContent.replace(/\s+/g, ' ').trim(),
+      phaseSub: document.querySelector('.phase-title small')?.textContent,
+      badge: document.querySelector('.hours-badge')?.textContent.trim(),
+    }
+  })
+  ok(sy2.rows.every(r => r.cw === 56) && new Set(sy2.rows.map(r => r.bx)).size === 1, 'R2 topic codes share one fixed column; titles start at one x', JSON.stringify(sy2.rows))
+  ok(sy2.buildStyle === 'dashed' && parseFloat(sy2.buildWidth) > 0 && sy2.buildBg === 'rgba(0, 0, 0, 0)', 'R2 BUILD transparent with dashed outline', JSON.stringify(sy2))
+  ok(sy2.buildText === `Build${curriculum[0].modules[0].build}`, 'R2 BUILD instruction verbatim (no added text)', sy2.buildText)
+  ok(sy2.phaseSub.includes('84h') && !sy2.phaseSub.includes('hours') && sy2.badge === '15h', 'R2 syllabus durations use compact h format', JSON.stringify(sy2))
+  await shot(p, 'r2-syllabus-dark-390')
+
+  console.log('== round-2: topic hub overview ==')
+  await p.locator('.topic-open').first().click()
+  await p.waitForSelector('.topic-hub')
+  const hub = await p.evaluate(() => {
+    const row = document.querySelector('.hub-subtopic')
+    const box = document.querySelector('.hub-check-box')
+    const br = box?.getBoundingClientRect(); const bs = box ? getComputedStyle(box) : null
+    const chev = document.querySelector('.hub-row-chevron'); const qr = chev?.getBoundingClientRect(); const rr = row?.getBoundingClientRect()
+    return {
+      pills: document.querySelectorAll('.hub-review').length,
+      chevrons: document.querySelectorAll('.hub-row-chevron').length,
+      chevGap: qr && rr ? Math.round(rr.right - qr.right) : null,
+      boxW: br ? Math.round(br.width) : null, boxH: br ? Math.round(br.height) : null, boxRadius: bs?.borderTopLeftRadius,
+      checkBtn: (() => { const b = document.querySelector('.hub-subtopic-check'); const r = b?.getBoundingClientRect(); return r ? [Math.round(r.width), Math.round(r.height)] : null })(),
+      actions: [...document.querySelectorAll('.hub-actions button')].map(b => b.textContent.trim()),
+      headerDur: document.querySelector('.hub-header p')?.textContent.replace(/\s+/g, ' ').trim(),
+    }
+  })
+  ok(hub.pills === 0, 'R2 per-row Mark review pill removed', String(hub.pills))
+  ok(hub.chevrons >= 1 && hub.chevGap !== null && hub.chevGap >= 0 && hub.chevGap <= 36, 'R2 one trailing arrow at the far right of each row', JSON.stringify(hub))
+  ok(hub.boxW === hub.boxH && hub.boxW >= 22 && hub.boxW <= 26 && hub.boxRadius !== '50%', 'R2 subtopic checkbox is a rounded square (not oval)', JSON.stringify(hub))
+  ok(hub.checkBtn && hub.checkBtn[0] >= 40 && hub.checkBtn[1] >= 40, 'R2 checkbox hit area ~44px', JSON.stringify(hub.checkBtn))
+  ok(hub.actions[1] === 'Complete' && hub.actions[2] === 'Review' && (hub.actions[0] === 'Continue' || hub.actions[0] === 'Pause topic'), 'R2 bottom actions labeled Continue / Complete / Review', JSON.stringify(hub.actions))
+  ok(/5h/.test(hub.headerDur || '') && !/hr/.test(hub.headerDur || ''), 'R2 hub duration uses compact h/m', hub.headerDur)
+  // completion toggle + checked styling, then undo
+  await p.locator('.hub-subtopic-check').first().click(); await p.waitForTimeout(250)
+  const checked = await p.evaluate(() => { const b = document.querySelector('.hub-check-box'); const s = getComputedStyle(b); return { pressed: document.querySelector('.hub-subtopic-check')?.getAttribute('aria-pressed'), bg: s.backgroundColor } })
+  ok(checked.pressed === 'true' && checked.bg === 'rgb(27, 96, 68)', 'R2 checked subtopic box is deep green', JSON.stringify(checked))
+  await p.locator('.hub-subtopic-check').first().click(); await p.waitForTimeout(250)
+  // Review retains its behavior (topic-level marker)
+  const code0 = curriculum[0].modules[0].topics[0].code
+  await p.locator('.hub-actions button').filter({ hasText: 'Review' }).click(); await p.waitForTimeout(250)
+  let stR = await state(p)
+  ok(stR.reviewNeeded?.[code0] === true, 'R2 Review action still sets the topic review marker', code0)
+  await p.locator('.hub-actions button').filter({ hasText: 'Review' }).click(); await p.waitForTimeout(250)
+  stR = await state(p)
+  ok(stR.reviewNeeded?.[code0] !== true, 'R2 Review action toggles the marker off again')
+  // stored per-subtopic markers still render in Syllabus (data preserved)
+  await p.evaluate((code) => { const k = 'zero-job-ready-react-v1'; const s = JSON.parse(localStorage.getItem(k)); s.reviewNeeded[`${code}:subtopic:1`] = true; localStorage.setItem(k, JSON.stringify(s)) }, curriculum[0].modules[0].topics[0].id)
+  await p.reload(); await p.waitForSelector('.app-shell')
+  const seeded = await state(p)
+  ok(seeded.reviewNeeded?.[`${curriculum[0].modules[0].topics[0].id}:subtopic:1`] === true, 'R2 stored subtopic review markers preserved in state')
+  await shot(p, 'r2-hub-dark-390')
+
+  console.log('== round-2: resources two actions + PDF URL via Add link ==')
+  await p.getByRole('tab', { name: /Resources/ }).click(); await p.waitForTimeout(350)
+  await p.evaluate(() => { const b = [...document.querySelectorAll('.resource-view-switch button')].find(x => x.textContent.includes('PDFs')); b?.click() })
+  await p.waitForTimeout(350)
+  const res = await p.evaluate(() => ({
+    formText: document.querySelector('.hub-resource-form')?.textContent.replace(/\s+/g, ' ').trim(),
+    addPdfBtns: [...document.querySelectorAll('.hub-resource-form button')].filter(b => /Add PDF link/.test(b.textContent)).length,
+    primary: document.querySelector('.hub-resource-form .primary')?.textContent.trim(),
+    picker: document.querySelector('.hub-file-picker')?.textContent.replace(/\s+/g, ' ').trim(),
+  }))
+  ok(res.addPdfBtns === 0 && !/Add PDF link/.test(res.formText || ''), 'R2 separate Add PDF link button removed', res.formText)
+  ok(res.primary === 'Add link' && /Upload PDF/.test(res.picker || ''), 'R2 exactly two primary resource actions (Add link / Upload PDF)', JSON.stringify(res))
+  await p.fill('input[placeholder="Resource title"]', 'Course syllabus')
+  await p.fill('input[placeholder*="example.com/resource"]', 'https://example.com/files/syllabus.pdf')
+  await p.locator('.hub-resource-form .primary').click(); await p.waitForTimeout(350)
+  const afterPdf = await state(p)
+  const pdfRes = (afterPdf.resources || []).find(r => r.title === 'Course syllabus')
+  ok(pdfRes?.kind === 'pdf' && pdfRes?.url === 'https://example.com/files/syllabus.pdf', 'R2 direct PDF URL via Add link keeps PDF kind + url', JSON.stringify(pdfRes))
+  ok(await p.locator('.hub-resource', { hasText: 'PDF link' }).count() >= 1, 'R2 PDF link resource renders (with Preview)')
+  await p.fill('input[placeholder="Resource title"]', 'MDN docs')
+  await p.fill('input[placeholder*="example.com/resource"]', 'https://developer.mozilla.org/')
+  await p.locator('.hub-resource-form .primary').click(); await p.waitForTimeout(350)
+  const afterLink = await state(p)
+  ok((afterLink.resources || []).some(r => r.title === 'MDN docs' && r.kind === 'link'), 'R2 normal web URL via Add link stays a link resource')
+  await p.fill('input[placeholder="Resource title"]', 'Broken')
+  await p.fill('input[placeholder*="example.com/resource"]', 'notaurl')
+  await p.locator('.hub-resource-form .primary').click(); await p.waitForTimeout(300)
+  ok(await p.locator('.hub-error').count() >= 1, 'R2 invalid URL through Add link shows validation error')
+  await shot(p, 'r2-resources-dark-390')
+
+  console.log('== round-2: plan checkbox, durations, selected day ==')
+  await p.evaluate(() => document.querySelector('.hub-back')?.click()); await p.waitForTimeout(500)
+  await navTo('Plan')
+  const planNow = await p.evaluate(() => {
+    const d = document.querySelector('.plan-done'); const r = d?.getBoundingClientRect(); const ds = d ? getComputedStyle(d) : null
+    const sel = document.querySelector('.day-strip button.selected'); const ss = sel ? getComputedStyle(sel) : null
+    const sb = sel?.querySelector('b'); const sbs = sb ? getComputedStyle(sb) : null
+    return {
+      box: r ? [Math.round(r.width), Math.round(r.height)] : null, radius: ds?.borderTopLeftRadius,
+      durations: [...document.querySelectorAll('.plan-duration')].slice(0, 4).map(el => el.textContent.trim()),
+      summary: document.querySelector('.plan-day-summary')?.textContent.replace(/\s+/g, ' ').trim(),
+      selBg: ss?.backgroundColor, selColor: ss?.color, selBColor: sbs?.color,
+    }
+  })
+  ok(planNow.box && planNow.box[0] >= 22 && planNow.box[0] <= 26 && planNow.box[0] === planNow.box[1], 'R2 Plan checkbox visual is 22–26px square', JSON.stringify(planNow.box))
+  ok(planNow.radius === '7px', 'R2 Plan checkbox rounded-square radius', planNow.radius)
+  ok(planNow.durations.length > 0 && planNow.durations.every(t => /^\d+m$|^\d+h( \d+m)?$/.test(t)), 'R2 Plan durations compact h/m (no hr/min words)', JSON.stringify(planNow.durations))
+  ok(/(?:\d+h(?: \d+m)?|\d+m) planned/.test(planNow.summary || ''), 'R2 day summary uses compact h/m ("3h planned")', planNow.summary)
+  ok(planNow.selBg === 'rgb(27, 96, 68)', 'R2 selected day is deep green', JSON.stringify(planNow))
+  ok(planNow.selBColor === 'rgb(255, 255, 255)' || planNow.selBColor === 'rgb(242, 251, 246)', 'R2 selected day label high-contrast', planNow.selBColor)
+  await p.locator('.plan-done').first().click(); await p.waitForTimeout(300)
+  const doneNow = await state(p)
+  ok(doneNow.sessions.some(s => s.done), 'R2 Plan checkbox completion persists to state')
+  await p.locator('.plan-done').first().click(); await p.waitForTimeout(250)
+  await shot(p, 'r2-plan-dark-390')
   await p.close()
 }
 

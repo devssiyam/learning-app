@@ -188,3 +188,122 @@ body .first-launch-panel .enter-learnx{
   .launch-welcome .launch-center{gap:20px}
   .setup-fields{gap:18px}
 }
+
+/* ============================================================
+   PR27 round 2 — onboarding composition polish, Settings
+   background-first rows, Topic Hub rows, Plan/Syllabus precision.
+   Loaded last (same file). Presentation only.
+   ============================================================ */
+
+/* --- Welcome: tighter hero lockup (logo+heading group), quieter balance --- */
+.launch-welcome .launch-center{gap:24px}
+.launch-hero{width:112px;height:112px;border-radius:32px}
+.first-launch-panel .launch-tagline{font-size:clamp(29px,7vw,46px)!important;max-width:16ch;line-height:1.12}
+/* Dark theme: the login link sits over the pale mint tail of the gradient,
+   so it needs deep-green text there (white was unreadable). */
+:root[data-theme="dark"] .welcome-login-link{color:#0C2E1F}
+:root[data-theme="dark"] .welcome-login-link span{color:#0C2E1F}
+
+/* --- Profile & Setup: one avatar with an overlaid camera badge --- */
+.first-launch-panel .onboarding-avatar{overflow:visible;width:88px;height:88px}
+.first-launch-panel .onboarding-avatar img{border-radius:50%}
+.first-launch-panel .photo-camera{
+  position:absolute;right:-3px;bottom:-3px;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;pointer-events:none;z-index:2;
+  background:#1B6044;color:#F2FBF6;border:2px solid var(--bg);
+  box-shadow:0 4px 12px -4px rgba(0,0,0,.45);
+}
+:root[data-theme="light"] .first-launch-panel .photo-camera{background:#1B6044;color:#fff;border-color:#EFF7F1}
+.setup-fields .onboard-days{gap:8px}
+.setup-fields .onboard-days button{border-radius:14px!important;min-height:48px}
+
+/* --- Ready: stronger completion mark, tighter icon→heading rhythm --- */
+.launch-ready .ready-center{gap:20px}
+.launch-ready .complete-mark{
+  width:88px;height:88px;border-width:1.5px;
+  border-color:color-mix(in srgb,var(--accent) 60%,transparent);
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 16%,transparent),transparent 68%);
+  color:var(--accent);
+}
+.launch-ready .complete-mark svg{width:38px;height:38px}
+:root[data-theme="dark"] .launch-ready .complete-mark{color:#B9E4CC;border-color:rgba(185,228,204,.8);background:radial-gradient(circle,color-mix(in srgb,#2D966D 26%,transparent),transparent 68%)}
+
+/* --- Settings: background-first Learning + Appearance (no pill cards/icon boxes) --- */
+.settings-page .row-group .setting-head,
+.settings-page .row-group .settings-link-row{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding-left:0!important;padding-right:0!important;
+}
+.settings-page .row-group .setting-icon,
+.settings-page .appearance-panel .setting-icon{
+  background:transparent!important;border:0!important;
+  width:auto!important;height:auto!important;color:var(--soft)!important;
+}
+.settings-page .backup-panel .backup-actions{padding-top:0}
+
+/* --- Topic Hub overview rows: square checkbox, one trailing arrow --- */
+.hub-subtopic{grid-template-columns:44px minmax(0,1fr)!important}
+.hub-subtopic-check{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:0!important;border:0!important;border-radius:12px!important;background:transparent!important;
+  display:grid!important;place-items:center!important;color:var(--ink);
+}
+.hub-subtopic-check[aria-pressed="true"]{background:transparent!important}
+.hub-subtopic-check .hub-check-box{
+  width:24px;height:24px;border-radius:7px;flex:none;
+  border:1.5px solid var(--line-strong);background:transparent;color:transparent;
+  display:grid;place-items:center;
+  transition:border-color .15s ease,background-color .15s ease,color .15s ease;
+}
+.hub-subtopic-check .hub-check-box svg{flex:none}
+.hub-subtopic-check:hover .hub-check-box{border-color:var(--accent)}
+.hub-subtopic-check:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-theme="light"] .hub-subtopic-check .hub-check-box{border-color:color-mix(in srgb,#1B6044 50%,transparent)}
+.hub-subtopic.checked .hub-subtopic-check .hub-check-box{
+  background:#1B6044;border-color:#1B6044;color:#fff;
+}
+.hub-subtopic-open{width:100%}
+.hub-subtopic-open .hub-row-chevron{margin-left:auto;flex:none;color:var(--muted)}
+
+/* --- Resources: Upload PDF picker matches Add link, green-neutral colour --- */
+.topic-hub .file-actions .hub-file-picker{
+  color:var(--soft)!important;border-radius:12px;min-height:44px;padding:0 16px;
+}
+.topic-hub .file-actions .hub-file-picker:hover{color:var(--ink)!important}
+
+/* --- Plan: compact 24px checkbox (44px hit area), deep-green selected day --- */
+.plan-screen .plan-done{
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  border-radius:7px!important;
+}
+.plan-screen .plan-done::after{inset:-10px!important;border-radius:12px}
+.plan-screen .plan-done.done,.plan-screen .plan-done.done:hover{
+  background:#1B6044!important;border-color:#1B6044!important;color:#fff!important;
+}
+.day-strip button.selected{
+  background:#1B6044!important;border-color:#2D966D!important;color:#F2FBF6!important;
+  box-shadow:none!important;
+}
+.day-strip button.selected b{color:#fff!important}
+.day-strip button.selected small{color:#CFEEDC!important}
+.day-strip button.selected i.day-dot{background:#B9E4CC!important}
+.day-strip button.selected i.day-dot.overdue{background:#F08F7C!important;box-shadow:0 0 7px rgba(240,143,124,.6)}
+
+/* --- Syllabus: stable code column; BUILD transparent with genuine dashed outline --- */
+.topic-open .topic-code{
+  width:56px!important;min-width:56px!important;flex:none!important;text-align:center!important;
+  font-variant-numeric:tabular-nums;
+}
+.module-build{
+  background:transparent!important;
+  border:1.5px dashed color-mix(in srgb,var(--line-strong) 85%,transparent)!important;
+  border-radius:14px!important;padding:12px 14px!important;margin-top:12px!important;
+}
+
+@media(max-width:640px){
+  .launch-hero{width:96px;height:96px;border-radius:28px}
+  .launch-welcome .launch-center{gap:20px}
+}
+@media(max-height:700px){
+  .launch-hero{width:88px;height:88px;border-radius:26px}
+}

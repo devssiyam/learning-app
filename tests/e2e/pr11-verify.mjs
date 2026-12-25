@@ -85,10 +85,10 @@ for (const theme of ['dark', 'light']) {
   await p.waitForSelector('.launch-setup')
 
   // ---- Combined setup: profile part (Name + photo + study days on one screen) ----
-  ok((await p.locator('.onboarding-head h1').innerText()) === 'Profile & Study Setup', `${theme} combined setup heading`)
+  ok((await p.locator('.onboarding-head h1').innerText()) === 'Profile & Setup', `${theme} combined setup heading`)
   ok((await p.locator('.step-indicator').innerText()).includes('STEP 2 OF 3'), `${theme} step 2 of 3 indicator`)
-  ok(await p.locator('#onboardPhoto').count() === 1 && await p.locator('.photo-add').count() === 1, `${theme} photo picker + Add photo action`)
-  ok(await p.locator('.photo-add').getByText('Optional').count() === 0, `${theme} no Optional badge`)
+  ok(await p.locator('#onboardPhoto').count() === 1 && await p.locator('.photo-add').count() === 0 && await p.locator('.photo-camera').count() === 1, `${theme} one avatar camera badge, no separate Add photo button`)
+  ok((await p.locator('#onboardPhoto').getAttribute('aria-label')) === 'Upload profile photo', `${theme} accessible upload label on the single avatar control`)
   await p.locator('.setup-done').click()
   ok(/name/i.test(await p.locator('.field-error[role=alert]').first().innerText()), `${theme} name required`)
   await p.fill('#onboardName', 'Ada Lovelace')
@@ -136,7 +136,7 @@ for (const theme of ['dark', 'light']) {
     appEntered: Boolean(document.querySelector('.home-screen')),
   }))
   ok(done.h1 === 'Your plan is ready.' && done.brand === 'LearnX', `${theme} ready copy`, JSON.stringify(done))
-  ok(done.buttons.length === 1 && done.buttons[0] === 'Enter LearnX', `${theme} single Enter LearnX action`, JSON.stringify(done.buttons))
+  ok(done.buttons.length === 1 && done.buttons[0] === 'ENTER LEARNX', `${theme} single Enter LearnX action`, JSON.stringify(done.buttons))
   ok(done.cards === 0 && !done.appEntered, `${theme} no summaries/cards; app not auto-entered`)
   await p.locator('.complete-cta').click()
   await p.waitForSelector('.app-shell')
@@ -167,7 +167,7 @@ console.log('== log-in entry & draft resume ==')
   // interrupted onboarding resumes at the combined setup screen
   await p.reload()
   await p.waitForSelector('.launch-setup')
-  ok((await p.locator('.onboarding-head h1').innerText()) === 'Profile & Study Setup', 'draft resumes at combined setup')
+  ok((await p.locator('.onboarding-head h1').innerText()) === 'Profile & Setup', 'draft resumes at combined setup')
   const d = await draft(p)
   ok(d && d.name === 'Sam' && d.entryMethod === 'signin', 'draft keeps name + entry method', JSON.stringify(d && { n: d.name, e: d.entryMethod }))
   await p.locator('.setup-done').click()
@@ -261,7 +261,7 @@ console.log('== profile screen ==')
   await p.waitForSelector('.settings-page')
   ok((await p.locator('.page-name h1').textContent()) === 'Settings', 'centered title is Settings (PR25)')
   const heads = (await p.locator('.setting-head h2').allTextContents()).sort()
-  const expected = ['Account', 'Appearance', 'Data & Storage', 'Danger Zone', 'About'].sort()
+  const expected = ['Account', 'Appearance', 'Danger Zone', 'About'].sort()  // PR27 round 2: redundant Data & Storage heading row removed
   ok(JSON.stringify(heads) === JSON.stringify(expected), 'exact section set', JSON.stringify(heads))
   const removed = await p.evaluate(() => ({
     prefs: [...document.querySelectorAll('.setting-head h2')].some(h => /preferences/i.test(h.textContent)),
@@ -436,7 +436,7 @@ for (const theme of ['dark', 'light']) {
     await p.locator('.profile-trigger').click()
     await p.waitForSelector('.settings-page')
     ok(await noHScroll(p), `${label} profile no h-scroll`)
-    const headsOk = await p.evaluate(() => document.querySelectorAll('.setting-head h2').length === 5)
+    const headsOk = await p.evaluate(() => document.querySelectorAll('.setting-head h2').length === 4)  // PR27 round 2: Data & Storage head removed
     ok(headsOk, `${label} profile sections intact`)
     // feedback dialog fits
     await p.locator('.about-feedback button').click()

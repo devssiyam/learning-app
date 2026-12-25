@@ -2,13 +2,13 @@ import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs))
 
-/** Compact duration label: 45 → "45 min", 60 → "1 hr", 90 → "1 hr 30 min". */
+/** Compact duration label: 45 → "45m", 60 → "1h", 90 → "1h 30m", 180 → "3h". */
 export const fmtDuration = (minutes: number): string => {
   const m = Math.max(0, Math.round(minutes))
-  if (m < 60) return `${m} min`
+  if (m < 60) return `${m}m`
   const h = Math.floor(m / 60)
   const rest = m % 60
-  return rest ? `${h} hr ${rest} min` : `${h} hr`
+  return rest ? `${h}h ${rest}m` : `${h}h`
 }
 
 /** Extract an 11-char YouTube video id from common URL shapes; null when unsupported. */
