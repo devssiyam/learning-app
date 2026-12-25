@@ -265,7 +265,7 @@ console.log('== FX-006 conflict calculation ==')
     }
   })
   ok(!fx6.completedConflict, 'FX-006: completed session card shows no phantom load conflict', JSON.stringify(fx6.completedConflict))
-  ok(/165\s*min planned/.test(fx6.daySummary || ''), 'FX-006: day summary counts 165 open minutes (not 225)', fx6.daySummary)
+  ok(/2h 45m planned/.test(fx6.daySummary || ''), 'FX-006: day summary counts 165 open minutes as 2h 45m (not 225)', fx6.daySummary)
   ok(!fx6.dayAlert, 'FX-006: day-load alert stays quiet below availability', String(fx6.dayAlert))
 
   // Day-load recalculation is dynamic: completing an open session removes its
@@ -273,21 +273,21 @@ console.log('== FX-006 conflict calculation ==')
   await p.locator('.plan-session .plan-done').nth(1).click() // o1 (open, 45min)
   await p.waitForTimeout(400)
   const afterComplete = await p.evaluate(() => document.querySelector('.plan-day-summary')?.textContent || '')
-  ok(/120\s*min planned/.test(afterComplete), 'FX-006: completing an open session drops it from day load (165 -> 120)', afterComplete)
+  ok(/2h planned/.test(afterComplete), 'FX-006: completing an open session drops it from day load (165 -> 120 = 2h)', afterComplete)
   await p.locator('.plan-session .plan-done').nth(1).click() // reopen o1
   await p.waitForTimeout(400)
   const afterReopen = await p.evaluate(() => document.querySelector('.plan-day-summary')?.textContent || '')
-  ok(/165\s*min planned/.test(afterReopen), 'FX-006: reopening restores the session to day load (120 -> 165)', afterReopen)
+  ok(/2h 45m planned/.test(afterReopen), 'FX-006: reopening restores the session to day load (120 -> 165 = 2h 45m)', afterReopen)
   await p.locator('.mini-menu-trigger').nth(1).click() // o1 menu -> Remove
   await p.waitForTimeout(250)
   await p.locator('.mini-menu [role="menuitem"]:has-text("Remove")').click()
   await p.waitForTimeout(400)
   const afterRemove = await p.evaluate(() => document.querySelector('.plan-day-summary')?.textContent || '')
-  ok(/120\s*min planned/.test(afterRemove), 'FX-006: removing an open session drops it from day load', afterRemove)
+  ok(/2h planned/.test(afterRemove), 'FX-006: removing an open session drops it from day load', afterRemove)
   await p.locator('.undo-banner button').click()
   await p.waitForTimeout(400)
   const afterUndo = await p.evaluate(() => document.querySelector('.plan-day-summary')?.textContent || '')
-  ok(/165\s*min planned/.test(afterUndo), 'FX-006: Undo restores the session and the day load (back to 165)', afterUndo)
+  ok(/2h 45m planned/.test(afterUndo), 'FX-006: Undo restores the session and the day load (back to 165)', afterUndo)
 
   // Add Session: totals exclude the completed session (165 open + new)
   await nav(p, 'Home')
@@ -470,8 +470,8 @@ console.log('== FX-008 topic panel removal ==')
     const buttons = [...document.querySelectorAll('.topic-hub button')].map(b => (b.textContent || b.getAttribute('aria-label') || '').trim())
     return {
       hasDone: /Mark incomplete|Reopen topic/i.test(text),
-      hasReview: /Needs review|Mark review/i.test(text),
-      hasSubtopicChecks: buttons.some(t => /^Complete |Mark review/i.test(t)),
+      hasReview: buttons.some(t => t === 'Review' || t === 'Needs review'), // PR27 round 2 bottom label
+      hasSubtopicChecks: buttons.some(t => /^Complete /.test(t)),
     }
   })
   await p.click('.hub-tabs button:has-text("Notes")')

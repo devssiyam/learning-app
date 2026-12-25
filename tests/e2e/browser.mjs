@@ -62,23 +62,22 @@ try {
       const wait = () => p.waitForTimeout(550)
       await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
       await goto()
-      for (let name of ['Sign up', 'Log in']) {
+      for (let name of ['Sign Up', 'Sign In']) {
+        await click('.welcome-get-started')
         await text(name)
         await p.fill('#authEmail', 'ada@example.com')
         await p.fill('#authPassword', 'correct-horse-battery')
         await click('.auth-submit-button')
-        await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+        await p.waitForSelector('.launch-setup')
         await p.fill('#onboardName', 'Ada Lovelace')
-        await click('.onboarding-next')
-        await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-        await click('.onboarding-next')
-        await p.waitForSelector('.launch-complete')
+        await click('.setup-done')
+        await p.waitForSelector('.launch-ready')
         await click('.complete-cta')
         await p.waitForSelector('.home-screen')
         await wait()
         assert((await state()).sessions.length > 0)
         console.log(name, 'onboarded')
-        if (name != 'Log in') {
+        if (name != 'Sign In') {
           await p.evaluate(() => localStorage.clear())
           await goto()
           await p.waitForSelector('.launch-welcome')
@@ -114,7 +113,7 @@ try {
         0,
         'header subtopics-checked bar removed in PR13',
       )
-      await text('Mark topic complete')
+      await p.locator('.hub-actions button').filter({ hasText: 'Complete' }).first().click()  // PR27 round 2 label
       await wait()
       console.log('topics', (await state()).topics)
       await nav(2)
@@ -133,10 +132,9 @@ try {
       const url = 'https://www.youtube.com/watch?v=8mAITcNt710'
       await p.fill('[type=url]', url)
       await text('Add video')
-      assert.equal(
-        await p.locator('.hub-resource a').first().getAttribute('href'),
-        url,
-      )
+      assert.equal(await p.locator('.hub-resource a').count(), 0, 'video rows have no Open link (PR27 round 3)')
+      assert((await p.locator('.hub-resource .resource-play').count()) >= 1, 'video rows keep Play')
+      assert((await state()).resources.some((r) => r.url === url), 'added video stored with its URL')
       await click('.resource-view-switch button:has-text("PDFs & Links")')
       await p
         .locator('.hub-file-picker input')
@@ -168,6 +166,10 @@ try {
       await click('[aria-label="Close note editor"]')
       await click('.hub-note-item button')
       await p.fill('.note-textarea', 'Network edited')
+      // The editor autosaves on a 350ms debounce; under the fake clock installed
+      // above, real elapsed time does not fire page timers, so advance the
+      // mocked clock past the debounce (same assertion, deterministic timing).
+      await p.clock.fastForward(500)
       await wait()
       assert.equal((await state()).notes[0].body, 'Network edited')
       await click('[aria-label="Delete Reading"]')
@@ -298,7 +300,7 @@ try {
     await p.getByRole('menuitemradio', { name: /^DSA/ }).click()
     await click('.phase-trigger')
     await click('.topic-open')
-    await text('Mark topic complete')
+    await p.locator('.hub-actions button').filter({ hasText: 'Complete' }).first().click()  // PR27 round 2 label
     await nav(0)
     await p.waitForTimeout(150)
     console.log('stats', await p.locator('.main-track-numbers').allInnerTexts())
@@ -329,20 +331,17 @@ try {
         if (width === 320) await shot(step + width)
       }
       await fits('welcome')
-      await click('.welcome-signup')
+      await click('.welcome-get-started')
       await fits('signup')
       await p.fill('#authEmail', 'ada@example.com')
       await p.fill('#authPassword', 'correct-horse-battery')
       await click('.auth-submit-button')
-      await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
-      await fits('step1')
+      await p.waitForSelector('.launch-setup')
+      await fits('setup')
       await p.fill('#onboardName', 'Ada')
-      await click('.onboarding-next')
-      await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-      await fits('step2')
-      await click('.onboarding-next')
-      await p.waitForSelector('.launch-complete')
-      await fits('complete')
+      await click('.setup-done')
+      await p.waitForSelector('.launch-ready')
+      await fits('ready')
       await click('.complete-cta')
       await p.waitForSelector('.home-screen')
       // return to a fresh welcome for the next width
@@ -372,7 +371,7 @@ try {
     await click('[aria-label=Search]')
     await p.fill('[cmdk-input]', 'Internet Fundamentals')
     await p.keyboard.press('Enter')
-    await text('Mark topic complete')
+    await p.locator('.hub-actions button').filter({ hasText: 'Complete' }).first().click()  // PR27 round 2 label
     await nav(1)
     await click('.plan-auto-button')
     await click('.action-preview-dialog .onboarding-next')
@@ -832,16 +831,14 @@ try {
   await run('profile-settings', async ({ p, click, text, esc, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Sign up')
+    await click('.welcome-get-started')
     await p.fill('#authEmail', 'ada@example.com')
     await p.fill('#authPassword', 'correct-horse-battery')
     await click('.auth-submit-button')
-    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+    await p.waitForSelector('.launch-setup')
     await p.fill('#onboardName', 'Ada Lovelace')
-    await click('.onboarding-next')
-    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-    await click('.onboarding-next')
-    await p.waitForSelector('.launch-complete')
+    await click('.setup-done')
+    await p.waitForSelector('.launch-ready')
     await click('.complete-cta')
     await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
@@ -851,7 +848,7 @@ try {
     assert.equal(await p.locator('.page-name h1').textContent(), 'Settings')
     assert.equal(await p.locator('.profile-menu').count(), 0, 'profile dropdown must be gone')
     // Every supported settings group exists exactly where the app implements it.
-    for (const heading of ['Account', 'Appearance', 'Data & Storage', 'Danger Zone', 'About']) {
+    for (const heading of ['Account', 'Appearance', 'Danger Zone', 'About']) {  // PR27 round 2: Data & Storage heading row removed
       assert((await p.locator('.setting-head h2', { hasText: heading }).count()) >= 1, `missing settings group: ${heading}`)
     }
     // Preference sections were removed from Profile (their data stays intact).
@@ -859,6 +856,8 @@ try {
       assert.equal(await p.locator('.setting-head h2', { hasText: removed }).count(), 0, `removed settings group still present: ${removed}`)
     }
     assert.equal(await p.locator('.settings-link-row').count(), 1, 'single Sign-in options entry')
+    assert.equal(await p.locator('.setting-head h2', { hasText: 'Data & Storage' }).count(), 0, 'redundant Data & Storage row removed (PR27 round 2)')
+    assert.equal(await p.locator('.backup-actions button').count() >= 1 && await p.locator('.import-button').count() === 1, true, 'export/import actions retained under Your data and support')
     // No notifications settings — notifications are not implemented as settings.
     assert.equal(await p.getByRole('heading', { name: 'Notifications' }).count(), 0)
     // Profile header shows the display name collected during onboarding.
@@ -894,16 +893,14 @@ try {
   await run('nav-dock', async ({ p, click, text, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Sign up')
+    await click('.welcome-get-started')
     await p.fill('#authEmail', 'ada@example.com')
     await p.fill('#authPassword', 'correct-horse-battery')
     await click('.auth-submit-button')
-    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+    await p.waitForSelector('.launch-setup')
     await p.fill('#onboardName', 'Ada Lovelace')
-    await click('.onboarding-next')
-    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-    await click('.onboarding-next')
-    await p.waitForSelector('.launch-complete')
+    await click('.setup-done')
+    await p.waitForSelector('.launch-ready')
     await click('.complete-cta')
     await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
@@ -959,16 +956,14 @@ try {
   await run('header-centering', async ({ p, click, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await click('.welcome-signup')
+    await click('.welcome-get-started')
     await p.fill('#authEmail', 'ada@example.com')
     await p.fill('#authPassword', 'correct-horse-battery')
     await click('.auth-submit-button')
-    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+    await p.waitForSelector('.launch-setup')
     await p.fill('#onboardName', 'Ada Lovelace')
-    await click('.onboarding-next')
-    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-    await click('.onboarding-next')
-    await p.waitForSelector('.launch-complete')
+    await click('.setup-done')
+    await p.waitForSelector('.launch-ready')
     await click('.complete-cta')
     await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
@@ -1017,16 +1012,14 @@ try {
   await run('review-queue', async ({ p, click, text, nav, goto, shot, state }) => {
     await p.clock.install({ time: new Date('2026-12-14T06:00:00Z') })
     await goto()
-    await text('Sign up')
+    await click('.welcome-get-started')
     await p.fill('#authEmail', 'ada@example.com')
     await p.fill('#authPassword', 'correct-horse-battery')
     await click('.auth-submit-button')
-    await p.waitForSelector('.step-indicator:has-text("STEP 1 OF 2")')
+    await p.waitForSelector('.launch-setup')
     await p.fill('#onboardName', 'Ada Lovelace')
-    await click('.onboarding-next')
-    await p.waitForSelector('.step-indicator:has-text("STEP 2 OF 2")')
-    await click('.onboarding-next')
-    await p.waitForSelector('.launch-complete')
+    await click('.setup-done')
+    await p.waitForSelector('.launch-ready')
     await click('.complete-cta')
     await p.waitForSelector('.home-screen')
     await p.waitForTimeout(600)
@@ -1036,7 +1029,7 @@ try {
     let st = await state()
     const topicId = st.lastViewedTopicId
     assert(topicId, 'hub records the viewed topic')
-    await p.locator('.hub-actions button').filter({ hasText: 'Mark for review' }).click()
+    await p.locator('.hub-actions button').filter({ hasText: 'Review' }).click()  // PR27 round 2 label
     await p.waitForTimeout(150)
     st = await state()
     const topicCode = Object.keys(st.reviewNeeded).find((k) => !k.includes(':subtopic:'))
@@ -1055,8 +1048,10 @@ try {
     assert.notEqual(st.topics[topicCode], 'done', 'assessment must not auto-complete the topic')
     assert.equal(st.sessions.filter((s) => s.actualMinutes > 0).length, 0, 'assessment must not add study time')
     // Re-mark the topic, then mark one subtopic for revision too.
-    await p.locator('.hub-actions button').filter({ hasText: 'Mark for review' }).click()
-    await p.locator('.hub-review').first().click()
+    await p.locator('.hub-actions button').filter({ hasText: 'Review' }).click()  // PR27 round 2 label
+    // PR27 round 3: per-subtopic review is toggled by the compact flag icon.
+    await p.locator('.hub-review-flag').first().click()
+    assert.equal(await p.locator('.hub-review-flag').first().getAttribute('aria-pressed'), 'true', 'subtopic review flag toggles on')
     await p.waitForTimeout(150)
     st = await state()
     const subKeys = Object.keys(st.reviewNeeded).filter((k) => k.includes(':subtopic:'))
@@ -1341,7 +1336,7 @@ try {
     assert.match(await card.locator('h3').innerText(), /Internet Fundamentals/, 'topic-linked card shows the topic name')
     assert.equal(await card.locator('.module-kicker').count(), 0, 'no track/module breadcrumb')
     assert(!/\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}/.test(cardText), `no clock ranges in card: ${cardText}`)
-    assert.match(await card.locator('.plan-duration').innerText(), /^\d+ (min|hr)/)
+    assert.match(await card.locator('.plan-duration').innerText(), /^\d+m$|^\d+h( \d+m)?$/)
     assert.equal(await card.locator('.status-pill').count(), 0, 'Upcoming/status label removed from plan cards (PR #13 §6)')
     const details = card.locator('details.plan-subtopics')
     assert.equal(await details.count(), 1, 'subtopics disclosure kept under the title')
@@ -1403,7 +1398,7 @@ try {
     const header = await p.locator('.hub-header').innerText()
     assert.match(header, /Internet Fundamentals/)
     assert.match(header, /1\.1\.1/)
-    assert.match(header, /5 hr/)
+    assert.match(header, /5h/)  // PR27 round 2 compact h/m
     assert(!/hours estimated/i.test(header), 'no verbose duration copy')
     assert(!/How the Web Works/.test(header), 'no module breadcrumb in header')
     assert.equal(await p.locator('.hub-eyebrow').count(), 0)
@@ -1456,24 +1451,24 @@ try {
     assert.match(await p.locator('.hub-resource').first().innerText(), /Reference link/)
     await p.fill('[placeholder="Resource title"]', 'Course syllabus')
     await p.fill('[type=url]', 'https://example.com/files/syllabus.pdf')
-    await text('Add PDF link')
+    await text('Add link')  // PR27 round 2: direct PDF URLs go through Add link
     assert.match(await p.locator('.hub-resource').first().innerText(), /PDF link/)
-    await p.fill('[placeholder="Resource title"]', 'Not a pdf')
+    await p.fill('[placeholder="Resource title"]', 'Doc page')
     await p.fill('[type=url]', 'https://example.com/doc')
-    await text('Add PDF link')
-    await p.getByText(/points to a PDF file/).waitFor()
-    assert.equal(await p.locator('.hub-resource').count(), 2, 'invalid PDF link rejected')
+    await text('Add link')
+    assert.match(await p.locator('.hub-resource').first().innerText(), /Reference link/)
+    assert.equal(await p.locator('.hub-resource').count(), 3, 'non-PDF URL added as reference link via Add link')
     const pdfPath = path.join(output, 'hub-syllabus.pdf')
     await p.pdf({ format: 'A4', path: pdfPath })
     await p.locator('.hub-file-picker input').setInputFiles(pdfPath)
     await p.locator('.hub-resource', { hasText: 'Local PDF' }).waitFor()
-    assert.equal(await p.locator('.hub-resource').count(), 3)
+    assert.equal(await p.locator('.hub-resource').count(), 4)
     await shot('pr8-hub-library')
     // User rows stay deletable (confirm flow).
     await click('.hub-resource .resource-delete')
     await text('Remove')
     await p.waitForTimeout(200)
-    assert.equal(await p.locator('.hub-resource').count(), 2, 'user resource removed')
+    assert.equal(await p.locator('.hub-resource').count(), 3, 'user resource removed')
     console.log('pr8 hub header, assessment, demo library, player, files')
   })
   await run('pr8-search', async ({ p, click, nav, goto }) => {

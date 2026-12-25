@@ -1,0 +1,498 @@
+/* ============================================================
+   PR27 — Green reference-matched onboarding & precision refinement.
+   Loaded last (after pr26.css). Presentation only.
+
+   Palette sampled directly from the original green references
+   (1st impression.jpg / 2nd number.jpg / 3rd.jpg):
+     deep near-black green  #020403 / #030604
+     deep emerald           #0E281C / #194935
+     mid emerald            #1B6044 / #2F6B54
+     bright emerald-mint    #2D966D / #3F9771
+     pale mint highlight    #8FCEAE / #DEF9D0
+   Dark launch gradient runs near-black at the top through deep and
+   mid emerald to a bright mint-glow tail at the bottom, matching the
+   reference screens. Light theme is the coordinated pale version.
+   No blue/navy values are used anywhere in this layer.
+   ============================================================ */
+
+:root{
+  --screen-grad-launch:linear-gradient(180deg,#F4FAF6 0%,#EDF6F0 38%,#DFF0E6 58%,#CDE9DA 76%,#B9E2CC 90%,#A3D8BC 100%);
+}
+:root[data-theme="dark"]{
+  --screen-grad-launch:linear-gradient(180deg,#020403 0%,#04120C 26%,#0E281C 48%,#10422C 62%,#1B6044 74%,#2D966D 86%,#3F9771 93%,#7FC7A4 98%,#B9E4CC 100%);
+}
+
+/* ---------- Launch surfaces (all onboarding stages) ---------- */
+.first-launch-screen{position:relative;background:var(--screen-grad-launch) var(--bg)!important}
+.first-launch-screen::before{
+  background:
+    radial-gradient(ellipse 115% 46% at 50% -14%,color-mix(in srgb,#2D966D 34%,transparent),transparent 62%),
+    radial-gradient(ellipse 95% 40% at 50% 114%,color-mix(in srgb,#3F9771 26%,transparent),transparent 60%)!important;
+}
+.first-launch-panel{width:min(100%,540px)!important}
+.launch-brand-row{display:flex;justify-content:center;width:100%}
+.topline-spacer{width:44px;height:44px}
+.first-launch-panel .launch-back{
+  width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
+  display:grid!important;place-items:center!important;border-radius:50%!important;
+  background:color-mix(in srgb,var(--panel) 82%,transparent)!important;
+  border:1px solid var(--line)!important;color:var(--ink)!important;
+}
+.first-launch-panel .launch-back:hover{background:var(--panel)!important;border-color:var(--line-strong)!important}
+.first-launch-panel [data-slot=input]{
+  background:color-mix(in srgb,var(--panel) 90%,transparent)!important;
+  border-color:var(--line-strong)!important;
+}
+
+/* Welcome — brand row, centered hero lockup, bottom-anchored single CTA. */
+.launch-welcome .launch-center{gap:30px}
+.launch-hero{
+  width:132px;height:132px;border-radius:36px;display:grid;place-items:center;flex:none;
+  color:var(--accent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--panel) 30%,transparent),color-mix(in srgb,var(--accent) 16%,transparent));
+  border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#FFFFFF 22%,transparent),0 28px 60px -32px color-mix(in srgb,var(--accent) 80%,transparent);
+}
+:root[data-theme="dark"] .launch-hero{color:#CDEEDB;border-color:color-mix(in srgb,#FFFFFF 18%,transparent)}
+.first-launch-panel .launch-tagline{font-size:clamp(30px,7.4vw,50px)!important;max-width:15ch}
+.welcome-single-actions{
+  display:flex!important;flex-direction:column;align-items:center;gap:10px;
+  width:100%!important;max-width:440px!important;margin:0 auto!important;padding-top:0!important;
+}
+body .first-launch-panel .welcome-get-started{
+  width:100%!important;min-height:58px!important;font-size:16.5px!important;font-weight:680!important;
+  text-transform:uppercase;letter-spacing:.07em;
+  background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important;border-color:transparent!important;
+}
+:root[data-theme="dark"] body .first-launch-panel .welcome-get-started{background:#030503!important;color:#F2FBF6!important}
+.welcome-login-link{
+  min-height:44px;height:auto;padding:8px 12px;border:0!important;background:transparent!important;
+  box-shadow:none!important;cursor:pointer;
+  color:var(--soft);font-size:14px;font-weight:560;
+}
+.first-launch-panel .provider-icon{flex:none!important;width:54px!important;height:54px!important}
+.auth-providers{justify-content:center!important}
+.first-launch-panel .programme-row,
+.first-launch-panel .onboarding-toggle{
+  background:color-mix(in srgb,var(--panel) 66%,transparent)!important;
+  border:1px solid var(--line)!important;
+}
+.welcome-login-link span{color:var(--ink);font-weight:680}
+.welcome-login-link:hover span{text-decoration:underline;text-underline-offset:3px}
+
+/* Auth — segmented Sign Up / Sign In over the existing form + providers. */
+.auth-mode{
+  display:flex;gap:4px;padding:4px;width:100%;max-width:440px;
+  border:1px solid var(--line);border-radius:var(--r-pill);
+  background:color-mix(in srgb,var(--panel) 72%,transparent);
+}
+.auth-mode button{
+  flex:1;min-height:46px;border:0;border-radius:var(--r-pill)!important;background:transparent;
+  color:var(--muted);font-size:15px;font-weight:650;cursor:pointer;
+  transition:background .16s ease,color .16s ease;
+}
+.auth-mode button.selected{background:var(--btn-primary);color:var(--btn-primary-fg);font-weight:680}
+.auth-mode button:not(.selected):hover{color:var(--ink)}
+
+/* Profile & Study Setup — Name + Profile Image + Study Days on one screen. */
+.first-launch-panel .step-indicator{color:var(--muted)!important}
+.setup-topline{margin-bottom:22px}
+.setup-head{margin-bottom:24px}
+.setup-fields{display:grid;gap:24px;min-width:0}
+.setup-profile{display:flex;gap:22px;align-items:flex-start;min-width:0}
+.setup-profile .profile-photo-block{
+  flex:none;flex-direction:column;flex-wrap:nowrap;align-items:center;text-align:center;gap:10px;
+}
+.setup-name-field{flex:1;min-width:0;padding-top:4px}
+.setup-fields .onboard-days button{min-width:66px;min-height:50px;padding:0 14px!important}
+.setup-actions{margin-top:auto;padding-top:30px;display:flex;justify-content:center;width:100%}
+body .first-launch-panel .setup-done{
+  flex:1;max-width:440px;width:100%;min-height:58px!important;
+  font-size:16.5px!important;font-weight:680!important;text-transform:uppercase;letter-spacing:.09em;
+  background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important;border-color:transparent!important;
+}
+:root[data-theme="dark"] body .first-launch-panel .setup-done{background:#030503!important;color:#F2FBF6!important}
+body .first-launch-panel .setup-done:disabled{opacity:.55}
+
+/* Ready — separate confirmation screen; ENTER LEARNX is the only action. */
+.launch-ready .ready-center{gap:24px}
+.ready-actions{width:100%;max-width:440px;margin:0 auto;display:flex}
+body .first-launch-panel .enter-learnx{
+  flex:1;width:100%;min-height:58px!important;padding:0 34px!important;
+  font-size:16.5px!important;font-weight:680!important;text-transform:uppercase;letter-spacing:.07em;
+  background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important;border-color:transparent!important;
+}
+:root[data-theme="dark"] body .first-launch-panel .enter-learnx{background:#030503!important;color:#F2FBF6!important}
+
+/* ---------- Syllabus: module content on the Phase surface ---------- */
+.phase-content{padding:4px 14px 16px!important}
+.module-card{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  padding:16px 4px 10px!important;box-shadow:none!important;
+}
+@media(max-width:1150px){
+  .module-card+.module-card{border-top:1px solid var(--line)!important}
+}
+.topic-open{align-items:flex-start!important}
+.topic-open .topic-code{flex:none;margin-top:2px}
+.topic-open b{flex:1;min-width:0}
+.topic-open small{flex:none;margin-left:auto!important;text-align:right;padding-top:3px;font-variant-numeric:tabular-nums}
+.topic-open .review-chip{align-self:flex-start;margin-top:2px}
+.topic-open:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)!important}
+/* BUILD: original icon + label + exact instruction, integrated with no container. */
+.module-build{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding:10px 4px 4px!important;margin-top:8px!important;
+  display:flex;gap:9px;align-items:flex-start;
+}
+.module-build svg{color:var(--accent);flex:none;margin-top:2px}
+.module-build span{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.module-build span b{
+  display:block;font-size:10px!important;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink);margin-bottom:3px;font-weight:700;
+}
+
+/* ---------- Plan: subtopics on the Parent Card surface ---------- */
+.plan-subtopics{background:transparent!important;border-radius:0!important;margin-top:2px!important}
+.plan-screen .plan-subtopic-list{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:4px 0 6px 54px!important;margin-top:0!important;gap:0!important;
+}
+.plan-screen .plan-subtopic-list>label{
+  display:flex;gap:11px;align-items:flex-start;padding:9px 4px;cursor:pointer;
+  border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent);
+}
+.plan-screen .plan-subtopic-list>label [data-slot=checkbox]{flex:none;margin-top:2px}
+.plan-screen .plan-subtopic-list>label span{font-size:14.5px;line-height:1.45;color:var(--ink)}
+.plan-screen .plan-subtopic-list>label.checked span{color:var(--muted)}
+.plan-session-head{align-items:center!important}
+.plan-done{display:grid!important;place-items:center!important}
+.plan-duration{white-space:nowrap!important}
+.plan-session-actions{flex:none!important}
+@media(min-width:641px){
+  .setup-fields .onboard-days{gap:8px}
+  .setup-fields .onboard-days button{min-width:60px;padding:0 10px!important}
+}
+
+/* ---------- Launch responsive ---------- */
+@media(max-width:640px){
+  .first-launch-panel{padding:20px 16px max(18px,env(safe-area-inset-bottom))!important}
+  .launch-hero{width:104px;height:104px;border-radius:30px}
+  .setup-profile{flex-direction:column;align-items:center;gap:16px}
+  .setup-name-field{width:100%;padding-top:0}
+  .setup-fields .onboard-days button{min-width:60px;min-height:48px;padding:0 12px!important}
+  .plan-screen .plan-subtopic-list{padding-left:6px!important}
+}
+@media(max-height:700px){
+  .launch-hero{width:92px;height:92px;border-radius:26px}
+  .launch-welcome .launch-center{gap:20px}
+  .setup-fields{gap:18px}
+}
+
+/* ============================================================
+   PR27 round 2 — onboarding composition polish, Settings
+   background-first rows, Topic Hub rows, Plan/Syllabus precision.
+   Loaded last (same file). Presentation only.
+   ============================================================ */
+
+/* --- Welcome: tighter hero lockup (logo+heading group), quieter balance --- */
+.launch-welcome .launch-center{gap:24px}
+.launch-hero{width:112px;height:112px;border-radius:32px}
+.first-launch-panel .launch-tagline{font-size:clamp(29px,7vw,46px)!important;max-width:16ch;line-height:1.12}
+/* Dark theme: the login link sits over the pale mint tail of the gradient,
+   so it needs deep-green text there (white was unreadable). */
+:root[data-theme="dark"] .welcome-login-link{color:#0C2E1F}
+:root[data-theme="dark"] .welcome-login-link span{color:#0C2E1F}
+
+/* --- Profile & Setup: one avatar with an overlaid camera badge --- */
+.first-launch-panel .onboarding-avatar{overflow:visible;width:88px;height:88px}
+.first-launch-panel .onboarding-avatar img{border-radius:50%}
+.first-launch-panel .photo-camera{
+  position:absolute;right:-3px;bottom:-3px;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;pointer-events:none;z-index:2;
+  background:#1B6044;color:#F2FBF6;border:2px solid var(--bg);
+  box-shadow:0 4px 12px -4px rgba(0,0,0,.45);
+}
+:root[data-theme="light"] .first-launch-panel .photo-camera{background:#1B6044;color:#fff;border-color:#EFF7F1}
+.setup-fields .onboard-days{gap:8px}
+.setup-fields .onboard-days button{border-radius:14px!important;min-height:48px}
+
+/* --- Ready: stronger completion mark, tighter icon→heading rhythm --- */
+.launch-ready .ready-center{gap:20px}
+.launch-ready .complete-mark{
+  width:88px;height:88px;border-width:1.5px;
+  border-color:color-mix(in srgb,var(--accent) 60%,transparent);
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 16%,transparent),transparent 68%);
+  color:var(--accent);
+}
+.launch-ready .complete-mark svg{width:38px;height:38px}
+:root[data-theme="dark"] .launch-ready .complete-mark{color:#B9E4CC;border-color:rgba(185,228,204,.8);background:radial-gradient(circle,color-mix(in srgb,#2D966D 26%,transparent),transparent 68%)}
+
+/* --- Settings: background-first Learning + Appearance (no pill cards/icon boxes) --- */
+.settings-page .row-group .setting-head,
+.settings-page .row-group .settings-link-row{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding-left:0!important;padding-right:0!important;
+}
+.settings-page .row-group .setting-icon,
+.settings-page .appearance-panel .setting-icon{
+  background:transparent!important;border:0!important;
+  width:auto!important;height:auto!important;color:var(--soft)!important;
+}
+.settings-page .backup-panel .backup-actions{padding-top:0}
+
+/* --- Topic Hub overview rows: square checkbox, one trailing arrow --- */
+.hub-subtopic{grid-template-columns:44px minmax(0,1fr) 44px 44px!important}
+.hub-subtopic-check{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:0!important;border:0!important;border-radius:12px!important;background:transparent!important;
+  display:grid!important;place-items:center!important;color:var(--ink);
+}
+.hub-subtopic-check[aria-pressed="true"]{background:transparent!important}
+.hub-subtopic-check .hub-check-box{
+  width:24px;height:24px;border-radius:7px;flex:none;
+  border:1.5px solid var(--line-strong);background:transparent;color:transparent;
+  display:grid;place-items:center;
+  transition:border-color .15s ease,background-color .15s ease,color .15s ease;
+}
+.hub-subtopic-check .hub-check-box svg{flex:none}
+.hub-subtopic-check:hover .hub-check-box{border-color:var(--accent)}
+.hub-subtopic-check:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-theme="light"] .hub-subtopic-check .hub-check-box{border-color:color-mix(in srgb,#1B6044 50%,transparent)}
+.hub-subtopic.checked .hub-subtopic-check .hub-check-box{
+  background:#1B6044;border-color:#1B6044;color:#fff;
+}
+.hub-subtopic-open{width:100%}
+.hub-subtopic-open .hub-row-chevron{margin-left:auto;flex:none;color:var(--muted)}
+
+/* --- Resources: Upload PDF picker matches Add link, green-neutral colour --- */
+.topic-hub .file-actions .hub-file-picker{
+  color:var(--soft)!important;border-radius:12px;min-height:44px;padding:0 16px;
+}
+.topic-hub .file-actions .hub-file-picker:hover{color:var(--ink)!important}
+
+/* --- Plan: compact 24px checkbox (44px hit area), deep-green selected day --- */
+.plan-screen .plan-done{
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  border-radius:7px!important;
+}
+.plan-screen .plan-done::after{inset:-10px!important;border-radius:12px}
+.plan-screen .plan-done.done,.plan-screen .plan-done.done:hover{
+  background:#1B6044!important;border-color:#1B6044!important;color:#fff!important;
+}
+/* Round 4: selected day restores the original White selected-state
+   background (the existing dark-theme --btn-primary/#FFFFFF value used by
+   the Weekly selector's selected pill); only weekday + date text go dark
+   (#0A1210, the existing dark-theme --btn-primary-fg value). */
+.day-strip button.selected{
+  background:#FFFFFF!important;border-color:var(--line-strong)!important;color:#0A1210!important;
+  box-shadow:none!important;
+}
+.day-strip button.selected small{color:#0A1210!important}
+.day-strip button.selected b{color:#0A1210!important}
+.day-strip button.selected i.day-dot{background:#0A1210!important}
+.day-strip button.selected i.day-dot.overdue{background:#F08F7C!important;box-shadow:0 0 7px rgba(240,143,124,.6)}
+
+/* --- Syllabus: stable code column; BUILD transparent with genuine dashed outline --- */
+.topic-open .topic-code{
+  width:56px!important;min-width:56px!important;flex:none!important;text-align:center!important;
+  font-variant-numeric:tabular-nums;
+}
+.module-build{
+  background:transparent!important;
+  border:1.5px dashed color-mix(in srgb,var(--line-strong) 85%,transparent)!important;
+  border-radius:14px!important;padding:12px 14px!important;margin-top:12px!important;
+}
+
+@media(max-width:640px){
+  .launch-hero{width:96px;height:96px;border-radius:28px}
+  .launch-welcome .launch-center{gap:20px}
+}
+@media(max-height:700px){
+  .launch-hero{width:88px;height:88px;border-radius:26px}
+}
+
+/* ============================================================
+   PR27 round 3 — background-integrated Plan/Syllabus/Progress
+   surfaces, Settings spacing + bare theme icons + compact
+   Danger actions, Hub review flag, video Play-only rows.
+   Outer selector (Weekly) surface is intentionally untouched.
+   ============================================================ */
+
+/* Plan: track sections sit on the screen background; the existing
+   1px outline + radius from pr26 defines each logical section. */
+.plan-track-group{background:transparent!important}
+
+/* Syllabus: Phase sections outlined only (no filled card); module/topic
+   content already sits on the Phase surface from round 1. */
+.phase-accordion-item{background:transparent!important}
+:root[data-theme="light"] .phase-accordion-item{background:transparent!important}
+
+/* Progress: every standalone container becomes outline-only on the
+   page background; charts/meters/data inside are untouched. */
+.analytics :is(.progress-signal,.surface-card,.track-card,.phase-progress-list,.focus-chart){
+  background:transparent!important;box-shadow:none!important;
+}
+
+/* Settings: Sign-in options -> Appearance gap matches the internal
+   Account -> Sign-in rhythm (10px) instead of the old 26px. */
+.settings-page .setting-panel.appearance-panel{margin-top:0!important;padding-top:6px!important}
+
+/* Appearance: bare Sun/Moon icons; selected gets only a soft green tint. */
+.settings-page .setting-head .theme-choice button,
+.settings-page .setting-head .theme-choice button:not([aria-pressed="true"]){
+  background:transparent!important;border:0!important;color:var(--muted)!important;
+}
+.settings-page .setting-head .theme-choice button[aria-pressed="true"]{
+  background:var(--accent-soft)!important;color:var(--accent)!important;
+}
+
+/* Danger Zone: icon directly on the background; actions become compact
+   outlined buttons (captions stay as flat scope labels). Destructive
+   distinction is kept on Reset All; scopes/confirmations unchanged. */
+.settings-page .danger-panel .setting-icon{
+  background:transparent!important;border:0!important;
+  width:auto!important;height:auto!important;color:var(--soft)!important;
+}
+.settings-page .danger-actions{gap:8px 24px!important;padding:2px 0 14px!important}
+.settings-page .danger-card{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  padding:0!important;gap:6px!important;align-content:start;
+}
+.settings-page .danger-outline{
+  width:auto!important;justify-self:start;min-height:44px!important;padding:0 18px!important;
+  border-color:var(--line-strong)!important;color:var(--ink)!important;
+}
+.settings-page .danger-outline.destructive{
+  border-color:color-mix(in srgb,var(--destructive) 55%,transparent)!important;
+  color:var(--destructive)!important;
+}
+.settings-page .danger-outline.destructive:hover{background:color-mix(in srgb,var(--destructive) 10%,transparent)!important}
+
+/* Topic Hub: per-subtopic review flag (44px hit area) beside the single
+   trailing navigation chevron. Selected = warning tint, matching the
+   established review color language. */
+.hub-review-flag{
+  width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;
+  background:transparent;border:0;border-radius:12px;color:var(--muted);cursor:pointer;
+  transition:color .15s ease,background-color .15s ease;
+}
+.hub-review-flag:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.hub-review-flag.selected{color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)}
+.hub-review-flag:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Resources videos: Play alone at the right edge of the row. */
+.topic-hub .hub-resource .hub-resource-actions{justify-self:end!important;flex:none}
+
+.hub-row-arrow{
+  width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;
+  background:transparent;border:0;color:var(--muted);cursor:pointer;border-radius:12px;
+}
+.hub-row-arrow:hover{color:var(--accent)}
+.hub-row-arrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Video rows without a delete action: Play hugs the right edge. */
+.topic-hub .hub-resource:has(> .hub-resource-actions .resource-play):not(:has(> .resource-delete)){
+  grid-template-columns:34px minmax(0,1fr) auto!important;
+}
+
+/* ===== Round 5: Home background integration + alignment/typography =====
+   Focus Session panel and the Today's/This week's session metric boxes were
+   filled --panel cards; they become background-integrated with the same
+   subtle 1px outline they already had (no fill, no gradient, no shadow).
+   Timer internals, controls and behavior are untouched. The Main Track hero,
+   week chart and Today's topics list were already transparent (verified by
+   computed-style probe) and are left alone; the behind-schedule alert keeps
+   its surface because it is a meaningful status indicator, not a summary box. */
+:root[data-theme=dark] .home-screen .focus-panel,
+:root[data-theme=light] .home-screen .focus-panel{
+  background:transparent!important;background-image:none!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;
+}
+body .home-screen .study-summary .home-plan-metrics>div{
+  background:transparent!important;background-image:none!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;
+}
+/* Metric numbers bottom-align so both values share one baseline even when a
+   label wraps to two lines on narrow screens (<=380px). */
+body .home-screen .study-summary .home-plan-metrics>div{
+  grid-template-rows:auto 1fr;align-content:stretch;
+}
+body .home-screen .study-summary .home-plan-metrics b{align-self:end}
+/* Timer colon: pull the mono glyph's side bearings in so "45:00" reads as one
+   tight time instead of "45 : 00". Digits/tabular figures unchanged. */
+.focus-time i{margin:0 -.1em!important}
+/* Hero percentage: cap the tablet/desktop size (was 120px from a 21vw clamp);
+   mobile sizes (74px <=365px, 84px above) are unchanged. */
+@media(min-width:768px){
+  .main-track-card .main-track-numbers>b{font-size:96px!important}
+}
+
+/* ===== Round 6: dot alignment + double-digit phase badges =====
+   Today's Topics rows used align-items:center while the dot still carried
+   an older margin-top:6px, landing its centre ~3px below the first text
+   line's centre (and centred against the whole block when a label wraps).
+   Rows now start-align and the dot's top margin is derived from the line
+   box (1.5em line-height minus the 5px dot), so the dot centre sits exactly
+   on the first line's centre at any font size; wrapped lines stay indented
+   under the first line. Dot/text colours, content and order unchanged. */
+.home-screen .track-today-list li{align-items:flex-start}
+.home-screen .track-today-list li::before{margin-top:calc((1.5em - 5px)/2)}
+/* Phase-number badges kept a fixed 30-35px width while later layers added
+   18-20px horizontal padding at 13px font, leaving a 10-15px content box:
+   "10"-"15" wrapped into stacked digits overflowing the badge. The badge is
+   now content-fitting: auto width with the existing minimums (30px syllabus,
+   29px progress) and nowrap, so single digits keep their exact shape and
+   double digits widen the badge only as much as the value needs. */
+.phase-number{
+  width:auto!important;min-width:30px;flex:none;white-space:nowrap;
+}
+.phase-progress-label .phase-number{min-width:29px}
+/* Equivalent dot pattern: notification status dot was tuned for an older
+   line box and sat 1.5px below the first text line's centre (measured).
+   4px top margin centres the 7px dot on the 14.85px first line. */
+.notification-mark{margin-top:4px}
+
+/* ===== Round 7: hero %, metric labels, Plan menu, syllabus rows, Danger Zone, About icon =====
+   Hero percentage was still dominant (74px mobile / 96px desktop). Moderate
+   reduction at every breakpoint; the % glyph scales proportionally via em.
+   Value, calculation and data unchanged. */
+.main-track-card .main-track-numbers>b{font-size:64px!important}
+@media(min-width:768px){
+  .main-track-card .main-track-numbers>b{font-size:80px!important}
+}
+/* Session metric labels one step down (12.5px -> 11.5px) so values lead;
+   numbers, integrated boxes and shared-baseline alignment unchanged. */
+body .home-screen .study-summary .home-plan-metrics>div{gap:6px}
+body .home-screen .study-summary .home-plan-metrics span{font-size:11.5px!important}
+/* Plan session three-dot menu: the visible box (filled bg + border, 36x40)
+   is removed; the button keeps a full 44px hit area with the bare icon
+   centred, vertically aligned with the duration text. Menu behaviour,
+   options and keyboard access unchanged (Plan screen only). */
+.plan-screen .mini-menu-trigger{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  width:44px!important;height:44px!important;min-width:44px;min-height:44px;
+  display:grid!important;place-items:center;color:var(--muted);
+}
+.plan-screen .mini-menu-trigger:hover{background:transparent!important;color:var(--ink)}
+/* Syllabus topic rows: code pill was top-aligned (flex-start + 2px margin),
+   landing its centre 6.6px below the title's first-line centre. Rows now
+   centre-align code, title and duration on the same axis; the code column
+   (56px) and title start position are unchanged, and wrapped titles remain
+   a single flex item whose later lines align under the first line. */
+.topic-open{align-items:center!important}
+.topic-open .topic-code{margin-top:0}
+.topic-open small{padding-top:0}
+/* Danger Zone: actions become two compact full-width rows of equal height
+   (48px), same typography/radius, labels above each — no oversized empty
+   card space at any width. Scopes, confirmations and destructive
+   distinction (red outline on Reset All) unchanged. */
+.settings-page .danger-actions{gap:16px!important}
+.settings-page .danger-card{gap:8px!important}
+.settings-page .danger-outline{width:100%!important;justify-self:stretch;min-height:48px!important}
+/* About icon was the last boxed settings icon (34px filled chip, via a
+   higher-specificity panel rule). It now follows the same unboxed treatment
+   as Account/Appearance/Danger Zone: bare icon, soft foreground, no chip. */
+.settings-page .about-panel .setting-icon{
+  background:transparent!important;border:0!important;
+  width:auto!important;height:auto!important;color:var(--soft)!important;
+}

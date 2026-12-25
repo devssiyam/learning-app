@@ -7,6 +7,7 @@ import './styles/mobile-premium.css'
 import './styles/v8.css'
 import './styles/workspace.css'
 import './styles/pr26.css'
+import './styles/pr27.css'
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode><ErrorBoundary><App /></ErrorBoundary></React.StrictMode>,
