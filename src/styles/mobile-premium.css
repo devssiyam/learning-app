@@ -40,7 +40,7 @@ h2{font-size:15px;letter-spacing:-.02em;}
 .eyebrow{font-size:11px;letter-spacing:.14em;color:#91a197;}
 .text-link{color:var(--accent);font-size:10px;white-space:nowrap;}
 .primary-button,.black-action{height:44px!important;border-radius:999px!important;border:1px solid transparent!important;box-shadow:none!important;font-size:11px!important;}
-.primary-button:hover,.black-action:hover{background:linear-gradient(135deg,#6e80ed,#4b5fce)!important;}
+.primary-button:hover,.black-action:hover{filter:brightness(1.06)}
 .quiet-pill{background:rgba(243,240,233,.045);border-color:var(--line);color:var(--muted);}
 .section-heading{align-items:center;}
 .section-heading p{font-size:10px;}
@@ -190,7 +190,7 @@ h2{font-size:15px;letter-spacing:-.02em;}
 }
 @media(prefers-reduced-motion:reduce){.demo-stage *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}}
 :root[data-theme="dark"] .primary-button,:root[data-theme="dark"] .black-action{background:var(--btn-primary)!important;color:var(--btn-primary-fg)!important;border-color:transparent!important;}
-:root[data-theme="dark"] .primary-button:hover,:root[data-theme="dark"] .black-action:hover{background:linear-gradient(135deg,#6e80ed,#4b5fce)!important;}
+:root[data-theme="dark"] .primary-button:hover,:root[data-theme="dark"] .black-action:hover{filter:brightness(1.06)}
 .notes-heading{align-items:center;min-height:38px;}
 .progress-heading{min-height:12px;}
 .metric-tile>span{font-size:11px;}

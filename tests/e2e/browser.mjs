@@ -1155,7 +1155,7 @@ try {
       icons: el.querySelectorAll('svg').length,
       inHeading: Boolean(el.closest('.home-heading')),
     }))
-    assert.equal(add.text, 'Add')
+    assert.equal(add.text, 'Add session')
     assert.equal(add.icons, 0, 'Add has no Plus icon')
     assert(add.inHeading, 'Add stays in the greeting row')
     await click('.home-add')
