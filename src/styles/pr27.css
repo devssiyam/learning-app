@@ -496,3 +496,117 @@ body .home-screen .study-summary .home-plan-metrics span{font-size:11.5px!import
   background:transparent!important;border:0!important;
   width:auto!important;height:auto!important;color:var(--soft)!important;
 }
+
+/* ===== Round 8 (PR28): MOB audit corrections MOB-01..MOB-16 =====
+   The Green Gradient definitions are untouched by this round; MOB-03 only
+   recolors specific gradient-zone text foregrounds (measured per theme). */
+
+/* MOB-01: hit areas expand to ~44px without enlarging the compact visuals.
+   Header icon visuals stay in the measured workspace.css width bands
+   (26/28/32/34px <=480px, 44px >=481px); only the <=480px band gets a
+   modest 32px visual + pseudo-element expansion so the centred title
+   budget (LEFT | CENTER | RIGHT) is preserved. */
+.topbar .top-icon::after,.topbar .profile-trigger::after{content:"";position:absolute;inset:0;border-radius:999px}
+.topbar-left .top-back::after{content:"";position:absolute;inset:-2px;border-radius:999px}
+.topbar .top-icon,.topbar .profile-trigger,.topbar-left .top-back{position:relative}
+@media(max-width:480px){
+  .topbar .top-icon,.topbar .profile-trigger{width:32px!important;height:32px!important;min-width:32px!important}
+  .topbar .top-icon::after,.topbar .profile-trigger::after{inset:-6px}
+  .topbar-left .top-back::after{inset:-5px}
+}
+/* Week prev/next: bare chevron buttons sized to a full 44px square. */
+.plan-screen .week-switcher button{width:44px!important;height:44px!important}
+/* Standalone pills / segments / resource actions: 44px minimum height. */
+body .quiet-pill{min-height:44px!important}
+.topic-hub .resource-play{min-height:44px;padding:0 16px}
+.topic-hub .resource-view-switch button{min-height:44px}
+.topic-hub .file-actions .primary{min-height:44px}
+/* Switches keep their compact tracks; the hit area expands around them. */
+.ext-toggle [data-slot="switch"],.manage-visibility{position:relative}
+.ext-toggle [data-slot="switch"]::after{content:"";position:absolute;inset:-9px 0;border-radius:999px}
+.manage-visibility::after{content:"";position:absolute;inset:-6px 0;border-radius:999px}
+/* Icon-only affordances inside sheets/cards: expand hit area only. */
+.shared-note-fields .format-tools button{position:relative}
+.shared-note-fields .format-tools button::after{content:"";position:absolute;inset:-4px;border-radius:10px}
+/* The standard dialog X is a bare 16px icon button; give the button
+   itself a 44px box (icon stays centred and unchanged) instead of a
+   pseudo-element expansion, which overlapped neighbouring controls. */
+.app-dialog button[data-slot="dialog-close"].absolute{min-width:44px;min-height:44px;display:grid;place-items:center}
+.settings-page .theme-choice button{position:relative}
+.settings-page .theme-choice button::after{content:"";position:absolute;inset:-2px;border-radius:999px}
+.topic-hub .resource-delete{position:relative}
+.topic-hub .resource-delete::after{content:"";position:absolute;inset:-8px;border-radius:10px}
+/* Plan subtopic rows: the wrapping label is the touch target. */
+.plan-screen .plan-subtopic-list>label{min-height:44px}
+
+/* MOB-02 (<=350px): phase titles get the full row width on their own line
+   (count + chevron move to a second, right-aligned line) and wrap only at
+   word boundaries instead of breaking mid-word. */
+@media(max-width:350px){
+  body .view-area .phase-trigger{flex-wrap:wrap;overflow-wrap:normal}
+  body .view-area .phase-trigger .phase-title{flex:1 1 170px;min-width:0}
+  body .view-area .phase-trigger .phase-progress-text{margin-left:auto}
+  body .view-area .phase-trigger .phase-title b{overflow-wrap:normal}
+}
+
+/* MOB-03: gradient-zone secondary text foregrounds, scoped per theme.
+   Measured worst instances before: dark phase meta 2.79:1 at the 83%
+   gradient position, dark module label 3.11:1; light module label 2.92:1.
+   On the dark gradient a lighter foreground improves contrast at every
+   stop; on the light gradient a darker foreground does. Solid-card text
+   (panels with their own background) is intentionally not included. */
+:root[data-theme="dark"] :is(.phase-title small,.module-id,.topic-open small:not(.review-chip),.hub-subtopic-open small,.plan-duration,.plan-subtopics summary small,.plan-session-meta,.phase-progress-label small,.home-plan-metrics>div>span,.about-rows small,.focus-chart-empty,.side-track-card small){color:#C9DED2!important}
+:root[data-theme="light"] :is(.phase-title small,.module-id,.topic-open small:not(.review-chip),.hub-subtopic-open small,.plan-duration,.plan-subtopics summary small,.plan-session-meta,.phase-progress-label small,.home-plan-metrics>div>span,.about-rows small,.focus-chart-empty,.side-track-card small){color:#3A4F45!important}
+
+/* MOB-05: give the note form enough sheet height for both inline errors to
+   have layout space (the failed-save focus/scroll is handled in the
+   editor component). */
+@media(max-width:480px){
+  .note-dialog .dialog-form{max-height:60svh}
+}
+
+/* MOB-07: the settings profile name wraps instead of truncating. */
+.settings-page .profile-identity h2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word}
+
+/* MOB-08 (<=430px): the selected Track value (which carries a
+   " · Active/Paused" suffix) wrapped instead of ellipsising, so it stays
+   fully readable in the side-by-side filter row without opening the
+   picker. Triggers keep equal height via the row's stretch alignment. */
+@media(max-width:430px){
+  body .view-area .curriculum-filters{align-items:stretch}
+  body .view-area .curriculum-filter{display:flex;flex-direction:column;align-items:stretch;text-align:left}
+  body .view-area .curriculum-filter .topic-picker-trigger{flex:1;padding-top:10px!important;padding-bottom:10px!important;height:auto}
+  body .view-area .curriculum-filter .topic-picker-value{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+}
+
+/* MOB-09: the empty Finish Forecast reads as supporting information,
+   not a dominant statistic. The projected date keeps its emphasis. */
+body .finish-forecast .forecast-card.pending{padding:18px 20px}
+body .finish-forecast .forecast-card.pending strong{font-size:15px!important;color:var(--muted);letter-spacing:.01em}
+
+/* MOB-10: the notification list can scroll to every counted item. */
+.notification-list{max-height:280px;overflow-y:auto;overscroll-behavior:contain}
+
+/* MOB-11: programme name keeps a clearly visible word space at 13px. */
+.programme-row b{word-spacing:.14em}
+
+/* MOB-14: caption explaining the active-track scope of the phase list
+   (Phase 8 belongs to the Career track; see Track Progress above). */
+.phase-progress-section .section-subtext{margin-top:5px;font-size:12px;line-height:1.45;color:var(--muted)}
+
+/* MOB-15 (<=350px): both home metric labels reserve two lines so the
+   paired cards stay balanced when one label wraps. */
+@media(max-width:350px){
+  body .home-screen .study-summary .home-plan-metrics>div>span{line-height:1.35;min-height:2.7em}
+}
+
+/* MOB-16: phase-number badges get a defined box in Light Theme so the
+   pale fill no longer blends into the light gradient at the top of the
+   page. Dark Theme badges are unchanged. */
+:root[data-theme="light"] .phase-number{background:#FFFFFF;border:1px solid var(--line-strong)}
+
+/* MOB-01 follow-up: the Plan auto-plan button and Hub resource actions
+   had competing small-height rules in older layers; re-assert the target
+   sizes here (last layer) so the hit areas are actually 44px. */
+body .plan-screen .plan-auto-button{min-height:44px!important;padding-top:0;padding-bottom:0}
+body .topic-hub .hub-resource-actions>a,body .topic-hub .hub-resource-actions>button{min-height:44px!important}

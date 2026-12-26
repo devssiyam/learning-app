@@ -4,7 +4,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from '../../components/ui/tooltip'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Bold, Italic, Code, Eye } from 'lucide-react'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
@@ -38,7 +38,18 @@ export default function NoteEditorFields({
   invalidBody = false,
 }: Props) {
   const editor = useRef<HTMLTextAreaElement>(null)
+  const titleInput = useRef<HTMLInputElement>(null)
+  const wasInvalid = useRef(false)
   const [preview, setPreview] = useState(false)
+  useEffect(() => {
+    const invalid = invalidTitle || invalidBody
+    if (invalid && !wasInvalid.current) {
+      const field = invalidTitle ? titleInput.current : editor.current
+      field?.focus({ preventScroll: true })
+      field?.scrollIntoView({ block: 'center' })
+    }
+    wasInvalid.current = invalid
+  }, [invalidTitle, invalidBody])
   function format(mark: string) {
     const field = editor.current
     if (!field) return
@@ -61,6 +72,7 @@ export default function NoteEditorFields({
         Title {required && <span className="required-mark">Required</span>}
       </label>
       <Input
+        ref={titleInput}
         id={titleId}
         className="shared-note-title title-field"
         autoFocus={autoFocus}

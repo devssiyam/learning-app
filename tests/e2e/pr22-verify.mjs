@@ -314,7 +314,7 @@ console.log('== PR22/F add-action audit ==')
 {
   const p = await newPage({ seed: EMPTY }); await p.waitForSelector('.home-screen')
   const homeAdd = p.locator('button.home-add')
-  ok(await homeAdd.count() === 1 && (await homeAdd.innerText()).trim() === 'Add', 'F: Home add button is text-only')
+  ok(await homeAdd.count() === 1 && (await homeAdd.innerText()).trim() === 'Add session', 'F: Home add button is text-only')
   ok((await homeAdd.locator('svg').count()) === 0, 'F: Home add button carries no redundant icon')
   ok((await homeAdd.getAttribute('aria-label')) === 'Add study session', 'F: Home add keeps its accessible name')
   await nav(p, 'Plan')
