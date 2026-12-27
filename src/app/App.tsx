@@ -516,11 +516,21 @@ export default function App(){
     if(layer.value==='sessions')setRoute('plan')
     if(layer.value==='notes')setRoute('notes')
   }
-  const sayDone=useCallback((code:string,done:boolean)=>{
-    setState(s=>({...s,topics:{...s.topics,[code]:done?'done':'todo'}}))
-    toast.success(done?'Topic marked complete':'Topic reopened',{description:'Topic progress is independent of scheduled-session completion.'})
-  },[])
-  const saveSub=useCallback((code:string,index:number,value:boolean)=>setState(s=>{const next=[...(s.subs[code]||[])];next[index]=value;const row=allTopics.find(x=>x.topic.code===code);const complete=Boolean(row&&row.topic.subtopics.length&&row.topic.subtopics.every((_,i)=>i===index?value:Boolean(next[i])));const any=next.some(Boolean);const id=row?.topic.subtopicIds?.[index]||(row?`${row.topic.id}:subtopic:${index+1}`:undefined);return {...s,subs:{...s.subs,[code]:next},subtopicProgress:id?{...s.subtopicProgress,[id]:value}:s.subtopicProgress,topics:{...s.topics,[code]:complete?'done':any?'doing':'todo'}}}),[])
+  // F01: persist the Hub's intended three-state status exactly. The previous
+  // boolean adapter collapsed 'doing' to 'todo', so Continue and Reopen were lost.
+  const setTopicStatus=(code:string,status:'todo'|'doing'|'done')=>{
+    const prev=topicStatus(code)
+    update(s=>({...s,topics:{...s.topics,[code]:status}}))
+    if(status==='done')toast.success('Topic marked complete',{description:'Topic progress is independent of scheduled-session completion.'})
+    else if(status==='doing')toast.success(prev==='done'?'Topic reopened':'Topic started',{description:'Topic progress is independent of scheduled-session completion.'})
+    else toast.success('Topic paused',{description:'Topic progress is independent of scheduled-session completion.'})
+  }
+  // F09: an explicitly completed Topic stays 'done' across Subtopic edits —
+  // only the explicit Reopen action (setTopicStatus) may demote it. Topics
+  // that are not currently 'done' keep the established derived transitions
+  // (all checked -> done, any checked -> doing, none -> todo), computed from
+  // the latest state inside the updater.
+  const saveSub=useCallback((code:string,index:number,value:boolean)=>setState(s=>{const next=[...(s.subs[code]||[])];next[index]=value;const row=allTopics.find(x=>x.topic.code===code);const complete=Boolean(row&&row.topic.subtopics.length&&row.topic.subtopics.every((_,i)=>i===index?value:Boolean(next[i])));const any=next.some(Boolean);const id=row?.topic.subtopicIds?.[index]||(row?`${row.topic.id}:subtopic:${index+1}`:undefined);const prevChecks=s.subs[code]||[];const prevStatus=s.topics[code]||(row&&row.topic.subtopics.length&&row.topic.subtopics.every((_,i)=>Boolean(prevChecks[i]))?'done':prevChecks.some(Boolean)?'doing':'todo');return {...s,subs:{...s.subs,[code]:next},subtopicProgress:id?{...s.subtopicProgress,[id]:value}:s.subtopicProgress,topics:{...s.topics,[code]:prevStatus==='done'?'done':complete?'done':any?'doing':'todo'}}}),[])
   const createTask=()=>{
     if(!taskTitle.trim()){setTaskAttempted(true);toast.error('Add a session title before saving');return}
     update(s=>({...s,sessions:[...s.sessions,{id:uid(),title:taskTitle.trim(),date:taskDate,startTime:taskTime,minutes:Math.max(5,Number(taskMinutes)||45),topicCode:taskTopic||undefined,topicId:topicMap.get(taskTopic)?.topic.id,trackId:topicMap.get(taskTopic)?.trackId||'fullstack',protected:true,custom:true,done:false,status:'upcoming',createdAt:Date.now()}]}))
@@ -744,7 +754,7 @@ export default function App(){
         </div>
       </header>
       <main className="view-area" key={route}>
-        {route==='topic'&&selectedHub&&<TopicLearningHub selected={selectedHub} status={topicStatus(selectedHub.topic.code)} review={Boolean(state.reviewNeeded[selectedHub.topic.code])} reviewNeeded={state.reviewNeeded} lastViewedSubtopicId={state.lastViewedSubtopicId} checks={state.subs[selectedHub.topic.code]||[]} notes={state.notes} resources={state.resources} onBack={closeTopicHub} onSubtopic={(index,done)=>saveSub(selectedHub.topic.code,index,done)} onTopicStatus={status=>sayDone(selectedHub.topic.code,status==='done')} onReview={()=>toggleReview(selectedHub.topic.code)} onReviewSubtopic={id=>toggleReview(id)} confidence={state.confidence[selectedHub.topic.id]||null} onAssess={value=>setConfidence(selectedHub.topic.id,value)} onSelectSubtopic={id=>update(s=>({...s,lastViewedSubtopicId:id||undefined}))} onSaveNote={saveHubNote} onDeleteNote={removeNote} onAddResource={addResource} onDeleteResource={deleteResource}/>}
+        {route==='topic'&&selectedHub&&<TopicLearningHub selected={selectedHub} status={topicStatus(selectedHub.topic.code)} review={Boolean(state.reviewNeeded[selectedHub.topic.code])} reviewNeeded={state.reviewNeeded} lastViewedSubtopicId={state.lastViewedSubtopicId} checks={state.subs[selectedHub.topic.code]||[]} notes={state.notes} resources={state.resources} onBack={closeTopicHub} onSubtopic={(index,done)=>saveSub(selectedHub.topic.code,index,done)} onTopicStatus={status=>setTopicStatus(selectedHub.topic.code,status)} onReview={()=>toggleReview(selectedHub.topic.code)} onReviewSubtopic={id=>toggleReview(id)} confidence={state.confidence[selectedHub.topic.id]||null} onAssess={value=>setConfidence(selectedHub.topic.id,value)} onSelectSubtopic={id=>update(s=>({...s,lastViewedSubtopicId:id||undefined}))} onSaveNote={saveHubNote} onDeleteNote={removeNote} onAddResource={addResource} onDeleteResource={deleteResource}/>}
         {route==='dashboard'&&<section className="page-stack home-screen">
           <div className="home-heading">
             <div className="home-greet">
