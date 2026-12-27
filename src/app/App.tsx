@@ -247,10 +247,9 @@ export default function App(){
     window.addEventListener('storage',onStorage)
     return()=>window.removeEventListener('storage',onStorage)
   },[])
-  useEffect(()=>{
-    if(!storeReadProblem)return
-    toast.error("Your saved data couldn't be read.",{id:'store-read',duration:Infinity,description:storeReadProblem==='backed-up'?'A copy was kept in this browser. You are seeing an empty workspace.':'Nothing will be saved this session, so the stored data stays untouched.'})
-  },[])
+  // F03/UI-24: the unreadable-data warning is rendered in-flow (see
+  // storageWarning below) instead of as a persistent bottom toast, so it can
+  // never overlay the Welcome screen's Get Started action on mobile.
   useEffect(()=>{document.documentElement.dataset.theme=state.theme;document.documentElement.classList.toggle('dark',state.theme==='dark')},[])
   useEffect(()=>{if(!undoInfo)return;const id=window.setTimeout(()=>setUndoInfo(null),8000);return()=>clearTimeout(id)},[undoInfo])
   useEffect(()=>{
@@ -607,7 +606,13 @@ export default function App(){
   // succeeds, and the learner then lands on the separate Ready screen (never
   // straight into the app). If storage fails they stay on Profile & Study Setup
   // with an honest error and a retry, never a false success.
-  localStorage.setItem(STORE,JSON.stringify(next));setState(next);setSetupSaved(true);return true}catch{return "Couldn't save your plan to this browser's storage. Free some space, then try again."}}
+  // F03: route through persistState — the same guard that blocks writes when
+  // saved data was unreadable and could not be backed up — so onboarding can
+  // never overwrite the protected stored value. In that blocked state nothing
+  // is written and the learner stays on setup (draft preserved) with an honest
+  // error; the in-flow storage warning explains why.
+  if(!persistState(next))return storeReadProblem==='blocked'?"Your saved data couldn't be read, so your plan can't be saved without risking that data. Nothing was changed — reload once browser storage is available, then try again.":"Couldn't save your plan to this browser's storage. Free some space, then try again.";
+  setState(next);setSetupSaved(true);return true}catch{return "Couldn't save your plan to this browser's storage. Free some space, then try again."}}
   const saveNote=()=>{
     if(!noteTitle.trim()||!noteBody.trim()){toast.error('Add a title and note before saving');return}
     const now=Date.now();const row=topicMap.get(noteTopic);const saved:Note={id:editingNoteId||uid(),title:noteTitle.trim(),body:noteBody.trim(),topicId:row?.topic.id,topicCode:noteTopic||undefined,subtopicId:noteSubtopic||undefined,createdAt:editingNoteId?state.notes.find(n=>n.id===editingNoteId)?.createdAt||now:now,updatedAt:now};update(s=>({...s,notes:editingNoteId?s.notes.map(n=>n.id===editingNoteId?saved:n):[saved,...s.notes]}))
@@ -689,7 +694,13 @@ export default function App(){
   const rescheduleTarget=state.sessions.find(s=>s.id===rescheduleId)
   const rescheduleConflicts=rescheduleTarget?sessionConflicts(rescheduleDate,rescheduleTarget.startTime||'09:00',rescheduleTarget.minutes,rescheduleTarget.id):{overlaps:[],loadExceeded:false,totalMinutes:0}
 
-  if(!state.onboardingComplete||setupSaved)return <><FirstLaunch onConfirm={confirmOnboarding} onEnter={()=>{setSetupSaved(false);setRoute('dashboard')}}/><Toaster position="bottom-right" theme={state.theme} offset={24} mobileOffset={{bottom:20,left:14,right:14}} duration={2400} toastOptions={{style:{fontFamily:'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'}}}/></>
+  // UI-24: persistent unreadable-data warning, rendered in-flow (top of the
+  // onboarding panel / top of the main column) rather than as a bottom toast,
+  // so it stays visible while the problem is unresolved without ever
+  // covering the Welcome screen's Get Started action. Not dismissible.
+  const storageWarning=storeReadProblem?<div className="storage-warning" role="alert"><Info size={18} aria-hidden="true"/><p><strong>Your saved data couldn't be read.</strong> {storeReadProblem==='backed-up'?'A copy was kept in this browser. You are seeing an empty workspace.':'Nothing will be saved this session, so the stored data stays untouched.'}</p></div>:null
+
+  if(!state.onboardingComplete||setupSaved)return <><FirstLaunch storageWarning={storageWarning} onConfirm={confirmOnboarding} onEnter={()=>{setSetupSaved(false);setRoute('dashboard')}}/><Toaster position="bottom-right" theme={state.theme} offset={24} mobileOffset={{bottom:20,left:14,right:14}} duration={2400} toastOptions={{style:{fontFamily:'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'}}}/></>
 
   return <div className="demo-stage"><div className="phone-shell"><div className="phone-screen"><div className="device-status" aria-hidden="true"><span>9:41</span><i/><span className="status-marks">◔ ▰</span></div><div className="app-shell">
     <aside className="sidebar">
@@ -698,7 +709,7 @@ export default function App(){
       <div className="sidebar-spacer"/>
       <div className="side-footer"><span className="online-dot"/> Saved locally </div>
     </aside>
-    <div className="main-column">
+    <div className="main-column">{storageWarning}
       <header className={`topbar${route==='settings'?' topbar-settings':''}`}>
         <div className="topbar-left">{route==='settings'&&<button type="button" className="top-back" aria-label="Back to previous screen" onClick={closeSettings}><ArrowLeft size={18}/></button>}</div>
         <div className="page-name" aria-live="polite"><h1>{screenTitle}</h1></div>
