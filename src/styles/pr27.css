@@ -675,8 +675,10 @@ body .topic-hub .hub-resource-actions>a,body .topic-hub .hub-resource-actions>bu
   /* UI-05 follow-up: the stacked banner is ~107-135px tall above an 86px
      offset, so at short viewports (320x568 measured) it covers the last
      session row and even max scroll (65px) cannot uncover its controls.
-     While the banner is visible, add bottom scroll room so the row can be
-     scrolled fully above the banner. Padding sits at the end of the
-     content, so nothing shifts when the banner appears. */
-  .main-column:has(.undo-banner) .view-area{padding-bottom:232px!important}
+     While the banner is visible on the Plan screen, add bottom scroll
+     room so the row can be scrolled fully above the banner. Padding sits
+     at the end of the content, so nothing shifts when the banner appears.
+     Scoped with :has(.plan-screen): the same banner is used for note
+     deletion, and Notes must not inherit this Plan-specific padding. */
+  .main-column:has(.undo-banner) .view-area:has(.plan-screen){padding-bottom:232px!important}
 }

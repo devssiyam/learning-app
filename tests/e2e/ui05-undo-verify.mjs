@@ -77,6 +77,7 @@ const bannerInfo = (page) => page.evaluate(() => {
   }
 })
 const toastTexts = (page) => page.locator('[data-sonner-toast]').allInnerTexts().then((a) => a.map((t) => t.replace(/\s+/g, ' ').trim())).catch(() => [])
+const viewPad = (page) => page.evaluate(() => getComputedStyle(document.querySelector('.view-area')).paddingBottom)
 
 // ---------- Main flow per width: one notification, geometry, Undo restores ----------
 console.log('== UI-05 single notification + Undo restore (widths) ==')
@@ -183,11 +184,14 @@ console.log('== UI-05 expiry (8s window) ==')
   const mon = { ...A, date: '2026-12-14' }
   await seed(page, { sessions: [mon] })
   await nav(page, 'Plan'); await page.waitForSelector('.plan-screen'); await page.waitForTimeout(300)
+  const basePad = await viewPad(page)
   await deleteSession(page, A.title)
   ok((await bannerInfo(page)).count === 1, 'expiry: banner present right after deletion')
+  ok((await viewPad(page)) === '232px', `expiry: Plan padding is 232px while banner visible (baseline ${basePad})`)
   await page.clock.fastForward(8100)
   await page.waitForFunction(() => !document.querySelector('.undo-banner'))
   ok(true, 'expiry: banner auto-dismisses after the existing 8-second window')
+  ok((await viewPad(page)) === basePad, `expiry: extra padding removed when banner expires (back to baseline ${basePad})`)
   ok((await readState(page)).sessions.length === 0, 'expiry: deletion stands without Undo (persisted)')
   await page.reload(); await page.waitForSelector('.app-shell'); await page.waitForTimeout(250)
   const st = await readState(page)
@@ -245,7 +249,9 @@ console.log('== UI-05 320px banner obstruction ==')
   const { context, page } = await newPage(320, 568)
   await seed(page)
   await nav(page, 'Plan'); await page.waitForSelector('.plan-screen'); await page.waitForTimeout(300)
+  const basePad = await viewPad(page)
   await deleteSession(page, A.title)
+  ok((await viewPad(page)) === '232px', `320px obstruct: Plan bottom padding is 232px while banner visible (baseline ${basePad})`)
   const geo = () => page.evaluate(() => {
     const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, bottom: b.bottom } }
     const banner = document.querySelector('.undo-banner')
@@ -281,6 +287,48 @@ console.log('== UI-05 320px banner obstruction ==')
   await page.locator('.undo-banner button').click()
   await page.waitForTimeout(400)
   ok((await readState(page)).sessions.some((s) => s.id === A.id), '320px obstruct: Undo still restores the deleted session afterwards')
+  ok((await viewPad(page)) === basePad, `320px obstruct: extra padding removed once banner dismissed (back to baseline ${basePad})`)
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+
+// ---------- Plan-only padding scope at 360/390 (Notes must not inherit it) ----------
+console.log('== UI-05 Plan-only banner padding scope ==')
+for (const [w, h] of [[360, 640], [390, 844]]) {
+  const { context, page } = await newPage(w, h)
+  await seed(page)
+  await nav(page, 'Plan'); await page.waitForSelector('.plan-screen'); await page.waitForTimeout(300)
+  const basePad = await viewPad(page)
+  await deleteSession(page, A.title)
+  ok((await bannerInfo(page)).count === 1, `${w}px pad-scope: banner visible after deletion`)
+  ok((await viewPad(page)) === '232px', `${w}px pad-scope: Plan gets 232px bottom padding while banner visible (baseline ${basePad})`)
+  await page.locator('.undo-banner button').click(); await page.waitForTimeout(400)
+  ok((await viewPad(page)) === basePad, `${w}px pad-scope: padding removed after banner dismissed (back to ${basePad})`)
+  ok((await readState(page)).sessions.some((s) => s.id === A.id), `${w}px pad-scope: Undo behaviour preserved`)
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+
+// ---------- Notes at 320: visible banner, but NO Plan-specific padding ----------
+console.log('== UI-05 Notes screen padding unaffected ==')
+{
+  const { context, page } = await newPage(320, 568)
+  await seed(page, { sessions: [], notes: [NOTE] })
+  await nav(page, 'Notes'); await page.waitForTimeout(400)
+  const basePad = await viewPad(page)
+  const baseScrollH = await page.evaluate(() => document.querySelector('.main-column').scrollHeight)
+  await page.locator('[aria-label="Actions for UI05 note"]').click()
+  await page.waitForTimeout(300)
+  await page.locator('.mini-menu [role="menuitem"]:has-text("Delete Note")').click()
+  await page.waitForTimeout(450)
+  const info = await bannerInfo(page)
+  ok(info.count === 1 && /Note deleted/.test(info.text), `notes320: single banner for note deletion (got cnt=${info.count} "${info.text}")`)
+  const pad = await viewPad(page)
+  ok(pad === basePad && pad !== '232px', `notes320: NO Plan-specific 232px padding on Notes while banner visible (pad=${pad}, baseline=${basePad})`)
+  await page.locator('.undo-banner button').click(); await page.waitForTimeout(400)
+  ok((await readState(page)).notes.some((n) => n.id === NOTE.id), 'notes320: Undo restores the note')
+  const afterScrollH = await page.evaluate(() => document.querySelector('.main-column').scrollHeight)
+  ok((await viewPad(page)) === basePad && afterScrollH === baseScrollH, `notes320: Notes layout/scroll unchanged after Undo (pad=${await viewPad(page)}, scrollH ${baseScrollH}->${afterScrollH})`)
   assert.deepEqual(page.trackErrors(), [])
   await context.close()
 }
