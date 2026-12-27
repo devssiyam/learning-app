@@ -4,7 +4,7 @@ import { Checkbox } from '../components/ui/checkbox'
 import { Progress } from '../components/ui/progress'
 import { Skeleton } from '../components/ui/skeleton'
 import { NativeSelect } from '../components/ui/native-select'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Apple, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BarChart3, Bell, BookOpen, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Command, Download, Flame, FolderOpen, Github, GraduationCap, Home, Info, Moon, MoreHorizontal, NotebookPen, Pencil, Search, SlidersHorizontal, Sparkles, Sun, SunMoon, Trash2, Trophy, Upload, UserRound, X, Zap } from 'lucide-react'
 import curriculum from '../content/curriculum.json'
 import appVersion from '../../package.json'
@@ -214,6 +214,14 @@ export default function App(){
   const [focusLeft,setFocusLeft]=useState(FOCUS_DEFAULT_MIN*60)
   const [dayTick,setDayTick]=useState(0)
   const externalState=useRef<AppState|null>(null)
+  const mainColumnRef=useRef<HTMLDivElement|null>(null)
+
+  // UI-06: .main-column is the single persistent scroller for every primary
+  // screen. When the primary route changes, the destination starts at the
+  // top. Keyed on route only, so local interactions (filters, tabs, dialogs,
+  // ordinary re-renders) never reset scroll. Layout effect runs before paint,
+  // so there is no visible jump from the previous screen's offset.
+  useLayoutEffect(()=>{if(mainColumnRef.current)mainColumnRef.current.scrollTop=0},[route])
 
   useEffect(()=>{
     const hash=`#/${route}${route==='topic'?`/${hubTopicId}`:''}`
@@ -719,7 +727,7 @@ export default function App(){
       <div className="sidebar-spacer"/>
       <div className="side-footer"><span className="online-dot"/> Saved locally </div>
     </aside>
-    <div className="main-column">{storageWarning}
+    <div className="main-column" ref={mainColumnRef}>{storageWarning}
       <header className={`topbar${route==='settings'?' topbar-settings':''}`}>
         <div className="topbar-left">{route==='settings'&&<button type="button" className="top-back" aria-label="Back to previous screen" onClick={closeSettings}><ArrowLeft size={18}/></button>}</div>
         <div className="page-name" aria-live="polite"><h1>{screenTitle}</h1></div>

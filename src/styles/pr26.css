@@ -70,8 +70,10 @@ body .mobile-nav button{
 body .mobile-nav button svg{width:20px;height:20px}
 body .mobile-nav button span{font-size:11px!important;letter-spacing:.01em;line-height:1.1}
 body .mobile-nav button.active{background:transparent!important;color:var(--ink)!important}
+/* UI-02: the filled active circle + gap + label + button padding must fit the
+   66px dock (64px below 480px) so the active label is never clipped. */
 body .mobile-nav button.active svg{
-  width:44px!important;height:44px!important;padding:12px;border-radius:50%;
+  width:36px!important;height:36px!important;padding:8px;border-radius:50%;
   background:var(--btn-primary);color:var(--btn-primary-fg);
 }
 body .mobile-nav button.active span{font-weight:680;color:var(--ink)}
@@ -874,7 +876,7 @@ body .first-launch-panel .complete-cta{min-height:62px!important;padding:0 46px!
 }
 @media(max-width:480px){
   body .mobile-nav{left:10px;right:10px;bottom:10px;height:64px}
-  body .mobile-nav button.active svg{width:42px!important;height:42px!important;padding:11px}
+  body .mobile-nav button.active svg{width:34px!important;height:34px!important;padding:7px}
   .home-screen .track-today{padding:4px 0 0}
   .study-summary .home-plan-metrics>div{padding:12px 14px}
   .focus-time{font-size:40px!important}
