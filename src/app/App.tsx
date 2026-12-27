@@ -543,8 +543,9 @@ export default function App(){
     toast.success(nextDone?'Session completed':'Session reopened')
   }
   const markInProgress=(session:Session)=>update(s=>({...s,sessions:s.sessions.map(x=>x.id===session.id?{...x,status:'inProgress',done:false,updatedAt:Date.now()}:x)}))
-  const removeSession=(id:string)=>{const removed=state.sessions.find(x=>x.id===id);if(!removed)return;setUndoInfo({message:'Session removed',restoreSession:removed});update(s=>({...s,sessions:s.sessions.filter(x=>x.id!==id)}));toast.info('Session removed · Undo is available for 8 seconds')}
-  const removeNote=(id:string)=>{const removed=state.notes.find(n=>n.id===id);if(!removed)return;setUndoInfo({message:'Note deleted',removedNote:removed});update(s=>({...s,notes:s.notes.filter(n=>n.id!==id)}));toast.info('Note deleted · Undo is available for 8 seconds')}
+  // UI-05: the undo banner below is the single deletion notification — no duplicate toast.
+  const removeSession=(id:string)=>{const removed=state.sessions.find(x=>x.id===id);if(!removed)return;setUndoInfo({message:'Session removed',restoreSession:removed});update(s=>({...s,sessions:s.sessions.filter(x=>x.id!==id)}))}
+  const removeNote=(id:string)=>{const removed=state.notes.find(n=>n.id===id);if(!removed)return;setUndoInfo({message:'Note deleted',removedNote:removed});update(s=>({...s,notes:s.notes.filter(n=>n.id!==id)}))}
   const undoLastAction=()=>{
     if(!undoInfo)return
     setState(s=>{
@@ -559,7 +560,8 @@ export default function App(){
   // F06: never persist an empty/invalid date — guard the actual update path.
   // confirmReschedule also rejects before calling this so the dialog stays open
   // with inline validation instead of silently returning here.
-  const moveSession=(id:string,date:string)=>{const old=state.sessions.find(s=>s.id===id);if(!old||!validISODate(date))return;setUndoInfo({message:'Reschedule',restoreSession:old});update(s=>({...s,sessions:s.sessions.map(x=>x.id===id?{...x,date,rescheduledFrom:x.rescheduledFrom||x.date,status:'rescheduled',done:false,updatedAt:Date.now()}:x)}));setRescheduleOpen(false);toast.success('Session rescheduled',{description:`Moved to ${fmt(date,{weekday:'short',month:'short',day:'numeric'})}. Undo is available for 8 seconds.`})}
+  // UI-05: the undo banner is the single post-move notification (no duplicate toast).
+  const moveSession=(id:string,date:string)=>{const old=state.sessions.find(s=>s.id===id);if(!old||!validISODate(date))return;setUndoInfo({message:`Session rescheduled to ${fmt(date,{weekday:'short',month:'short',day:'numeric'})}`,restoreSession:old});update(s=>({...s,sessions:s.sessions.map(x=>x.id===id?{...x,date,rescheduledFrom:x.rescheduledFrom||x.date,status:'rescheduled',done:false,updatedAt:Date.now()}:x)}));setRescheduleOpen(false)}
   const findNextAvailable=(from:string)=>{
     // Never resolve to a date in the past: start from the later of
     // (session date + 1) and today, then scan forward for an available day.
@@ -618,9 +620,11 @@ export default function App(){
     if(!rebalanceMoves.length)return
     const ids=new Set(rebalanceMoves.map(m=>m.id))
     const originals=state.sessions.filter(s=>ids.has(s.id))
-    setUndoInfo({message:'Day rebalanced',restoreSessions:originals})
+    // UI-05 follow-up: keep the moved-session count in the single banner
+    // notification (count from the actual moves, as the old toast showed).
+    setUndoInfo({message:`Day rebalanced · ${rebalanceMoves.length} session${rebalanceMoves.length===1?'':'s'} moved`,restoreSessions:originals})
     update(s=>({...s,sessions:s.sessions.map(x=>{const move=rebalanceMoves.find(m=>m.id===x.id);return move?{...x,date:move.to,startTime:move.startTime,rescheduledFrom:x.rescheduledFrom||x.date,status:'rescheduled',done:false,updatedAt:Date.now()}:x})}))
-    setRebalanceOpen(false);toast.success('Overloaded day rebalanced',{description:`${rebalanceMoves.length} session${rebalanceMoves.length===1?'':'s'} moved to available days. Undo is available for 8 seconds.`});setRebalanceMoves([])
+    setRebalanceOpen(false);setRebalanceMoves([])
   }
   const jumpToMissed=()=>{if(!missedSessions.length)return;const date=missedSessions[0].date;const monday=(value:string)=>{const d=asDate(value);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};const weekDelta=Math.round((monday(date).getTime()-monday(todayISO()).getTime())/(7*86400000));setPlanOffset(weekDelta);setPlanMonthOffset(monthOffsetFor(date));setSelectedPlanDay(date);setRoute('plan')}
   const confirmOnboarding=(plan:FirstLaunchPlan,firstWeek:Session[]):true|string=>{try{const target=plan.targetDate||addMonths(plan.startDate,plan.includeExt?12:9);const next:AppState={...blankState(),theme:state.theme,onboardingComplete:true,profile:{name:plan.name,startDate:plan.startDate,targetDate:target,targetOptional:plan.targetOptional,dailyMinutes:plan.dailyMinutes,availableDays:plan.availableDays,restDays:plan.restDays,includeExt:plan.includeExt,activeTracks:plan.activeTracks,pausedTracks:trackCatalog.filter(t=>t.type==='Side Track'&&!plan.activeTracks.includes(t.id)).map(t=>t.id),trackAllocation:plan.trackAllocation||blankState().profile.trackAllocation,entryMethod:plan.entryMethod,photo:plan.photo},sessions:firstWeek.map(x=>({...x,id:uid(),createdAt:Date.now(),status:'upcoming'}))};
