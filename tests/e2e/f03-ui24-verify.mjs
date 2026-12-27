@@ -70,6 +70,30 @@ async function welcomeChecks(page, w, h, label) {
   ok(!!wbox2 && wbox2.y >= 0 && wbox2.y < h, `${label}: warning stays visible at max launch scroll`)
   await page.screenshot({ path: path.join(shots, `${label}.png`) })
 }
+// Per-onboarding-step presentation check: warning present, primary action
+// reachable in the viewport (scrolling the launch screen if needed), no
+// warning/primary overlap at that scroll position, no horizontal overflow.
+// Returns the warning text for wording assertions.
+async function noOverlapWarning(page, primarySel, label) {
+  const warn = page.locator('.storage-warning[role="alert"]')
+  ok(await warn.count() === 1, `${label}: warning present`)
+  const vh = page.viewportSize().height
+  let pbox = await page.locator(primarySel).boundingBox()
+  if (pbox && (pbox.y < 0 || pbox.y + pbox.height > vh)) {
+    await page.locator(primarySel).scrollIntoViewIfNeeded()
+    await page.waitForTimeout(250)
+    pbox = await page.locator(primarySel).boundingBox()
+  }
+  const wbox = await warn.boundingBox()
+  ok(!!pbox && pbox.y >= 0 && pbox.y + pbox.height <= vh + 1, `${label}: primary action visible in viewport`)
+  ok(!!wbox && !overlaps(wbox, pbox), `${label}: warning does not overlap primary action`)
+  const hov = await page.evaluate(() => {
+    const s = document.querySelector('.first-launch-screen')
+    return s ? s.scrollWidth <= s.clientWidth + 1 : document.documentElement.scrollWidth <= innerWidth + 1
+  })
+  ok(hov, `${label}: no horizontal overflow`)
+  return warn.innerText()
+}
 async function completeAuth(page) {
   await page.locator('.welcome-get-started').click()
   await page.waitForSelector('.launch-auth')
@@ -208,7 +232,7 @@ console.log('== C unreadable + backup success ==')
   const backup = await page.evaluate((k) => localStorage.getItem(`${k}-unreadable`), STORE)
   ok(backup === BROKEN, 'C: unreadable value copied to backup key before writes')
   const txt = await page.locator('.storage-warning').innerText()
-  ok(/A copy was kept in this browser\. You are seeing an empty workspace/.test(txt), 'C: backed-up wording preserved')
+  ok(/A copy of your previous saved data was kept in this browser\. You're setting up a new workspace\./.test(txt), 'C: backed-up wording describes setup during onboarding')
   ok(await page.locator('[data-sonner-toast]').count() === 0, 'C: no persistent store-read toast')
   await completeAuth(page)
   await page.fill('#onboardName', 'Ada Lovelace')
@@ -221,6 +245,9 @@ console.log('== C unreadable + backup success ==')
   ok(state.json.onboardingComplete === true && state.json.profile.name === 'Ada Lovelace', 'C: fresh workspace persisted through the guard')
   const warn = page.locator('.storage-warning[role="alert"]')
   ok(await warn.count() === 1, 'C: warning remains in main app')
+  const mainTxt = await warn.innerText()
+  ok(/You're using a new workspace\./.test(mainTxt), 'C: backed-up wording describes using the new workspace in main app')
+  ok(!/empty workspace|setting up/.test(mainTxt), 'C: main-app warning no longer claims an empty/setting-up workspace')
   await page.evaluate(() => { const m = document.querySelector('.main-column'); m.scrollTop = m.scrollHeight })
   await page.waitForTimeout(300)
   const box = await warn.boundingBox()
@@ -242,6 +269,73 @@ console.log('== D valid existing data ==')
   ok(await page.locator('.storage-warning').count() === 0, 'D: no warning for valid data')
   const name = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).profile.name, STORE)
   ok(name === 'Grace Hopper', 'D: valid stored data intact')
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+
+// ---------- E. backed-up warning accuracy across onboarding steps ----------
+// The backed-up message must describe the actual state: "setting up" during
+// onboarding (welcome/auth/setup/ready), "using" after entering the app —
+// never the stale "empty workspace" claim once a workspace exists.
+console.log('== E backed-up wording across onboarding steps ==')
+for (const [w, h] of [[320, 568], [390, 844]]) {
+  const { context, page } = await newPage({ width: w, height: h })
+  await page.goto(URL_)
+  await page.waitForSelector('.launch-welcome')
+  await page.evaluate(([k, b]) => localStorage.setItem(k, b), [STORE, BROKEN])
+  await page.reload()
+  await page.waitForSelector('.launch-welcome')
+  let txt = await noOverlapWarning(page, '.welcome-get-started', `E-${w} welcome`)
+  ok(/You're setting up a new workspace\./.test(txt) && !/using a new workspace|empty workspace/.test(txt), `E-${w}: welcome wording = setting up (not empty/using)`)
+  await page.locator('.welcome-get-started').click()
+  await page.waitForSelector('.launch-auth')
+  txt = await noOverlapWarning(page, '.auth-submit-button', `E-${w} auth`)
+  ok(/setting up a new workspace/.test(txt), `E-${w}: auth wording = setting up`)
+  await page.fill('#authEmail', 'ada@example.com')
+  await page.fill('#authPassword', 'correct-horse-battery')
+  await page.locator('.auth-submit-button').click()
+  await page.waitForSelector('.launch-setup')
+  await page.fill('#onboardName', 'Ada Lovelace')
+  txt = await noOverlapWarning(page, '.setup-done', `E-${w} setup`)
+  ok(/setting up a new workspace/.test(txt), `E-${w}: setup wording = setting up`)
+  await page.screenshot({ path: path.join(shots, `E-setup-${w}.png`) })
+  await page.locator('.setup-done').click()
+  await page.waitForSelector('.launch-ready')
+  txt = await noOverlapWarning(page, '.enter-learnx', `E-${w} ready`)
+  ok(/setting up a new workspace/.test(txt), `E-${w}: ready wording = setting up (app not entered yet)`)
+  await page.screenshot({ path: path.join(shots, `E-ready-${w}.png`) })
+  await page.locator('.enter-learnx').click()
+  await page.waitForSelector('.home-screen')
+  txt = await page.locator('.storage-warning[role="alert"]').innerText()
+  ok(/You're using a new workspace\./.test(txt) && !/empty workspace|setting up/.test(txt), `E-${w}: main-app wording = using (not empty/setting up)`)
+  const backup = await page.evaluate((k) => localStorage.getItem(`${k}-unreadable`), STORE)
+  ok(backup === BROKEN, `E-${w}: recovery copy intact after full flow`)
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+
+// ---------- F. blocked warning accuracy across onboarding steps ----------
+console.log('== F blocked wording across onboarding steps ==')
+{
+  const { context, page } = await blockedPage(320, 568)
+  await page.waitForSelector('.launch-welcome')
+  let txt = await noOverlapWarning(page, '.welcome-get-started', 'F-320 welcome')
+  ok(/Nothing will be saved this session, so the stored data stays untouched/.test(txt) && !/copy of your previous/.test(txt), 'F: welcome blocked wording truthful (no backup claimed)')
+  await page.locator('.welcome-get-started').click()
+  await page.waitForSelector('.launch-auth')
+  txt = await noOverlapWarning(page, '.auth-submit-button', 'F-320 auth')
+  ok(/Nothing will be saved this session/.test(txt), 'F: auth blocked wording truthful')
+  await page.fill('#authEmail', 'ada@example.com')
+  await page.fill('#authPassword', 'correct-horse-battery')
+  await page.locator('.auth-submit-button').click()
+  await page.waitForSelector('.launch-setup')
+  await page.fill('#onboardName', 'Blocked Tester')
+  txt = await noOverlapWarning(page, '.setup-done', 'F-320 setup')
+  ok(/Nothing will be saved this session/.test(txt), 'F: setup blocked wording truthful')
+  await page.locator('.setup-done').click()
+  await page.waitForSelector('.launch-setup .onboarding-errors[role="alert"]')
+  const after = await page.evaluate(([k, prev]) => [localStorage.getItem(k), localStorage.getItem(`${k}-unreadable`)], [STORE, PREV_BACKUP])
+  ok(after[0] === BROKEN && after[1] === PREV_BACKUP, 'F: blocked DONE cannot advance; original + recovery copy unchanged')
   assert.deepEqual(page.trackErrors(), [])
   await context.close()
 }

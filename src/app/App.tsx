@@ -698,7 +698,7 @@ export default function App(){
   // onboarding panel / top of the main column) rather than as a bottom toast,
   // so it stays visible while the problem is unresolved without ever
   // covering the Welcome screen's Get Started action. Not dismissible.
-  const storageWarning=storeReadProblem?<div className="storage-warning" role="alert"><Info size={18} aria-hidden="true"/><p><strong>Your saved data couldn't be read.</strong> {storeReadProblem==='backed-up'?'A copy was kept in this browser. You are seeing an empty workspace.':'Nothing will be saved this session, so the stored data stays untouched.'}</p></div>:null
+  const storageWarning=storeReadProblem?<div className="storage-warning" role="alert"><Info size={18} aria-hidden="true"/><p><strong>Your saved data couldn't be read.</strong> {storeReadProblem==='backed-up'?`A copy of your previous saved data was kept in this browser. You're ${(!state.onboardingComplete||setupSaved)?'setting up':'using'} a new workspace.`:'Nothing will be saved this session, so the stored data stays untouched.'}</p></div>:null
 
   if(!state.onboardingComplete||setupSaved)return <><FirstLaunch storageWarning={storageWarning} onConfirm={confirmOnboarding} onEnter={()=>{setSetupSaved(false);setRoute('dashboard')}}/><Toaster position="bottom-right" theme={state.theme} offset={24} mobileOffset={{bottom:20,left:14,right:14}} duration={2400} toastOptions={{style:{fontFamily:'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'}}}/></>
 
