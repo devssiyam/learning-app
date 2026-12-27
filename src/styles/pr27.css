@@ -625,3 +625,38 @@ body .topic-hub .hub-resource-actions>a,body .topic-hub .hub-resource-actions>bu
   .storage-warning{font-size:12.5px;padding:10px 12px}
   .first-launch-panel>.storage-warning{margin-bottom:10px}
 }
+
+/* ===== Stage 3A: UI-03/UI-04 contrast + UI-22 forced-colors =====
+   Measured on the current build (390px, computed fg vs composited gradient
+   at the 83% position for gradient-zone text, MOB-03 methodology):
+   - Light failures fixed: home date eyebrow 3.30:1, track-group-label
+     3.24:1, phase-number 3.59:1, note-type-label 3.59:1 (all --soft).
+   - Dark gradient-zone failures fixed: session-conflict 3.56:1 on its card,
+     plan-day-summary.over and danger destructive foregrounds (destructive
+     family lightened to the existing #F1A7A7 danger-label tone), plus the
+     remaining MOB-03-style secondary classes (signal-count, track-card
+     bottom, group label, danger-card label) that failed at the 83% stop.
+   - Light plan-day-summary.over #8F4E00 restores the PR21 v8 intent, which
+     pr26's !important destructive rule had overridden (measured #BE3928,
+     4.25:1 at the 83% stop).
+   The Green Gradient tokens (--screen-grad) are untouched by this block. */
+:root[data-theme="dark"] :is(.signal-count small,.track-card-bottom small,.track-group-label,.settings-page .danger-card small){color:#C9DED2!important}
+:root[data-theme="light"] :is(.signal-count small,.track-card-bottom small,.track-group-label,.settings-page .danger-card small){color:#3A4F45!important}
+:root[data-theme="dark"] :is(.session-conflict,.dialog-conflict){color:#F1A7A7!important}
+:root[data-theme="dark"] .session-conflict{background:var(--panel-2)!important}
+:root[data-theme="dark"] .plan-day-summary.over{color:#F1A7A7!important}
+:root[data-theme="dark"] .settings-page .danger-outline.destructive{color:#F1A7A7!important}
+:root[data-theme="light"] .plan-day-summary.over{color:#8F4E00!important}
+:root[data-theme="light"] .home-greet .eyebrow{color:#3A4F45!important}
+:root[data-theme="light"] .phase-number{color:var(--accent)!important}
+:root[data-theme="light"] .note-type-label{color:var(--muted)!important}
+
+/* UI-22: in forced-colors mode backgrounds are replaced by system colors, so
+   selected pills (segmented Weekly/Monthly, Plan day strip, theme toggle)
+   were indistinguishable from unselected ones. An inset Highlight outline
+   marks the selected control without affecting layout or normal themes. */
+@media (forced-colors: active){
+  .plan-view-switch button.active,
+  .day-strip button.selected,
+  .settings-page .theme-choice button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-2px}
+}
