@@ -620,7 +620,9 @@ export default function App(){
     if(!rebalanceMoves.length)return
     const ids=new Set(rebalanceMoves.map(m=>m.id))
     const originals=state.sessions.filter(s=>ids.has(s.id))
-    setUndoInfo({message:'Day rebalanced',restoreSessions:originals})
+    // UI-05 follow-up: keep the moved-session count in the single banner
+    // notification (count from the actual moves, as the old toast showed).
+    setUndoInfo({message:`Day rebalanced · ${rebalanceMoves.length} session${rebalanceMoves.length===1?'':'s'} moved`,restoreSessions:originals})
     update(s=>({...s,sessions:s.sessions.map(x=>{const move=rebalanceMoves.find(m=>m.id===x.id);return move?{...x,date:move.to,startTime:move.startTime,rescheduledFrom:x.rescheduledFrom||x.date,status:'rescheduled',done:false,updatedAt:Date.now()}:x})}))
     setRebalanceOpen(false);setRebalanceMoves([])
   }
