@@ -672,7 +672,12 @@ export default function App(){
       const weightSum=available.reduce((sum,id)=>sum+Math.max(1,state.profile.trackAllocation[id]||0),0)||available.length||1;
       const quotas=new Map<TrackId,number>(available.map(id=>[id,Math.max(30,Math.round(state.profile.dailyMinutes*Math.max(1,state.profile.trackAllocation[id]||0)/weightSum))]));
       const plannedToday:Session[]=[];
-      const addFrom=(id:TrackId,budget:number)=>{let left=Math.min(remaining,budget);let x=nextFor(id,day);while(left>=30&&x){const mins=Math.min(90,left,Math.max(30,need.get(x.topic.id)!));const dayScheduled=[...existing.filter(e=>e.date===day),...plannedToday];const startTime=minutesToTime(Math.max(9*60,...dayScheduled.map(e=>timeToMinutes(e.startTime)+e.minutes+15)));plannedToday.push({id:uid(),title:`Study · ${x.topic.title}`,date:day,startTime,minutes:mins,topicCode:x.topic.code,topicId:x.topic.id,trackId:x.trackId,custom:false,done:false,status:'upcoming',createdAt:Date.now()});need.set(x.topic.id,need.get(x.topic.id)!-mins);onDay.add(`${day}|${x.topic.id}`);remaining-=mins;left-=mins;x=nextFor(id,day)}};
+      // F07: use the raw (unwrapped) start minute and stop for this day if the
+      // proposal would cross midnight. minutesToTime wraps modulo 24, which
+      // previously misdated post-midnight proposals to 00:xx on the same date.
+      // The outer week loop carries remaining need to the next eligible day;
+      // work that fits nowhere stays unplanned instead of being falsely scheduled.
+      const addFrom=(id:TrackId,budget:number)=>{let left=Math.min(remaining,budget);let x=nextFor(id,day);while(left>=30&&x){const mins=Math.min(90,left,Math.max(30,need.get(x.topic.id)!));const dayScheduled=[...existing.filter(e=>e.date===day),...plannedToday];const start=Math.max(9*60,...dayScheduled.map(e=>timeToMinutes(e.startTime)+e.minutes+15));if(start+mins>24*60)break;const startTime=minutesToTime(start);plannedToday.push({id:uid(),title:`Study · ${x.topic.title}`,date:day,startTime,minutes:mins,topicCode:x.topic.code,topicId:x.topic.id,trackId:x.trackId,custom:false,done:false,status:'upcoming',createdAt:Date.now()});need.set(x.topic.id,need.get(x.topic.id)!-mins);onDay.add(`${day}|${x.topic.id}`);remaining-=mins;left-=mins;x=nextFor(id,day)}};
       for(const id of available){if(remaining<30)break;addFrom(id,quotas.get(id)||30)}
       for(const id of activeOrder){if(remaining<30)break;if(nextFor(id,day))addFrom(id,remaining)}
       additions.push(...plannedToday);
