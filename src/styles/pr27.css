@@ -660,3 +660,16 @@ body .topic-hub .hub-resource-actions>a,body .topic-hub .hub-resource-actions>bu
   .day-strip button.selected,
   .settings-page .theme-choice button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-2px}
 }
+
+/* ===== Stage 3B: UI-05 undo banner at narrow widths =====
+   The banner is the single Delete/Undo notification (duplicate toasts
+   removed in App.tsx). At <=480px the side-by-side row squeezed the
+   message into a tall narrow column (64px wide at 320px, measured);
+   stack message over a full-width Undo button instead. Desktop row
+   layout and all other banner styling are unchanged. */
+.undo-banner button{min-height:44px}
+@media (max-width: 480px){
+  .undo-banner{flex-direction:column;align-items:stretch;gap:6px;width:calc(100vw - 24px);padding:10px 12px}
+  .undo-banner span{line-height:1.45;text-align:center}
+  .undo-banner button{min-height:44px;width:100%}
+}
