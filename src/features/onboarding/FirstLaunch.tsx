@@ -2,7 +2,7 @@ import { Input } from '../../components/ui/input'
 import { Checkbox } from "../../components/ui/checkbox"
 import { Button } from '../../components/ui/button'
 import { GoogleMark } from '../../components/shared/provider-marks'
-import {useEffect,useMemo,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {ArrowLeft,Camera,Check,ChevronRight,Eye,EyeOff,GraduationCap,Github,Apple,UserRound} from 'lucide-react'
 import { toast } from 'sonner'
 import curriculum from '../../content/curriculum.json'
@@ -16,7 +16,7 @@ export type FirstLaunchPlan={name:string;dailyMinutes:number;availableDays:numbe
 // primary action DONE) → READY (separate screen, ENTER LEARNX) → MAIN APPLICATION.
 // DONE persists via onConfirm and only a confirmed save advances to Ready; ENTER
 // LEARNX calls onEnter, which releases the app shell. Ready never auto-redirects.
-type Props={onConfirm:(plan:FirstLaunchPlan,sessions:PlannedSession[])=>true|string;onEnter:()=>void}
+type Props={storageWarning?:ReactNode;onConfirm:(plan:FirstLaunchPlan,sessions:PlannedSession[])=>true|string;onEnter:()=>void}
 type Screen='welcome'|'auth'|'setup'|'ready'
 type AuthMode='signup'|'signin'
 type Draft={screen:Screen;authMode:AuthMode;entryMethod:FirstLaunchPlan['entryMethod'];name:string;photo?:string;availableDays:number[];startDate:string;targetDate:string;includeExt:boolean;activeTracks:TrackId[];trackAllocation:Record<TrackId,number>}
@@ -125,7 +125,7 @@ function estimateCompletion(d:Draft):string{
  return iso(end)
 }
 
-export default function FirstLaunch({onConfirm,onEnter}:Props){
+export default function FirstLaunch({storageWarning,onConfirm,onEnter}:Props){
  const [draft,setDraft]=useState<Draft>(readDraft)
  const [nameError,setNameError]=useState('')
  const [daysError,setDaysError]=useState('')
@@ -224,7 +224,7 @@ export default function FirstLaunch({onConfirm,onEnter}:Props){
   setFinishError(result)
  }
  const brand=<div className="first-launch-brand"><span><GraduationCap size={22}/></span><div><b>LearnX</b></div></div>
- return <div className="first-launch-screen"><div className="first-launch-panel">
+ return <div className="first-launch-screen"><div className="first-launch-panel">{storageWarning}
   {draft.screen==='welcome'&&<main key="welcome" className={`launch-welcome launch-anim launch-anim-${navDir}`}>
    <div className="launch-brand-row">{brand}</div>
    <div className="launch-center">
