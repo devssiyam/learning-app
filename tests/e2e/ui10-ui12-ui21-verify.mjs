@@ -237,5 +237,45 @@ for (const [w, h] of [[320, 568], [390, 844], [1280, 900]]) {
   await context.close()
 }
 
+// ---------- UI-10 breakpoint scope: sheet at 480, original centred dialog at 481 ----------
+console.log('== UI-10 breakpoint boundary 480/481 ==')
+async function dlgInfo(page) {
+  return page.evaluate(() => {
+    const dlg = document.querySelector('.session-dialog')
+    const cs = getComputedStyle(dlg)
+    const b = dlg.getBoundingClientRect()
+    return { x: b.x, y: b.y, w: b.width, h: b.height, bottom: b.bottom, maxH: parseFloat(cs.maxHeight), padTop: cs.paddingTop, display: cs.display }
+  })
+}
+{
+  const { context, page } = await newPage(480, 640)
+  await seed(page, { sessions: [mk('a', 'Probe A', '09:00')] })
+  await openAddSession(page)
+  const d = await dlgInfo(page)
+  const g = await durationGeo(page)
+  ok(Math.round(d.x) === 0 && Math.round(d.w) === 480 && Math.round(d.bottom) === 640, `480px boundary: mobile bottom-sheet layout retained (x=${Math.round(d.x)} w=${Math.round(d.w)} bottom=${Math.round(d.bottom)})`)
+  ok(Math.abs(d.maxH - 636) < 1.5 && d.display === 'flex', `480px boundary: UI-10 sheet rule active at <=480 (maxH=${d.maxH}, display=${d.display})`)
+  ok(g.labelVisible && g.sliderVisible, '480px boundary: Duration visible without scrolling')
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+for (const h of [640, 568]) {
+  const { context, page } = await newPage(481, h)
+  await seed(page, { sessions: [mk('a', 'Probe A', '09:00')] })
+  await openAddSession(page)
+  const d = await dlgInfo(page)
+  const g = await durationGeo(page)
+  const expectedCap = 0.88 * h
+  ok(Math.abs(d.maxH - expectedCap) < 2, `481x${h} boundary: UI-10 rule NOT applied above 480 (maxH=${d.maxH} ≈ 88dvh ${expectedCap}, got ${(d.maxH / h * 100).toFixed(0)}% of viewport)`)
+  ok(d.display === 'grid' && d.padTop === '30px', `481x${h} boundary: original centred-dialog styling restored (display=${d.display}, padTop=${d.padTop})`)
+  ok(g.sliderVisible, `481x${h} boundary: Duration slider visible in original layout`)
+  const slider = page.locator('.session-dialog input.range-input')
+  await slider.focus(); await page.keyboard.press('ArrowRight')
+  const g2 = await durationGeo(page)
+  ok(g2.attrs.val === '60' && g2.hint === '60 min', `481x${h} boundary: Duration editable in original layout (value=${g2.attrs.val})`)
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+
 console.log(`\nui10-ui12-ui21-verify: ${passed} checks passed; screenshots in ${shots}`)
 await browser.close()
