@@ -167,7 +167,7 @@ console.log('== setup: profile (photo + name) ==')
     sameProfileBlock: Boolean(document.querySelector('.setup-profile .onboarding-avatar') && document.querySelector('.setup-profile #onboardName')),
     addPhotoBtns: document.querySelectorAll('.photo-add').length,
     cameraBadges: document.querySelectorAll('.photo-camera').length,
-    optional: /optional/i.test(document.body.innerText),
+    optional: /optional/i.test(document.querySelector('.setup-profile')?.textContent || ''), // scoped to photo block: Target date "(optional)" (Stage 3F UI-26) is a different field
   }))
   ok(s1.heading === 'Profile & Setup' && s1.indicator.replace(/\s+/g, ' ') === 'STEP 2 OF 3', 'combined setup heading + indicator', JSON.stringify(s1))
   ok(s1.segments === 3 && s1.on === 2, 'three-stage progress (Account, Setup, Ready)', JSON.stringify(s1))

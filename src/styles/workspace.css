@@ -381,7 +381,7 @@ body [data-slot=dropdown-menu-content]:focus-visible,body [data-slot=popover-con
 .track-group-cards{display:grid;gap:9px;min-width:0}
 .track-card{display:grid;gap:9px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);min-width:0}
 .track-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
-.track-card-top b{font-size:13px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-card-top b{font-size:13px;font-weight:650;min-width:0;overflow:hidden;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .track-card-top strong{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
 .track-card-main{background:var(--panel-2);padding:16px 18px;border-radius:18px}
 .track-card-main .track-card-top b{font-size:14.5px}

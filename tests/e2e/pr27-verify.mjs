@@ -389,7 +389,7 @@ console.log('== round-2: onboarding polish ==')
   const set = await p.evaluate(() => {
     const cs = (el, prop) => el ? getComputedStyle(el)[prop] : null
     const grp = document.querySelector('.setting-panel[data-group="Your data and support"]')
-    const learn = document.querySelector('.setting-panel[data-group="Learning"]')
+    const learn = [...document.querySelectorAll('.setting-panel')].find(p => p.querySelector('.setting-head h2')?.textContent.trim() === 'Account')
     return {
       bodyHasDataStorage: document.body.innerText.includes('Data & Storage'),
       backupHead: grp?.querySelector('.setting-head')?.textContent.trim() || null,
@@ -407,7 +407,7 @@ console.log('== round-2: onboarding polish ==')
     }
   })
   ok(!set.bodyHasDataStorage && set.backupHead === null, 'R2 redundant Data & Storage title row removed', JSON.stringify(set))
-  ok(/Your data and support/.test(set.groupLabel || '') && /Learning/.test(set.learnLabel || ''), 'R2 section group headings preserved (Learning / Your data and support)', JSON.stringify({ g: set.groupLabel, l: set.learnLabel }))
+  ok(/Your data and support/.test(set.groupLabel || '') && !/Learning/.test(set.learnLabel || ''), 'R2 backup group heading preserved; Account panel not mislabelled Learning (Stage 3F UI-15)', JSON.stringify({ g: set.groupLabel, l: set.learnLabel }))
   ok(set.accountHeadBg === 'rgba(0, 0, 0, 0)' && set.signinBg === 'rgba(0, 0, 0, 0)', 'R2 Account + Sign-in options sit directly on the page background (no pill cards)', JSON.stringify(set))
   ok(set.iconBg === 'rgba(0, 0, 0, 0)' && set.iconBorder === '0px' && set.appearanceIconBg === 'rgba(0, 0, 0, 0)', 'R2 icon-box backgrounds removed (Account/Appearance)', JSON.stringify({ i: set.iconBg, b: set.iconBorder, a: set.appearanceIconBg }))
   ok(/Export JSON backup/.test(set.exportText || '') && /Import backup/.test(set.importText || ''), 'R2 Export/Import actions retained under the section heading', JSON.stringify(set))
@@ -599,7 +599,7 @@ console.log('== round-3 ==')
   await p.waitForSelector('.settings-page')
   const st3 = await p.evaluate(() => {
     const r = sel => { const el = document.querySelector(sel); const q = el?.getBoundingClientRect(); return q ? { top: Math.round(q.top), bottom: Math.round(q.bottom) } : null }
-    const acct = r('.setting-panel[data-group="Learning"] .setting-head')
+    const acct = r('.setting-panel.row-group:not(.appearance-panel) .setting-head')
     const signin = r('.settings-link-row')
     const appear = r('.appearance-panel .setting-head')
     const btns = [...document.querySelectorAll('.theme-choice button')].map(b => { const s = getComputedStyle(b); return { label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), bg: s.backgroundColor, bw: s.borderTopWidth } })
