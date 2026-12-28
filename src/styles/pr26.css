@@ -242,12 +242,23 @@ body .focus-controls button{flex:1;min-height:48px!important;height:auto!importa
   font-size:clamp(24px,4.6vw,29px)!important;font-weight:700!important;letter-spacing:-.035em!important;
   margin:0!important;line-height:1.1;
 }
+/* Stage 3F UI-14: photo-edit affordance is a badge on the avatar corner,
+   not a pencil beside the name (which read as name editing). */
+.settings-page .settings-profile .profile-avatar-wrap{position:relative;flex:none;line-height:0}
 .settings-page .settings-profile .profile-edit{
-  width:46px!important;height:46px!important;border-radius:50%!important;flex:none;
-  background:transparent!important;border:0!important;color:var(--muted)!important;
-  display:grid;place-items:center;
+  position:absolute;right:-6px;bottom:-6px;z-index:1;
+  width:28px!important;height:28px!important;border-radius:50%!important;padding:0!important;
+  background:var(--accent)!important;border:2px solid var(--panel)!important;color:#fff!important;
+  display:grid;place-items:center;cursor:pointer;
 }
-.settings-page .settings-profile .profile-edit:hover{background:var(--glass-white);color:var(--ink)}
+.settings-page .settings-profile .profile-edit:hover{background:var(--secondary)!important}
+.settings-page .settings-profile .profile-edit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* PR #40 review (UI-14): the visible badge stays 28px, but its interactive
+   target is 44x44px via an invisible centered pseudo-element. The extra
+   8px on each side lands on the avatar corner and card padding only —
+   the identity (name) starts after the row gap, so no unrelated control
+   is overlapped or obstructed. */
+.settings-page .settings-profile .profile-edit::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .settings-page .settings-profile .field-error{flex-basis:100%}
 
 .settings-sections{gap:0}

@@ -323,7 +323,7 @@ export default function FirstLaunch({storageWarning,onConfirm,onEnter}:Props){
     <label className="onboarding-toggle extension-toggle"><Checkbox checked={draft.includeExt} onCheckedChange={e=>set({includeExt:e===true})}/><span>Include extensions</span></label>
     <div className="onboarding-date-grid">
      <label className="onboarding-label" htmlFor="onboardStart">Start date<Input id="onboardStart" className="onboarding-input" type="date" value={draft.startDate} onChange={e=>{set({startDate:e.target.value});setDateError('')}}/></label>
-     <label className="onboarding-label" htmlFor="onboardTarget">Target date<Input id="onboardTarget" className="onboarding-input" type="date" min={draft.startDate} value={draft.targetDate} onChange={e=>{set({targetDate:e.target.value});setDateError('')}}/></label>
+     <label className="onboarding-label" htmlFor="onboardTarget"><span>Target date <small>(optional)</small></span><Input id="onboardTarget" className="onboarding-input" type="date" min={draft.startDate} value={draft.targetDate} onChange={e=>{set({targetDate:e.target.value});setDateError('')}}/></label>
     </div>
     {dateError&&<p className="field-error" role="alert">{dateError}</p>}
     <div className="estimate-block"><span className="onboarding-label">Estimated completion</span><b className="estimate-value">{estimate?formatDate(estimate):'—'}</b></div>
