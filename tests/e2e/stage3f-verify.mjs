@@ -64,35 +64,90 @@ const rectOf = (page, sel) => page.evaluate((s) => {
   return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }
 }, sel)
 
-// ---------- UI-14: photo-edit affordance on the avatar ----------
-console.log('== UI-14 photo edit clarity ==')
-for (const [w, h, withPhoto] of [[390, 844, true], [390, 844, false], [1280, 900, true]]) {
+// ---------- UI-14: photo-edit affordance on the avatar + 44px hit area ----------
+console.log('== UI-14 photo edit clarity + hit area ==')
+for (const [w, h] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [1280, 900]]) {
   const { context, page } = await newPage(w, h)
-  await seed(page, withPhoto ? { profile: baseProfile({ photo: PNG1 }) } : {})
+  await seed(page, { profile: baseProfile({ photo: PNG1 }) })
   await page.goto(URL_ + '#/settings'); await page.waitForSelector('.settings-profile'); await page.waitForTimeout(400)
-  const av = await rectOf(page, '.profile-avatar')
-  const ed = await rectOf(page, '.profile-edit')
-  const nm = await rectOf(page, '.settings-profile .profile-identity h2')
-  const overlapW = Math.min(av.right, ed.right) - Math.max(av.x, ed.x)
-  const overlapH = Math.min(av.bottom, ed.bottom) - Math.max(av.y, ed.y)
-  ok(overlapW > 8 && overlapH > 8, `${w}px UI-14: edit badge overlaps avatar corner (photo=${withPhoto})`)
-  ok(ed.right <= nm.x + 1, `${w}px UI-14: edit badge is not beside the name (photo=${withPhoto})`)
-  ok(await page.locator('.profile-edit').getAttribute('aria-label') === 'Change profile photo', `${w}px UI-14: badge accessible label names the photo action (photo=${withPhoto})`)
-  ok(await page.locator('.settings-profile input[type="file"]').count() === (withPhoto ? 0 : 1), `${w}px UI-14: photo input placement unchanged (inside avatar label only when no photo yet; photo=${withPhoto})`)
-  if (withPhoto) {
-    await page.locator('.profile-edit').click()
-    await page.waitForSelector('.photo-preview-dialog'); await page.waitForTimeout(400)
-    ok(await page.locator('.photo-preview-dialog').isVisible(), `${w}px UI-14: badge still opens the photo preview (behaviour preserved)`)
-    await page.keyboard.press('Escape'); await page.waitForTimeout(400)
-  } else {
-    fs.writeFileSync(pngPath, await page.screenshot())
-    const fc = await clickOpenPicker(page, '.profile-edit')
-    ok(!!fc, `${w}px UI-14: badge still activates the photo picker when no photo set`)
-    await fc.setFiles(pngPath)
-    await page.waitForSelector('.profile-avatar img', { timeout: 15000 })
-    const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).profile.photo || '', STORE)
-    ok(saved.startsWith('data:image/jpeg'), 'UI-14: photo chosen via badge is processed + saved (upload behaviour preserved)')
+  const geo = await page.evaluate(() => {
+    const badge = document.querySelector('.profile-edit')
+    const avatar = document.querySelector('.profile-avatar')
+    const name = document.querySelector('.settings-profile .profile-identity h2')
+    const rb = badge.getBoundingClientRect()
+    const cx = rb.x + rb.width / 2, cy = rb.y + rb.height / 2
+    const hit = (dx, dy) => { const el = document.elementFromPoint(cx + dx, cy + dy); return el === badge || badge.contains(el) }
+    return {
+      bw: rb.width, bh: rb.height, cx, cy,
+      ax: avatar.getBoundingClientRect().x, ar: avatar.getBoundingClientRect().right,
+      ay: avatar.getBoundingClientRect().y, ab: avatar.getBoundingClientRect().bottom,
+      bx: rb.x, br: rb.right, by: rb.y, bb: rb.bottom,
+      nameX: name.getBoundingClientRect().x,
+      hitL: hit(-20, 0), hitR: hit(20, 0), hitT: hit(0, -20), hitB: hit(0, 20),
+      aria: badge.getAttribute('aria-label'),
+    }
+  })
+  ok(geo.bw >= 27 && geo.bw <= 29 && geo.bh >= 27 && geo.bh <= 29, `${w}px UI-14: visible badge remains 28x28 (got ${Math.round(geo.bw)}x${Math.round(geo.bh)})`)
+  const overlapW = Math.min(geo.ar, geo.br) - Math.max(geo.ax, geo.bx)
+  const overlapH = Math.min(geo.ab, geo.bb) - Math.max(geo.ay, geo.by)
+  ok(overlapW > 8 && overlapH > 8, `${w}px UI-14: badge sits on the avatar corner`)
+  ok(geo.hitL && geo.hitR && geo.hitT && geo.hitB, `${w}px UI-14: interactive target is at least 44x44 (points 20px from centre, outside the 28px visual badge, hit the badge)`)
+  ok(geo.cx + 22 <= geo.nameX + 1, `${w}px UI-14: 44px hit area does not reach the name/identity (hit right=${Math.round(geo.cx + 22)} <= name x=${Math.round(geo.nameX)})`)
+  ok(geo.aria === 'Change profile photo', `${w}px UI-14: badge accessible label names the photo action`)
+  ok(await page.locator('.settings-profile input[type="file"]').count() === 0, `${w}px UI-14: no file input in the profile row when a photo exists (preview owns change flow)`)
+  // Pointer: click the extended hit area only (18px right of centre = outside the visible 28px badge).
+  await page.mouse.click(geo.cx + 18, geo.cy)
+  await page.waitForSelector('.photo-preview-dialog'); await page.waitForTimeout(400)
+  ok(await page.locator('.photo-preview-dialog').isVisible(), `${w}px UI-14: pointer on extended hit area opens the photo preview`)
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+// Keyboard: badge reachable by Tab, visibly focused, Enter activates.
+for (const [w, h] of [[390, 844], [1280, 900]]) {
+  const { context, page } = await newPage(w, h)
+  await seed(page, { profile: baseProfile({ photo: PNG1 }) })
+  await page.goto(URL_ + '#/settings'); await page.waitForSelector('.settings-profile'); await page.waitForTimeout(400)
+  let focused = false
+  for (let i = 0; i < 25 && !focused; i++) {
+    await page.keyboard.press('Tab')
+    focused = await page.evaluate(() => document.activeElement?.classList?.contains('profile-edit'))
   }
+  ok(focused, `${w}px UI-14: badge reachable by keyboard (Tab)`)
+  const fs2 = await page.evaluate(() => { const cs = getComputedStyle(document.activeElement); return { os: cs.outlineStyle, ow: cs.outlineWidth } })
+  ok(fs2.os !== 'none' && parseFloat(fs2.ow) >= 1, `${w}px UI-14: focused badge shows a visible focus indicator (${fs2.ow} ${fs2.os})`)
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('.photo-preview-dialog'); await page.waitForTimeout(400)
+  ok(await page.locator('.photo-preview-dialog').isVisible(), `${w}px UI-14: Enter on the focused badge opens the photo preview`)
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300)
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+// No-photo branch: enlarged target still drives the real picker + upload.
+{
+  const { context, page } = await newPage(390, 844)
+  await seed(page)
+  await page.goto(URL_ + '#/settings'); await page.waitForSelector('.settings-profile'); await page.waitForTimeout(400)
+  const badge = await rectOf(page, '.profile-edit')
+  ok(badge.w >= 27 && badge.w <= 29 && badge.h >= 27 && badge.h <= 29, `390px UI-14: visible badge 28x28 when no photo (got ${Math.round(badge.w)}x${Math.round(badge.h)})`)
+  const hitR = await page.evaluate(() => {
+    const b = document.querySelector('.profile-edit'); const r = b.getBoundingClientRect()
+    const el = document.elementFromPoint(r.x + r.width / 2 + 20, r.y + r.height / 2)
+    return el === b || b.contains(el)
+  })
+  ok(hitR, '390px UI-14: 44px hit area present in the no-photo branch too')
+  ok(await page.locator('.settings-profile input[type="file"]').count() === 1, '390px UI-14: single photo input inside the avatar label (unchanged)')
+  ok(await page.locator('.profile-edit').getAttribute('for') === 'profile-photo-input', '390px UI-14: badge label still targets the avatar input (unchanged)')
+  fs.writeFileSync(pngPath, await page.screenshot())
+  const [fc] = await Promise.all([
+    page.waitForEvent('filechooser', { timeout: 15000 }),
+    page.mouse.click(badge.x + badge.w / 2 + 18, badge.y + badge.h / 2),
+  ])
+  ok(!!fc, '390px UI-14: pointer on the extended hit area opens the photo picker')
+  await fc.setFiles(pngPath)
+  await page.waitForSelector('.profile-avatar img', { timeout: 15000 })
+  const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).profile.photo || '', STORE)
+  ok(saved.startsWith('data:image/jpeg'), '390px UI-14: photo chosen via extended hit area is saved (behaviour preserved)')
   assert.deepEqual(page.trackErrors(), [])
   await context.close()
 }
@@ -237,7 +292,8 @@ async function cardLabels(page) {
   const fresh = await cardLabels(page)
   ok(fresh.length === 5 && fresh.every(c => c.btn && c.btn.startsWith('Start')), `390px UI-25: unstarted Tracks say "Start" despite default selection (${fresh.map(c => c.btn).join(', ')})`)
   await page.goto(URL_ + '#/dashboard'); await page.waitForSelector('.home-screen')
-  ok(/Start learning/.test(await page.locator('.track-next-milestone').textContent()), '390px UI-25: Home main-track CTA says "Start learning" when unstarted')
+  ok(/Continue learning/.test(await page.locator('.track-next-milestone').textContent()), '390px UI-25: Home CTA unchanged — original "Continue learning" even when unstarted (PR #40 review: cards only)')
+  ok((await page.locator('.track-next-milestone button').getAttribute('aria-label'))?.startsWith('Continue:'), '390px UI-25: Home CTA aria-label unchanged ("Continue: ...")')
   // Start navigates into the first topic (behaviour preserved)
   await page.goto(URL_ + '#/progress'); await page.waitForSelector('.track-progress-section')
   await page.locator('.track-card-main .track-continue').click(); await page.waitForTimeout(800)
@@ -258,7 +314,7 @@ async function cardLabels(page) {
   ok(byName['Full-Stack Development']?.startsWith('Continue'), `390px UI-25: started Track (topic doing) says "Continue" (got "${byName['Full-Stack Development']}")`)
   ok(byName['Data Structures & Algorithms']?.startsWith('Start'), `390px UI-25: selected-but-unstarted Track still says "Start" (got "${byName['Data Structures & Algorithms']}")`)
   await page.goto(URL_ + '#/dashboard'); await page.waitForSelector('.home-screen')
-  ok(/Continue learning/.test(await page.locator('.track-next-milestone').textContent()), '390px UI-25: Home CTA switches to "Continue learning" once main track started')
+  ok(/Continue learning/.test(await page.locator('.track-next-milestone').textContent()), '390px UI-25: Home CTA unchanged after main track started (original wording retained)')
   assert.deepEqual(page.trackErrors(), [])
   await context.close()
 }

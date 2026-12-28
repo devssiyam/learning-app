@@ -253,6 +253,12 @@ body .focus-controls button{flex:1;min-height:48px!important;height:auto!importa
 }
 .settings-page .settings-profile .profile-edit:hover{background:var(--secondary)!important}
 .settings-page .settings-profile .profile-edit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* PR #40 review (UI-14): the visible badge stays 28px, but its interactive
+   target is 44x44px via an invisible centered pseudo-element. The extra
+   8px on each side lands on the avatar corner and card padding only —
+   the identity (name) starts after the row gap, so no unrelated control
+   is overlapped or obstructed. */
+.settings-page .settings-profile .profile-edit::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .settings-page .settings-profile .field-error{flex-basis:100%}
 
 .settings-sections{gap:0}
