@@ -392,6 +392,13 @@ export default function App(){
   const currentWeek=Math.max(1,Math.floor((Date.now()-asDate(state.profile.startDate).getTime())/(7*86400000))+1)
   const currentWeekStart=(()=>{const d=asDate(todayISO());d.setDate(d.getDate()-((d.getDay()+6)%7));return isoDate(d)})()
   const currentWeekDays=Array.from({length:7},(_,i)=>{const d=asDate(currentWeekStart);d.setDate(d.getDate()+i);return isoDate(d)})
+  // F08 (investigated, tests/e2e/f08-verify.mjs): weekFocus (Progress) and
+  // homeWeekMinutes (Home) are intentionally DIFFERENT metrics over the same
+  // Mon-Sun week, as their labels state ("focus time" vs "minutes studied"):
+  // Progress sums only recorded actualMinutes (written solely by the Focus
+  // Timer); Home sums completed sessions at actualMinutes ?? planned minutes
+  // (the app-wide session-duration rule). Different values for the same week
+  // are correct — do not unify without changing both labels and semantics.
   const weekFocus=currentWeekDays.map(date=>({date,label:fmt(date,{weekday:'short'}),minutes:state.sessions.reduce((sum,s)=>sum+(s.date===date?(s.actualMinutes||0):0),0)}))
   const homeWeekMinutes=currentWeekDays.map(day=>state.sessions.filter(s=>s.date===day&&statusOf(s)==='completed').reduce((n,s)=>n+(s.actualMinutes||s.minutes),0))
   const homeWeekMax=Math.max(1,...homeWeekMinutes)
