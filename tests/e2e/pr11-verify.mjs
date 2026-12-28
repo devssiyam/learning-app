@@ -298,14 +298,14 @@ console.log('== profile screen ==')
   ok(await p.locator('.about-feedback button').count() === 1, 'Give us feedback action present')
   // import confirmation carries backup limitations; cancel keeps data
   const nameBefore = (await state(p)).profile.name
-  await p.locator('.import-button input').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ profile: { name: 'Restored' }, sessions: [], notes: [] })) })
+  await p.locator('#import-backup-input').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ profile: { name: 'Restored' }, sessions: [], notes: [] })) })
   await p.waitForSelector('.import-confirm')
   const dlg = await p.locator('.reset-confirm-dialog').innerText()
   ok(/PDF files are not included/.test(dlg) && /Export a backup first/.test(dlg), 'backup limitations live in confirm dialog')
   await p.locator('.reset-confirm-dialog button, .reset-confirm-dialog [role=button]').first().click() // Cancel
   await p.waitForTimeout(150)
   ok((await state(p)).profile.name === nameBefore, 'cancel keeps existing data')
-  await p.locator('.import-button input').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ profile: { name: 'Restored' }, sessions: [], notes: [] })) })
+  await p.locator('#import-backup-input').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ profile: { name: 'Restored' }, sessions: [], notes: [] })) })
   await p.waitForSelector('.import-confirm')
   await p.locator('.import-confirm').click()
   await p.waitForTimeout(250)

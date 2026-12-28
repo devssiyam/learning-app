@@ -126,7 +126,7 @@ for (const theme of ['dark', 'light']) {
     for (const c of fb.contrast) warn('feedback/' + where, `contrast ${c.ratio} — "${c.text}" [${c.cls}]`)
     await p.keyboard.press('Escape')
     // import confirm
-    await p.locator('.import-button input').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ profile: { name: 'x' }, sessions: [], notes: [] })) })
+    await p.locator('#import-backup-input').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ profile: { name: 'x' }, sessions: [], notes: [] })) })
     await p.waitForSelector('.import-confirm')
     box = await p.locator('.reset-confirm-dialog').boundingBox()
     if (!box || box.y < 0 || box.y + box.height > 900 + 1) warn('import-dialog/' + where, `clipped vertically ${JSON.stringify(box)}`)

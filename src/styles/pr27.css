@@ -730,3 +730,7 @@ i.day-dot.scheduled + i.day-dot.overdue{left:calc(50% + 3px);margin-left:0}
    design system's accent focus treatment. */
 .first-launch-panel h1:focus{outline:none}
 .import-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* F04: the import file input is now a sibling of the native-button trigger
+   (was nested in the label); keep it out of layout and the Tab order — the
+   visible button is the single keyboard-accessible control. */
+.import-file-input{display:none}
