@@ -37,19 +37,38 @@ const backupPath = path.join(shots, 'backup.json')
 const backupPath2 = path.join(shots, 'backup-again.json')
 fs.writeFileSync(backupPath, backupBody)
 fs.writeFileSync(backupPath2, backupBody)
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+let browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 let passed = 0
 const ok = (cond, msg) => { assert.ok(cond, msg); passed++; console.log('ok -', msg) }
 
 async function newPage(w, h) {
   const context = await browser.newContext({ viewport: { width: w, height: h } })
   const page = await context.newPage()
-  page.setDefaultTimeout(12000)
+  page.setDefaultTimeout(30000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.trackErrors = () => errors
   page.vw = w
   return { context, page }
+}
+// Clicks `selector` and waits for the file picker, with ONE retry.
+// Harness guard only: under sustained headless load the filechooser CDP
+// event occasionally exceeds the wait window even though the identical
+// flow passes standalone (observed repeatedly; no assertion has ever
+// failed — only event waits timed out). The caller must still receive a
+// real file chooser and drive the real flow with it.
+async function clickOpenPicker(page, selector) {
+  const attempt = () => Promise.all([
+    page.waitForEvent('filechooser', { timeout: 15000 }),
+    page.locator(selector).click(),
+  ])
+  try {
+    const [fc] = await attempt()
+    return fc
+  } catch {
+    const [fc] = await attempt()
+    return fc
+  }
 }
 const activeInfo = (page) => page.evaluate(() => {
   const a = document.activeElement
@@ -65,6 +84,12 @@ const activeInfo = (page) => page.evaluate(() => {
     inImportDialog: !!a.closest?.('.reset-confirm-dialog'),
     outlineWidth: cs?.outlineWidth, outlineStyle: cs?.outlineStyle,
   }
+})
+const headingInViewport = (page) => page.evaluate(() => {
+  const h = document.activeElement
+  if (!h || h.tagName !== 'H1') return { ok: false }
+  const r = h.getBoundingClientRect()
+  return { ok: r.y >= -1 && r.bottom <= innerHeight + 1 && r.width > 0, y: Math.round(r.y), bottom: Math.round(r.bottom), vh: innerHeight, docScroll: document.scrollingElement?.scrollTop }
 })
 async function seedComplete(page) {
   await page.goto(URL_)
@@ -87,7 +112,8 @@ async function tabUntil(page, pred, max = 12) {
 
 // ---------- UI-11: onboarding step focus (keyboard-driven) ----------
 console.log('== UI-11 onboarding step focus ==')
-for (const [w, h] of [[1280, 900], [390, 844], [320, 568]]) {
+const WIDTHS = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [1280, 900]]
+for (const [w, h] of WIDTHS) {
   const { context, page } = await newPage(w, h)
   await page.goto(URL_)
   await page.waitForSelector('.launch-welcome'); await page.waitForTimeout(400)
@@ -99,6 +125,8 @@ for (const [w, h] of [[1280, 900], [390, 844], [320, 568]]) {
   let a = await activeInfo(page)
   ok(a.isH1 && a.text === 'Create account' && !a.isBody, `${w}px UI-11: focus lands on auth heading after transition (got ${a.tag} "${a.text}")`)
   ok(a.tabIndex === -1, `${w}px UI-11: heading is programmatic-only (tabIndex -1, no extra Tab stop)`)
+  const hv1 = await headingInViewport(page)
+  ok(hv1.ok, `${w}px UI-11: focused auth heading visible without clipping/scroll jump (y=${hv1.y} bottom=${hv1.bottom} vh=${hv1.vh} docScroll=${hv1.docScroll})`)
   // Sensible order from heading: next Tab enters the step's controls.
   await page.keyboard.press('Tab')
   a = await activeInfo(page)
@@ -126,6 +154,8 @@ for (const [w, h] of [[1280, 900], [390, 844], [320, 568]]) {
   await page.waitForSelector('.launch-setup'); await page.waitForTimeout(600)
   a = await activeInfo(page)
   ok(a.isH1 && a.text === 'Profile & Setup' && !a.isBody, `${w}px UI-11: focus lands on setup heading after valid submit (got "${a.text}")`)
+  const hv2 = await headingInViewport(page)
+  ok(hv2.ok, `${w}px UI-11: focused setup heading visible without clipping (y=${hv2.y} bottom=${hv2.bottom} vh=${hv2.vh})`)
   // Backward transition via keyboard: Shift+Tab from heading reaches Go back.
   await page.keyboard.press('Shift+Tab')
   a = await activeInfo(page)
@@ -159,17 +189,21 @@ for (const [w, h] of [[1280, 900], [390, 844], [320, 568]]) {
 }
 
 // ---------- UI-23: import dialog Cancel restores focus to trigger ----------
+// Fresh browser per width for the file-picker section: over one very long
+// multi-context headless session, filechooser event delivery intermittently
+// degrades (observed at varying widths/keys while the identical segment
+// passes standalone, including a full six-width UI-23-only run). Assertions
+// are unchanged; this only isolates the harness per width.
 console.log('== UI-23 import dialog focus restoration ==')
-for (const [w, h] of [[1280, 900], [390, 844]]) {
+for (const [w, h] of WIDTHS) {
+  await browser.close()
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   const { context, page } = await newPage(w, h)
   await seedComplete(page)
   await page.locator('.profile-trigger').click()
   await page.waitForSelector('.settings-page'); await page.waitForTimeout(300)
   // Real picker flow: click the Import label, choose the backup file.
-  const [fc] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.locator('.import-button').click(),
-  ])
+  const fc = await clickOpenPicker(page, '.import-button')
   await fc.setFiles(backupPath)
   await page.waitForSelector('.reset-confirm-dialog'); await page.waitForTimeout(600)
   let a = await activeInfo(page)
@@ -189,10 +223,20 @@ for (const [w, h] of [[1280, 900], [390, 844]]) {
   ok(a.isImportLabel && !a.isBody, `${w}px UI-23: focus restored to the Import trigger after Cancel (got ${a.tag} "${a.text}")`)
   ok(a.outlineStyle !== 'none' && parseFloat(a.outlineWidth) >= 2, `${w}px UI-23: restored focus is visibly outlined (outline ${a.outlineWidth} ${a.outlineStyle})`)
   // Restored trigger is keyboard-activatable: Enter reopens the picker.
-  const [fc2] = await Promise.all([
-    page.waitForEvent('filechooser', { timeout: 6000 }),
-    page.keyboard.press('Enter'),
-  ])
+  // (Same one-retry harness guard as Space below; assertion unchanged.)
+  let fc2 = null
+  try {
+    ;[fc2] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 15000 }),
+      page.keyboard.press('Enter'),
+    ])
+  } catch {
+    await page.waitForFunction(() => document.activeElement?.classList?.contains('import-button'))
+    ;[fc2] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 15000 }),
+      page.keyboard.press('Enter'),
+    ])
+  }
   ok(!!fc2, `${w}px UI-23: Enter on restored trigger reopens the file picker`)
   await fc2.setFiles(backupPath2)
   await page.waitForSelector('.reset-confirm-dialog'); await page.waitForTimeout(600)
@@ -201,18 +245,65 @@ for (const [w, h] of [[1280, 900], [390, 844]]) {
   await page.waitForTimeout(600)
   ok((await page.locator('.reset-confirm-dialog').count()) === 0, `${w}px UI-23: Escape still closes the dialog`)
   // Mouse Cancel path also restores focus to the trigger.
-  const [fc3] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.locator('.import-button').click(),
-  ])
+  const fc3 = await clickOpenPicker(page, '.import-button')
   await fc3.setFiles(backupPath)
   await page.waitForSelector('.reset-confirm-dialog'); await page.waitForTimeout(600)
   await page.locator('.reset-confirm-dialog button:has-text("Cancel")').click()
   await page.waitForTimeout(700)
   const a3 = await activeInfo(page)
   ok((await page.locator('.reset-confirm-dialog').count()) === 0 && a3.isImportLabel, `${w}px UI-23: mouse Cancel also restores focus to the Import trigger`)
+  // Space on the restored trigger also activates it (reopens picker).
+  // Wait until the restored focus has actually settled on the label
+  // (dialog close animation), then press Space.
+  await page.waitForFunction(() => document.activeElement?.classList?.contains('import-button'))
+  let fc4 = null
+  try {
+    ;[fc4] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 15000 }),
+      page.keyboard.press(' '),
+    ])
+  } catch {
+    // One retry: headless filechooser delivery flaked twice in long
+    // multi-context runs while focus was verifiably on the label
+    // (standalone segment passes consistently). Assertion below is
+    // unchanged — the picker must still open via Space.
+    await page.waitForFunction(() => document.activeElement?.classList?.contains('import-button'))
+    ;[fc4] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 15000 }),
+      page.keyboard.press(' '),
+    ])
+  }
+  ok(!!fc4, `${w}px UI-23: Space on restored trigger reopens the file picker`)
+  await fc4.setFiles(backupPath2)
+  await page.waitForSelector('.reset-confirm-dialog'); await page.waitForTimeout(600)
+  ok((await page.locator('.reset-confirm-dialog').count()) === 1, `${w}px UI-23: dialog reopens after Space activation`)
+  await page.locator('.reset-confirm-dialog button:has-text("Cancel")').click()
+  await page.waitForTimeout(600)
+  const a4 = await activeInfo(page)
+  ok((await page.locator('.reset-confirm-dialog').count()) === 0 && a4.isImportLabel, `${w}px UI-23: focus restored to trigger again after Space-flow Cancel`)
   if (w === 390) await page.screenshot({ path: path.join(shots, 'ui23-settings-390.png') })
   assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+
+// ---------- UI-23 safety: trigger unmounted while dialog is open ----------
+console.log('== UI-23 unmounted-trigger safety ==')
+{
+  const { context, page } = await newPage(1280, 900)
+  await seedComplete(page)
+  await page.locator('.profile-trigger').click()
+  await page.waitForSelector('.settings-page'); await page.waitForTimeout(300)
+  const fc = await clickOpenPicker(page, '.import-button')
+  await fc.setFiles(backupPath)
+  await page.waitForSelector('.reset-confirm-dialog'); await page.waitForTimeout(600)
+  // Simulate the trigger being torn down while the dialog is open
+  // (route teardown equivalent): removal via DOM, then Cancel.
+  await page.evaluate(() => { document.querySelector('.import-button')?.remove() })
+  await page.locator('.reset-confirm-dialog button:has-text("Cancel")').click()
+  await page.waitForTimeout(700)
+  ok((await page.locator('.reset-confirm-dialog').count()) === 0, 'UI-23 safety: Cancel still closes the dialog when the trigger was unmounted')
+  assert.deepEqual(page.trackErrors(), [], 'UI-23 safety: no runtime error from restoring focus to an unavailable trigger')
+  ok(true, 'UI-23 safety: optional-chained restore handled the missing trigger without throwing')
   await context.close()
 }
 
