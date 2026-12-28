@@ -7,17 +7,42 @@
 // from persisted state), their distinction on identical data, the week
 // boundary, and the empty states — so the difference stays intentional and
 // neither formula drifts accidentally.
+// PR #42 correction: explicit actualMinutes: 0 is a valid recorded zero and
+// must NOT fall back to planned minutes on Home (nullish ?? semantics,
+// matching migrateSession which preserves 0 but maps missing -> undefined).
+// Scenario D locks this; it fails against the previous truthy (||) fallback.
+// Dates are computed in Asia/Dhaka (the app's todayISO timezone) and browser
+// contexts pin timezoneId, so the week is deterministic on any machine TZ.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 
 const URL_ = process.env.APP_URL || 'http://localhost:4173'
 const STORE = 'zero-job-ready-react-v1'
-const asDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d) }
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const longDay = (isoDate) => new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(asDate(isoDate))
-const TODAY = iso(new Date())
-const monday = asDate(TODAY); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
-const day = (off) => { const d = new Date(monday); d.setDate(monday.getDate() + off); return iso(d) }
+// Asia/Dhaka-deterministic dates (mirror app todayISO; UTC date arithmetic
+// keeps the Mon-Sun week identical regardless of the host machine timezone).
+const dhakaToday = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+  const p = (t) => parts.find(x => x.type === t)?.value || ''
+  return `${p('year')}-${p('month')}-${p('day')}`
+}
+const parseISO = (v) => { const [y, m, d] = v.split('-').map(Number); return { y, m, d } }
+const addDays = (isoDate, n) => {
+  const { y, m, d } = parseISO(isoDate)
+  const dt = new Date(Date.UTC(y, m - 1, d)); dt.setUTCDate(dt.getUTCDate() + n)
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`
+}
+const mondayOf = (isoDate) => {
+  const { y, m, d } = parseISO(isoDate)
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+  return addDays(isoDate, -((dow + 6) % 7))
+}
+const longDay = (isoDate) => {
+  const { y, m, d } = parseISO(isoDate)
+  return new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
+}
+const TODAY = dhakaToday()
+const MON = mondayOf(TODAY)
+const day = (off) => addDays(MON, off)
 const week = [0, 1, 2, 3, 4, 5, 6].map(day)
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
@@ -25,7 +50,7 @@ let passed = 0
 const ok = (cond, msg) => { assert.ok(cond, msg); passed++; console.log('ok -', msg) }
 
 async function newPage(w, h) {
-  const context = await browser.newContext({ viewport: { width: w, height: h } })
+  const context = await browser.newContext({ viewport: { width: w, height: h }, timezoneId: 'Asia/Dhaka' })
   const page = await context.newPage()
   page.setDefaultTimeout(30000)
   const errors = []
@@ -49,7 +74,7 @@ const S = (id, date, o) => ({ id, title: id, date, createdAt: Date.now(), ...o }
 function formulas(state) {
   const statusOf = (s) => (s.done || s.status === 'completed') ? 'completed' : s.status === 'inProgress' ? 'inProgress' : 'other'
   return {
-    home: week.map(d => state.sessions.filter(s => s.date === d && statusOf(s) === 'completed').reduce((n, s) => n + (s.actualMinutes || s.minutes), 0)),
+    home: week.map(d => state.sessions.filter(s => s.date === d && statusOf(s) === 'completed').reduce((n, s) => n + (s.actualMinutes ?? s.minutes), 0)),
     focus: week.map(d => state.sessions.reduce((n, s) => n + (s.date === d ? (s.actualMinutes || 0) : 0), 0)),
   }
 }
@@ -142,6 +167,33 @@ console.log('== F08 zero state ==')
   ok(home.days.length === 7 && home.days.every(d => d.mins === 0), '390px F08: Home shows 0 studied minutes on every day with no sessions')
   const prog = await readProgress(page)
   ok(prog.bars.length === 0 && /No focus activity this week/.test(prog.empty || ''), '390px F08: Progress shows focus empty state with no sessions')
+  assert.deepEqual(page.trackErrors(), [])
+  await context.close()
+}
+
+
+// ---------- Scenario D: explicit actualMinutes: 0 vs missing (PR #42) ----------
+console.log('== F08 explicit-zero handling ==')
+{
+  const { context, page } = await newPage(390, 844)
+  await seed(page, [
+    S('z1-mon-explicit0', day(0), { minutes: 60, actualMinutes: 0, done: true, status: 'completed' }), // recorded zero
+    S('z2-tue-missing', day(1), { minutes: 60, done: true, status: 'completed' }),                     // no recorded actual
+    S('z3-wed-actual40', day(2), { minutes: 60, actualMinutes: 40, done: true, status: 'completed' }), // positive actual
+  ])
+  const exp = formulas(await persisted(page))
+  assert.deepEqual(exp.home, [0, 60, 40, 0, 0, 0, 0])
+  assert.deepEqual(exp.focus, [0, 0, 40, 0, 0, 0, 0])
+  const home = await readHome(page)
+  ok(JSON.stringify(home.days.map(d => d.mins)) === JSON.stringify(exp.home), `390px F08: Home minutes == nullish-fallback formula (${home.days.map(d => d.mins).join(',')})`)
+  ok(home.days[0].mins === 0, '390px F08: explicit actualMinutes 0 contributes 0 studied minutes (no planned fallback)')
+  ok(home.days[1].mins === 60, '390px F08: missing actualMinutes falls back to planned 60')
+  ok(home.days[2].mins === 40, '390px F08: positive actualMinutes (40) wins over planned (60)')
+  const prog = await readProgress(page)
+  const progMins = prog.bars.map(parseFmtDuration)
+  ok(JSON.stringify(progMins) === JSON.stringify(exp.focus), `390px F08: Progress remains recorded-focus-only (${progMins.join(',')})`)
+  ok(/no focus time/.test(prog.bars[0]) && /no focus time/.test(prog.bars[1]), '390px F08: neither explicit-0 nor missing actual counts as focus time')
+  ok(/40m/.test(prog.bars[2]), '390px F08: positive actual still counts as focus time on Progress')
   assert.deepEqual(page.trackErrors(), [])
   await context.close()
 }

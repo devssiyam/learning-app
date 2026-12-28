@@ -397,10 +397,13 @@ export default function App(){
   // Mon-Sun week, as their labels state ("focus time" vs "minutes studied"):
   // Progress sums only recorded actualMinutes (written solely by the Focus
   // Timer); Home sums completed sessions at actualMinutes ?? planned minutes
-  // (the app-wide session-duration rule). Different values for the same week
-  // are correct — do not unify without changing both labels and semantics.
+  // (the app-wide session-duration rule). Missing actualMinutes (undefined)
+  // falls back to planned; an explicit recorded 0 stays 0 (nullish, not
+  // truthy) — migrateSession preserves 0 deliberately. Different values for
+  // the same week are correct — do not unify without changing both labels
+  // and semantics.
   const weekFocus=currentWeekDays.map(date=>({date,label:fmt(date,{weekday:'short'}),minutes:state.sessions.reduce((sum,s)=>sum+(s.date===date?(s.actualMinutes||0):0),0)}))
-  const homeWeekMinutes=currentWeekDays.map(day=>state.sessions.filter(s=>s.date===day&&statusOf(s)==='completed').reduce((n,s)=>n+(s.actualMinutes||s.minutes),0))
+  const homeWeekMinutes=currentWeekDays.map(day=>state.sessions.filter(s=>s.date===day&&statusOf(s)==='completed').reduce((n,s)=>n+(s.actualMinutes??s.minutes),0))
   const homeWeekMax=Math.max(1,...homeWeekMinutes)
   const weekStart=(()=>{const d=asDate(currentWeekStart);d.setDate(d.getDate()+planOffset*7);return isoDate(d)})()
   const weekDays=Array.from({length:7},(_,i)=>{const d=asDate(weekStart);d.setDate(d.getDate()+i);return isoDate(d)})
