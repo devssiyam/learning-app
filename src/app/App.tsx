@@ -197,8 +197,12 @@ export default function App(){
   // UI-23: this AlertDialog is opened programmatically (file-picker flow, no
   // Radix Trigger) and the file input is display:none, so Radix has no
   // restorable trigger and focus falls to <body> on Cancel. Restore focus
-  // to the Import label via onCloseAutoFocus when closed via Cancel.
-  const importTriggerRef=useRef<HTMLLabelElement|null>(null)
+  // to the Import trigger via onCloseAutoFocus when closed via Cancel.
+  // F04: the trigger is a native <button> in the normal Tab order (the hidden
+  // input stays out of it); Enter/Space announce a click natively — no
+  // competing key handlers. The button ref above is that same element.
+  const importTriggerRef=useRef<HTMLButtonElement|null>(null)
+  const importInputRef=useRef<HTMLInputElement|null>(null)
   const importCancelRef=useRef(false)
   const [photoError,setPhotoError]=useState('')
   const [photoPreviewOpen,setPhotoPreviewOpen]=useState(false)
@@ -837,7 +841,7 @@ export default function App(){
           <div className="settings-sections">
           <section className="setting-panel row-group"><div className="setting-head"><span className="setting-icon"><UserRound size={17}/></span><div><h2>Account</h2></div></div><button type="button" className="settings-link-row" onClick={()=>{setAuthMode('learner');setAuthOpen(true)}}><span><b>Sign-in options</b></span><ArrowRight size={15}/></button></section>
           <section className="setting-panel row-group appearance-panel"><div className="setting-head"><span className="setting-icon"><SunMoon size={17}/></span><div><h2>Appearance</h2></div><div role="group" className="theme-choice" aria-label="Theme"><Button aria-pressed={state.theme==='light'} aria-label="Light theme" title="Light theme" onClick={()=>changeTheme('light')}><Sun size={15}/></Button><Button aria-pressed={state.theme==='dark'} aria-label="Charcoal theme" title="Charcoal theme" onClick={()=>changeTheme('dark')}><Moon size={15}/></Button></div></div></section>
-          <section className="setting-panel backup-panel" data-group="Your data and support"><div className="backup-actions"><Button variant="outline" onClick={exportData}><Download size={15}/>Export JSON backup<ArrowRight size={15} className="row-chevron"/></Button><label className="import-button" ref={importTriggerRef} tabIndex={-1} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.currentTarget.control?.click()}}}><ArrowDown size={15}/> Import backup<ArrowRight size={15} className="row-chevron"/><input type="file" accept="application/json,.json" onChange={e=>importData(e.target.files?.[0])}/></label></div></section>
+          <section className="setting-panel backup-panel" data-group="Your data and support"><div className="backup-actions"><Button variant="outline" onClick={exportData}><Download size={15}/>Export JSON backup<ArrowRight size={15} className="row-chevron"/></Button><button type="button" className="import-button" ref={importTriggerRef} onClick={()=>importInputRef.current?.click()}><ArrowDown size={15}/> Import backup<ArrowRight size={15} className="row-chevron"/></button><input ref={importInputRef} id="import-backup-input" className="import-file-input" type="file" accept="application/json,.json" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)importData(file)}}/></div></section>
           <section className="setting-panel danger-panel"><div className="setting-head"><span className="setting-icon"><Trash2 size={17}/></span><div><h2>Danger Zone</h2></div></div><div className="danger-actions"><div className="danger-card"><small>Progress only</small><button className="danger-outline" onClick={()=>setResetMode('progress')}>Reset Learning Progress</button></div><div className="danger-card danger-card-strong"><small>Entire workspace</small><button className="danger-outline destructive" onClick={()=>setResetMode('workspace')}>Reset All</button></div></div></section>
           <section className="setting-panel about-panel"><div className="setting-head"><span className="setting-icon"><Info size={17}/></span><div><h2>About</h2></div></div><div className="about-rows"><div><b>Version</b><small>{appVersion.version}</small></div><div><b>Storage</b><small>Browser localStorage + IndexedDB (PDF files)</small></div></div></section>
           <section className="setting-panel feedback-panel" aria-label="Give Us Feedback"><div className="about-feedback"><button type="button" className="feedback-card" onClick={()=>setFeedbackOpen(true)}>Give Us Feedback</button></div></section>

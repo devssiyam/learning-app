@@ -415,7 +415,7 @@ console.log('PR17 C22–C24 — export/import backup')
 
   // C23 import accepts the exported file
   const sessionsBefore = (await getState(p)).sessions.length
-  await p.locator('.import-button input').setInputFiles(filePath)
+  await p.locator('#import-backup-input').setInputFiles(filePath)
   await p.waitForSelector('.import-confirm')
   await p.locator('.import-confirm').click()
   await p.getByText('Backup restored').waitFor({ timeout: 4000 })

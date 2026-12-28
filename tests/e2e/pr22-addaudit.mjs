@@ -25,7 +25,7 @@ await p.waitForSelector('.home-screen')
 const scan = async label => {
   const hits = await p.evaluate(() => {
     const out = []
-    for (const el of document.querySelectorAll('button, a, [role=button], label.import-button')) {
+    for (const el of document.querySelectorAll('button, a, [role=button], .import-button')) {
       const text = (el.textContent || '').replace(/\s+/g, ' ').trim()
       if (!/add|new |create/i.test(text)) continue
       const hasSvg = Boolean(el.querySelector('svg'))
