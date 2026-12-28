@@ -720,3 +720,13 @@ body .topic-hub .hub-resource-actions>a,body .topic-hub .hub-resource-actions>bu
 .month-day i.day-dot.scheduled,.day-strip button i.day-dot.scheduled{background:var(--accent);box-shadow:none}
 i.day-dot.scheduled:has(+ i.day-dot.overdue){left:calc(50% - 8px);margin-left:0}
 i.day-dot.scheduled + i.day-dot.overdue{left:calc(50% + 3px);margin-left:0}
+
+/* ===== Stage 3E: UI-11/UI-23 focus management =====
+   UI-11: onboarding step headings receive programmatic focus after a
+   step transition (tabIndex -1, not a Tab stop) — suppress the focus
+   outline so their visual appearance is unchanged.
+   UI-23: the Import label is the focus-restoration target after the
+   import dialog is cancelled; show a visible focus ring matching the
+   design system's accent focus treatment. */
+.first-launch-panel h1:focus{outline:none}
+.import-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

@@ -148,7 +148,21 @@ export default function FirstLaunch({storageWarning,onConfirm,onEnter}:Props){
  // intentional step and adds no waiting time.
  const [navDir,setNavDir]=useState<'fwd'|'back'>('fwd')
  const navLock=useRef(false)
- useEffect(()=>{navLock.current=false},[draft.screen])
+  useEffect(()=>{navLock.current=false},[draft.screen])
+  // UI-11: after a successful step transition, move focus to the new
+  // step's heading (tabIndex -1: programmatic only, no extra Tab stop).
+  // Fires only when the step key actually changes, so validation failures
+  // (no transition) keep focus where it is. Runs after the new step has
+  // rendered (effect) — no timers.
+  const headingRef=useRef<HTMLHeadingElement|null>(null)
+  const prevStepRef=useRef('')
+  const stepKey=`${draft.screen}:${draft.authMode}`
+  useEffect(()=>{
+    if(!prevStepRef.current){prevStepRef.current=stepKey;return}
+    if(prevStepRef.current===stepKey)return
+    prevStepRef.current=stepKey
+    headingRef.current?.focus({preventScroll:true})
+  },[stepKey])
  useEffect(()=>{ // FX-001: guarded draft persistence — onboarding keeps working in memory if storage fails
   if(savedRef.current){try{localStorage.removeItem(KEY)}catch{}return}
   try{localStorage.setItem(KEY,JSON.stringify(draft));if(draftWriteFailed){draftWriteFailed=false;toast.success('Onboarding progress saved.')}}
@@ -229,7 +243,7 @@ export default function FirstLaunch({storageWarning,onConfirm,onEnter}:Props){
    <div className="launch-brand-row">{brand}</div>
    <div className="launch-center">
     <div className="launch-hero" aria-hidden="true"><GraduationCap size={46}/></div>
-    <h1 className="launch-tagline">Learn software engineering from zero. Become job-ready.</h1>
+    <h1 ref={headingRef} tabIndex={-1} className="launch-tagline">Learn software engineering from zero. Become job-ready.</h1>
    </div>
    <div className="welcome-actions welcome-single-actions">
     <Button className="welcome-get-started" onClick={()=>startAuth('signup')}>Get Started <ChevronRight size={18}/></Button>
@@ -243,7 +257,7 @@ export default function FirstLaunch({storageWarning,onConfirm,onEnter}:Props){
     <span className="topline-spacer" aria-hidden="true"/>
    </div>
    <div className="auth-body">
-    <h1>{draft.authMode==='signup'?'Create account':'Welcome back'}</h1>
+    <h1 ref={headingRef} tabIndex={-1}>{draft.authMode==='signup'?'Create account':'Welcome back'}</h1>
     <div className="auth-mode" role="group" aria-label="Sign up or sign in">
      <button type="button" className={draft.authMode==='signup'?'selected':''} aria-pressed={draft.authMode==='signup'} onClick={()=>switchAuthMode('signup')}>Sign Up</button>
      <button type="button" className={draft.authMode==='signin'?'selected':''} aria-pressed={draft.authMode==='signin'} onClick={()=>switchAuthMode('signin')}>Sign In</button>
@@ -281,7 +295,7 @@ export default function FirstLaunch({storageWarning,onConfirm,onEnter}:Props){
    <header className="onboarding-head setup-head">
     <span className="step-indicator">STEP 2 OF 3</span>
     <div className="onboarding-progress" role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={2}><i className="on"/><i className="on"/><i/></div>
-    <h1>Profile &amp; Setup</h1>
+    <h1 ref={headingRef} tabIndex={-1}>Profile &amp; Setup</h1>
    </header>
    <section className="onboarding-step setup-fields">
     <div className="setup-profile">
@@ -323,7 +337,7 @@ export default function FirstLaunch({storageWarning,onConfirm,onEnter}:Props){
    <div className="launch-brand-row">{brand}</div>
    <div className="launch-center ready-center">
     <span className="complete-mark" aria-hidden="true"><Check size={34}/></span>
-    <h1>Your plan is ready.</h1>
+    <h1 ref={headingRef} tabIndex={-1}>Your plan is ready.</h1>
    </div>
    <div className="ready-actions">
     <Button className="complete-cta enter-learnx" onClick={onEnter}>ENTER LEARNX <ChevronRight size={18}/></Button>
