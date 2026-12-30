@@ -13,6 +13,13 @@
 // role=tabpanel/aria-labelledby wiring. The Topic Hub Radix Tabs are
 // untouched and are checked here as a control.
 //
+// PR #44 review corrections: both tabpanels stay mounted so aria-controls
+// always resolves (the inactive panel is `hidden`, never unmounted, and its
+// descendants cannot receive focus), and the browse tabpanel carries
+// tabIndex=0 only when it is empty (no topic-linked notes, hence no
+// naturally focusable entry point); panels with a natural entry (toolbar
+// search, summaries) gain no redundant tab stop.
+//
 // Every check drives REAL keyboard input and asserts actual focus
 // (document.activeElement), selected state, roving tabIndex, and which panel
 // is displayed — not merely the presence of attributes/handlers.
@@ -57,8 +64,9 @@ const tabsState = () => page.evaluate(() => [...document.querySelectorAll('.note
 const panelsState = () => page.evaluate(() => ({
   allVisible: (() => { const p = document.getElementById('notes-panel-all'); return !!p && p.getBoundingClientRect().height > 0 })(),
   browseVisible: (() => { const p = document.getElementById('notes-panel-browse'); return !!p && p.getBoundingClientRect().height > 0 })(),
-  toolbar: !!document.querySelector('.note-toolbar'),
-  browseTree: !!document.querySelector('.notes-browse-tree'),
+  toolbar: (() => { const t = document.querySelector('.note-toolbar'); return !!t && t.getBoundingClientRect().height > 0 })(),
+  // Both panels are always mounted now; "browseTree" means the VISIBLE tree.
+  browseTree: (() => { const p = document.querySelector('.notes-browse-tree'); return !!p && p.getBoundingClientRect().height > 0 })(),
 }))
 const focusedTabText = () => page.evaluate(() => {
   const el = document.activeElement
@@ -77,6 +85,26 @@ const focusedTabText = () => page.evaluate(() => {
   }), 'All-notes panel is role=tabpanel labelled by its tab')
 }
 
+// --- Corrections: persistent panels, hidden-state, no redundant tab stops ---
+{
+  const rel = await page.evaluate(() => {
+    const tabs = [...document.querySelectorAll('.notes-view-tabs [role="tab"]')]
+    const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls') || ''))
+    return {
+      bothExist: panels.every(Boolean),
+      labelledby: panels.map(p => p?.getAttribute('aria-labelledby')),
+      tabIds: tabs.map(t => t.id),
+      hidden: panels.map(p => p?.hidden),
+      display: panels.map(p => (p ? getComputedStyle(p).display : null)),
+      panelTabIndex: panels.map(p => p?.getAttribute('tabindex')),
+    }
+  })
+  ok(rel.bothExist, 'both tabpanels exist in the DOM while All-notes is active (every aria-controls resolves)')
+  ok(rel.labelledby[0] === rel.tabIds[0] && rel.labelledby[1] === rel.tabIds[1], 'each tabpanel aria-labelledby references its tab')
+  ok(rel.hidden[0] === false && rel.hidden[1] === true && rel.display[1] === 'none' && rel.display[0] !== 'none', 'only the selected panel is exposed; inactive panel is hidden with display:none')
+  ok(rel.panelTabIndex[0] === null && rel.panelTabIndex[1] === null, 'no redundant panel tab stop while both panels have natural focusable entries (toolbar input; browse summaries)')
+}
+
 // --- Mouse baseline: select By topic, then verify keyboard Tab entry lands THERE ---
 await page.locator('.notes-view-tabs [role="tab"]:has-text("By topic")').click(); await page.waitForTimeout(300)
 {
@@ -87,6 +115,24 @@ await page.locator('.notes-view-tabs [role="tab"]:has-text("By topic")').click()
     const b = document.getElementById('notes-panel-browse')
     return b?.getAttribute('role') === 'tabpanel' && b?.getAttribute('aria-labelledby') === 'notes-tab-browse'
   }), 'browse panel is role=tabpanel labelled by its tab')
+  // Hidden (inactive) All panel: descendants must not be focusable by any means.
+  const focusRefused = await page.evaluate(() => {
+    const btn = document.querySelector('#notes-panel-all button')
+    if (!btn) return true
+    btn.focus()
+    return document.activeElement !== btn
+  })
+  ok(focusRefused, 'a button inside the hidden All panel cannot receive focus')
+  const bothExistBrowse = await page.evaluate(() => !!document.getElementById('notes-panel-all') && !document.getElementById('notes-panel-all')?.hidden === false)
+  ok(bothExistBrowse, 'All panel still mounted (hidden) while browse is active; relationships survive switching')
+  const leakedStops = []
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab')
+    const insideHidden = await page.evaluate(() => !!document.activeElement?.closest('#notes-panel-all[hidden]'))
+    if (insideHidden) leakedStops.push(i)
+  }
+  ok(leakedStops.length === 0, 'Tab walk never enters the hidden All panel')
+  await page.evaluate(() => document.activeElement?.blur())
 }
 await page.evaluate(() => document.activeElement?.blur())
 {
@@ -135,6 +181,49 @@ await page.locator('.notes-view-tabs [role="tab"]').first().click(); await page.
   const t = await tabsState(); const p = await panelsState()
   ok(t[0].selected && p.toolbar && !p.browseTree, 'mouse click still selects All notes and shows its panel')
   ok((await focusedTabText())?.startsWith('All notes'), 'focus is on the clicked tab (not lost to body)')
+}
+
+// --- Corrections: EMPTY browse panel is itself keyboard-focusable ---
+{
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Dhaka' })
+  const p2 = await ctx2.newPage()
+  p2.setDefaultTimeout(30000)
+  await p2.goto(URL_)
+  await p2.waitForSelector('.launch-welcome, .home-screen')
+  await p2.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [STORE, {
+    onboardingComplete: true, theme: 'dark',
+    profile: { name: 'Tester', dailyMinutes: 180, availableDays: [0, 1, 2, 3, 4, 5, 6], restDays: [], startDate: '2026-12-01' },
+    topics: {}, subs: {}, reviewNeeded: {}, confidence: {}, subtopicProgress: {}, sessions: [],
+    notes: [{ id: 'f14-note-p', title: 'Personal Quasar Memo', body: 'p', createdAt: now, updatedAt: now }], resources: [],
+  }])
+  await p2.reload(); await p2.waitForSelector('.home-screen')
+  await p2.goto(URL_ + '#/notes'); await p2.waitForSelector('.notes-view-tabs [role="tab"]'); await p2.waitForTimeout(400)
+  await p2.locator('.notes-view-tabs [role="tab"]:has-text("By topic")').click(); await p2.waitForTimeout(400)
+  const emptyState = await p2.evaluate(() => {
+    const b = document.getElementById('notes-panel-browse'); const a = document.getElementById('notes-panel-all')
+    const focusablesInBrowse = b ? [...b.querySelectorAll('button, input, summary, [tabindex]')].filter(el => el.tabIndex >= 0 && el.getBoundingClientRect().height > 0).length : -1
+    return {
+      browseTabIndex: b?.getAttribute('tabindex'), allTabIndex: a?.getAttribute('tabindex'),
+      browseHidden: b?.hidden, allHidden: a?.hidden, focusablesInBrowse,
+      browseDisplay: b ? getComputedStyle(b).display : null,
+    }
+  })
+  ok(emptyState.focusablesInBrowse === 0, 'setup: empty browse panel genuinely has no focusable descendants')
+  ok(emptyState.browseTabIndex === '0', 'empty browse tabpanel carries tabIndex=0 (keyboard entry point)')
+  ok(emptyState.allTabIndex === null, 'All panel (toolbar entry exists) has no redundant tab stop in the same state')
+  ok(emptyState.browseHidden === false && emptyState.allHidden === true && emptyState.browseDisplay !== 'none', 'empty-but-selected panel is exposed; All panel hidden')
+  // Keyboard entry into the empty panel: browse tab is focused from the click; Tab -> New note -> panel
+  await p2.keyboard.press('Tab'); await p2.waitForTimeout(200)
+  await p2.keyboard.press('Tab'); await p2.waitForTimeout(300)
+  ok(await p2.evaluate(() => document.activeElement?.id === 'notes-panel-browse'), 'Tab reaches the empty browse panel itself (focus not lost)')
+  // Switch back: browse panel becomes hidden and leaves the Tab sequence despite tabIndex=0
+  await p2.locator('.notes-view-tabs [role="tab"]').first().click(); await p2.waitForTimeout(300)
+  const afterSwitch = await p2.evaluate(() => {
+    const b = document.getElementById('notes-panel-browse')
+    return { browseExists: !!b, browseHidden: b?.hidden, browseDisplay: b ? getComputedStyle(b).display : null, allVisible: (() => { const a = document.getElementById('notes-panel-all'); return !!a && !a.hidden && getComputedStyle(a).display !== 'none' })() }
+  })
+  ok(afterSwitch.browseExists && afterSwitch.browseHidden && afterSwitch.browseDisplay === 'none' && afterSwitch.allVisible, 'after switching back, browse panel persists but is hidden (out of Tab sequence); All panel exposed')
+  await ctx2.close()
 }
 
 // --- Control: Topic Hub Radix Tabs unaffected ---
