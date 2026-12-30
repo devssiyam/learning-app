@@ -136,12 +136,18 @@ function readState():AppState{
  }
 }
 // F13: unreadable recovery backups are created by readState() above at
-// `${STORE}-unreadable` (first copy) and `${STORE}-unreadable-<timestamp>`
-// (each later distinct copy). Identify them by exactly that generation
-// rule — near-miss keys (e.g. `${STORE}-unreadableX`) are not backups.
+// `${STORE}-unreadable` (first copy) and `${STORE}-unreadable-${Date.now()}`
+// (each later distinct copy). Accept only those two exact formats — the
+// timestamped form's suffix must be all digits (Date.now() output).
+// Anything else (`-unreadable-old`, `-unreadable-`, extra segments,
+// `-unreadableX`, unrelated keys) is not a recovery backup. This one rule
+// drives both the dialog's count and the Delete path's removal set.
 function unreadableBackupKeys():string[]{
   const base=`${STORE}-unreadable`;const keys:string[]=[]
-  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key===base||key?.startsWith(`${base}-`))keys.push(key)}
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);if(!key)continue
+    if(key===base||(key.startsWith(`${base}-`)&&/^\d+$/.test(key.slice(base.length+1))))keys.push(key)
+  }
   return keys
 }
 function clearLocalPdfFiles():Promise<void>{return new Promise((resolve,reject)=>{const request=indexedDB.open('zero-job-ready-resource-files-v1',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('files'))request.result.createObjectStore('files')};request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('files')){db.close();resolve();return}const tx=db.transaction('files','readwrite');tx.objectStore('files').clear();tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}})}

@@ -152,5 +152,48 @@ const BACKUPS2 = { [BASE]: 'RAW-BACKUP-1', [`${BASE}-1730000000000`]: 'RAW-BACKU
   await context.close()
 }
 
+// --- S7: precise identification — only genuinely generated keys count ---
+{
+  const INVALID = {
+    [`${BASE}-old`]: 'V-old',
+    [`${BASE}-not-a-timestamp`]: 'V-notts',
+    [`${BASE}-`]: 'V-empty-suffix',
+    [`${BASE}-123-456`]: 'V-extra-segment',
+    [`${BASE}-12a3`]: 'V-alphanumeric',
+    [`${BASE}X`]: 'V-nosep',
+    [`${BASE}-unreadable`]: 'V-double-word',
+    'zero-job-ready-react-v1-backup': 'V-other-prefix',
+  }
+  const { context, page, errors } = await seededPage({ [BASE]: 'RAW-BASE', [`${BASE}-1730000000000`]: 'RAW-TS', ...INVALID, 'unrelated-app-key': 'KEEPME' })
+  await openResetDialog(page)
+  const body = await page.locator('.reset-confirm-dialog').innerText()
+  ok(body.includes('2 unreadable copies'), 'identification: exactly the 2 genuinely generated backups (base + numeric timestamp) are counted among 8 near-matches')
+  ok(!body.includes('9 unreadable') && !body.includes('10 unreadable'), 'identification: arbitrary/empty/extra-segment suffixes are not counted')
+  await page.locator('.reset-confirm-dialog button:has-text("Delete Recovery Backups & Reset")').click()
+  await page.waitForTimeout(1000)
+  const after = await snapshot(page)
+  ok(isReset(after), 'identification: Delete path still completes the normal reset')
+  ok(!(BASE in after) && !(`${BASE}-1730000000000` in after), 'identification: only the two valid backups were deleted')
+  ok(Object.entries(INVALID).every(([k, v]) => after[k] === v) && after['unrelated-app-key'] === 'KEEPME', 'identification: every near-match and unrelated key remains with its original value')
+  ok(errors.length === 0, 'S7 no page errors')
+  await context.close()
+}
+
+// --- S8: near-matches only -> no retention prompt at all ---
+{
+  const INVALIDONLY = { [`${BASE}-old`]: 'V-old', [`${BASE}-not-a-timestamp`]: 'V-notts', [`${BASE}-`]: 'V-empty', [`${BASE}X`]: 'V-x' }
+  const { context, page, errors } = await seededPage({ ...INVALIDONLY })
+  await openResetDialog(page)
+  const texts = await page.locator('.reset-confirm-dialog button').allInnerTexts()
+  const body = await page.locator('.reset-confirm-dialog').innerText()
+  ok(texts.join('|') === 'Keep my data|Confirm workspace reset' && !body.includes('Recovery backups'), 'invalid near-matches alone never trigger the retention prompt')
+  await page.locator('.reset-confirm-dialog button:has-text("Confirm workspace reset")').click()
+  await page.waitForTimeout(1000)
+  const after = await snapshot(page)
+  ok(isReset(after) && Object.entries(INVALIDONLY).every(([k, v]) => after[k] === v), 'invalid-only: reset proceeds normally and near-match keys are untouched')
+  ok(errors.length === 0, 'S8 no page errors')
+  await context.close()
+}
+
 await browser.close()
 console.log(`F13 PASS ${passed} checks`)
