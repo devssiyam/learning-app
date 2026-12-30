@@ -534,8 +534,19 @@ export default function App(){
   ],[state.sessions,state.notes,state.profile.includeExt])
   const searchAction=(item:{value:string},layer:{value:string})=>{
     if(layer.value==='topics'){const row=topicMap.get(item.value);if(row)openTopicHub(row.topic.id,route)}
-    if(layer.value==='sessions')setRoute('plan')
-    if(layer.value==='notes')setRoute('notes')
+    // F11: a palette result must land on its exact record, not just its screen.
+    // Sessions carry their id in item.value; apply the same Plan day/week/month
+    // targeting jumpToMissed uses, so the selected session's day is the active
+    // day in whichever Plan view is showing.
+    if(layer.value==='sessions'){
+      const s=state.sessions.find(x=>x.id===item.value)
+      if(s){const date=s.date;const monday=(value:string)=>{const d=asDate(value);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};const weekDelta=Math.round((monday(date).getTime()-monday(todayISO()).getTime())/(7*86400000));setPlanOffset(weekDelta);setPlanMonthOffset(monthOffsetFor(date));setSelectedPlanDay(date)}
+      setRoute('plan')
+    }
+    // Notes: leaving Notes view/filter/query state untouched can hide the
+    // selected card entirely; reset to the unfiltered list, as the Notes
+    // screen's own Clear filters does, then navigate.
+    if(layer.value==='notes'){setNotesView('all');clearNoteFilters();setQuery('');setRoute('notes')}
   }
   // F01: persist the Hub's intended three-state status exactly. The previous
   // boolean adapter collapsed 'doing' to 'todo', so Continue and Reopen were lost.
