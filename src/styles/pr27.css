@@ -734,3 +734,11 @@ i.day-dot.scheduled + i.day-dot.overdue{left:calc(50% + 3px);margin-left:0}
    (was nested in the label); keep it out of layout and the Tab order — the
    visible button is the single keyboard-accessible control. */
 .import-file-input{display:none}
+/* F14-A: the All-notes tabpanel wraps the fragment children it replaces so
+   the tab can reference its panel; reproduce the page-stack column layout
+   exactly (gap:inherit takes the parent section's computed responsive gap). */
+.notes-panel{display:flex;flex-direction:column;gap:inherit}
+/* F14-A corrections: both tabpanels stay mounted so aria-controls always
+   resolves; the inactive panel is hidden and must leave layout, the Tab
+   sequence, and the accessibility tree — [hidden] must win over display. */
+.notes-panel[hidden],.notes-browse-tree[hidden]{display:none}
