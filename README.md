@@ -1,74 +1,154 @@
-# Zero to Job Ready — V8 Learning Workspace
+<div align="center">
 
-A mobile-first, local-only learning workspace built around the supplied curriculum. The interface uses the V8 neutral palette, locally embedded fonts and customized shadcn New York components (Radix). Note formatting uses plain Markdown to preserve existing backups. No real provider authentication, backend, cloud sync, push, or reminders are connected.
+# LearnX
 
-## Project structure
+### Zero to Job Ready
 
-```text
-src/
-  app/          App shell and error boundary
-  features/     one folder per feature (onboarding, syllabus, topic, notes, feedback)
-  components/   ui (shadcn) and shared components
-  content/      curriculum and reference JSON
-  lib/          small helpers
-  types/        shared types
-  assets/       fonts
-  styles/       global CSS (import order is set in main.tsx)
-tests/
-  e2e/          behaviour checks
-  screenshots/  screenshot scripts
-scripts/        content tooling
-docs/           checklist, audits, source references
-```
+**A mobile-first, local-first learning workspace that turns a structured curriculum into a plan you can follow.**
 
-## Run locally
+![Status](https://img.shields.io/badge/status-frontend-2e7d32)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![UI](https://img.shields.io/badge/UI-shadcn%2Fui%20%2B%20Radix-111111)
+![Tests](https://img.shields.io/badge/tests-Playwright-45ba4b)
+
+[Highlights](#highlights) · [Quick Start](#quick-start) · [Architecture](#architecture) · [Testing](#testing) · [Roadmap](#roadmap)
+
+</div>
+
+---
+
+## Overview
+
+LearnX brings your syllabus, study plan, notes, resources and progress into one focused workspace. It is built around a supplied curriculum, with a Green visual identity, locally embedded fonts and customized shadcn/ui (New York) components on Radix.
+
+> [!NOTE]
+> LearnX currently runs entirely in the browser. Authentication is a demo UI only. No identity provider, backend, cloud sync, push notifications or reminders are connected.
+
+## Highlights
+
+| Area | What you get |
+|---|---|
+| **Home** | Main Track progress, next milestone, schedule status, Side Track progress, session counts and focus time |
+| **Plan** | Auto-planning with preview and confirmation, Track and status filters, rescheduling, undo and workload warnings |
+| **Syllabus** | Track → Module → Topic navigation, Continue Learning, subtopic completion and review markers |
+| **Topic Hub** | Overview, subtopics, YouTube and reference links, local PDFs and autosaved notes |
+| **Notes** | Search and filters, browsing by Topic, subtopic linking, editing and undoable deletion |
+| **Progress** | Planned vs. focused hours, weekly blocks, schedule status and a clearly labelled completion estimate |
+| **Settings** | Learning preferences, Track allocation, accessibility, data and privacy controls |
+
+## Learning Tracks
+
+| Track | Focus | Behaviour |
+|---|---|---|
+| **Main** | Full-Stack Development | Required, with default scheduling priority |
+| **Side** | DSA, Generative AI, System Design | Independent progress; pause or resume anytime |
+| **Career & Engineering Practice** | Interview Preparation, Open Source, Technical Presence | An additional Side Track |
+
+Pausing a Track never deletes its progress.
+
+## First Launch
+
+1. Choose **Demo**, **Sign in** or **Sign up** (all local-only).
+2. Set your availability, daily hours, dates, optional extensions and active Tracks in a resumable three-step flow.
+3. Review your personalized first week, then select **Confirm plan**. Nothing is saved to the plan before this.
+
+Setup can also be skipped.
+
+## Quick Start
+
+**Prerequisites:** Node.js and npm
 
 ```bash
+git clone https://github.com/devssiyam/learning-app.git
+cd learning-app
 npm ci
 npm run dev
+```
+
+Create a production build:
+
+```bash
 npm run build
 ```
 
-## Learning tracks
+## Architecture
 
-- **Main Track — Full-Stack Development:** primary roadmap and default scheduling priority.
-- **Side Tracks — DSA, Generative AI, System Design:** independent modules and progress; can be paused/resumed without deleting anything.
-- **Career & Engineering Practice:** an additional Side Track that keeps Interview Preparation, Open Source Contribution, and Technical Presence organized instead of dropping source curriculum content.
+```text
+src/
+├── app/          App shell and error boundary
+├── features/     Onboarding, syllabus, topic, notes, feedback
+├── components/   shadcn/ui and shared components
+├── content/      Curriculum and reference JSON
+├── lib/          Helpers
+├── types/        Shared types
+├── assets/       Fonts
+└── styles/       Global CSS (import order set in main.tsx)
+tests/
+├── e2e/          Behaviour checks
+└── screenshots/  Screenshot scripts
+scripts/          Content tooling
+docs/             Checklist, audits, source references
+```
 
-The original curriculum phases, module/topic ordering, stable topic IDs, optional extensions, and totals remain sourced from `docs/reference/Zero_to_job_ready_v1.0.md`. `src/content/curriculum.json` now carries canonical Track IDs at Phase, Module and Topic level plus 568 unique stable Subtopic IDs derived from each preserved Topic ID and curriculum position. Existing browser data migrates in place: old sessions are assigned a Track from their topic where possible, legacy note links migrate to stable topic IDs, old indexed Subtopic checks migrate to ID-keyed progress, and new track preferences/resources receive safe defaults.
+## Data and Privacy
 
-## First launch
+| Data | Stored in | In JSON backup |
+|---|---|---|
+| Learning state, sessions and notes | `localStorage` | Yes |
+| Resource links and Track metadata | `localStorage` | Yes |
+| PDF file contents | `IndexedDB` | **No** |
 
-Welcome offers Demo, Sign in, and Sign up choices, all explicitly local-only. A resumable three-step flow collects weekly availability, daily hours, dates, optional extensions and active Tracks; Main Track is required. A personalized first-week preview labels each session by Track and is not persisted until **Confirm plan**. Setup may be skipped.
+> [!IMPORTANT]
+> PDFs stay on the device where you upload them. Keep a separate copy before switching devices. After restoring a backup without a local PDF, choose **Preview → Reconnect PDF** and select the original file. A full workspace reset removes both app data and local PDFs.
 
-## Main workspace
+Progress reset and workspace reset are separate actions, and each requires confirmation.
 
-- **Home:** Main Track progress is the lead card with topic totals, next milestone and schedule status. Side Track progress, daily/weekly session counts and focus time are distinct; topic navigation and session completion are separate actions.
-- **Plan:** Track and status filters; every session displays Track identity, duration once, collapsible subtopic progress, conflict/workload warnings, rescheduling and undo. Auto-plan spreads available time using Track allocation, prioritizes Main Track by default, previews changes, and only adds sessions after confirmation. Existing/completed/manual sessions are not overwritten.
-- **Syllabus:** Track → module → topic navigation, Continue Learning, subtopic completion and review markers, status filters, and direct access to the Topic Learning Hub. The source curriculum content/order is unchanged.
-- **Topic Learning Hub:** shared responsive detail page opened from Home, Plan, Syllabus, Continue Learning and linked Notes. Overview includes the curriculum facts and subtopics. Resources support real user-supplied YouTube links, reference/practice URLs, and local PDFs (preview/download). No fabricated resources are seeded. Notes autosave locally, support multiple notes per topic and optional stable subtopic links.
-- **Notes:** All Notes and Browse by Topic views; search plus Track/topic/date/type filters, personal/topic distinction, updated/created sorting, editing, undoable deletion, and direct Topic Hub navigation.
-- **Progress:** overall and Track-wise progress; schedule status (Ahead/On Track/Behind/Insufficient Data), rolling weekly planned/completed blocks, available-day metrics, planned hours vs timer-recorded focus hours, and a history-gated completion estimate clearly labeled as an estimate.
-- **Settings:** Account & Authentication, Learning Preferences, Track Management/allocation, Appearance & Accessibility, Data & Privacy, and Danger Zone. Track pause preserves progress. Progress reset and workspace reset are separate, confirmed actions.
+## Curriculum Integrity
 
-## Data, resources and backup
+- Phases, ordering, stable Topic IDs, optional extensions and totals come from [`docs/reference/Zero_to_job_ready_v1.0.md`](docs/reference/Zero_to_job_ready_v1.0.md).
+- [`src/content/curriculum.json`](src/content/curriculum.json) carries Track IDs at Phase, Module and Topic level, plus 568 unique Subtopic IDs.
+- Subtopic IDs derive from the Topic ID and curriculum position, so editing a label does not break progress.
+- Existing browser data migrates in place, including sessions, note links and subtopic checks.
+- No lectures or PDFs are invented or pre-seeded. Resources start empty for you to fill, and YouTube links are validated by domain.
+- Note formatting uses plain Markdown to preserve existing backups.
 
-Learning state is stored in localStorage. Topic IDs are curriculum IDs; subtopic IDs are deterministic topic-ID/index keys, so they remain stable against label edits. Sessions carry Track and Topic IDs; Topic completion is independent of Session completion. Focus timer completions record actual focused minutes.
+## Testing
 
-Resource links and Note/Track metadata are included in JSON backup. PDF file bytes are stored in IndexedDB rather than localStorage, are not included in JSON backup, and remain on the device where uploaded; export a separate PDF copy before moving devices. A full workspace reset removes both app data and local PDF files.
+```bash
+npm ci
+npx playwright install chromium
+npm run build
+npm run preview
+```
 
-## Resource availability
+Then, in a second terminal:
 
-The supplied curriculum source contains no per-topic lecture URLs or PDF files. To honor the “no invented curriculum/resources” requirement, the app starts with honest empty states. Learners can add real links and PDFs in the Topic Learning Hub; YouTube links are validated as YouTube domains.
+```bash
+npm run test:browser
+```
 
-## QA and previews
+| Variable | Purpose |
+|---|---|
+| `QA_ALL_WIDTHS=1` | Capture the full responsive screenshot matrix |
+| `APP_URL` | Override the preview URL |
+| `CHROMIUM_PATH` | Use an installed Chromium executable |
 
-`docs/IMPLEMENTATION_CHECKLIST.md` contains the exhaustive feature checklist and latest verification record. Screenshot scripts in `tests/screenshots/` write to `previews/`, which Git ignores. Verification covers fresh/resumable onboarding, track allocation and pause/resume, cross-screen Hub navigation, stable subtopic progress/review/position, autosaved notes, YouTube URL validation, PDF upload/preview, backup-safe resource handling, existing plan safety, and 320px/tablet/desktop overflow checks.
+The suite uses fresh browser contexts and the local demo, and advances the browser clock for timing and scheduling checks. Its screenshots and exports go to a new temporary directory. The PDF round-trip uses a print of the syllabus. YouTube link handling is tested, but not external playback.
 
-Authentication remains a demo UI only. The app is not production-connected to identity, storage, or cloud services.
+Coverage includes onboarding, Track allocation and pause/resume, Topic Hub navigation, subtopic progress, note autosave, resources and backup, plan safety, and overflow checks from 320px to desktop.
 
-## V8 browser regression suite
+The scripts in `tests/screenshots/` write to `previews/` (ignored by Git). The full checklist and latest verification record are in [`docs/IMPLEMENTATION_CHECKLIST.md`](docs/IMPLEMENTATION_CHECKLIST.md).
 
-After `npm ci`, run `npx playwright install chromium`, `npm run build` and `npm run preview`. In a second terminal run `npm run test:browser`. Set `QA_ALL_WIDTHS=1` to capture the full responsive screenshot matrix. Set `APP_URL` to override the preview URL or `CHROMIUM_PATH` to use an installed Chromium executable.
+## Roadmap
 
-The suite uses fresh browser contexts, exercises the local demo (not real identity providers), advances the browser clock for timing and scheduling checks, and writes screenshots and test exports to a new temporary directory. It checks YouTube link handling, not external playback. The PDF round-trip uses a print of the syllabus. After restoring a backup without the local PDF, choose **Preview → Reconnect PDF** and select the original file. JSON backups do not embed file bytes.
+- [ ] Backend planning and data preparation
+- [ ] Backend implementation
+- [ ] Production release with real login and offline-first support
+
+---
+
+<div align="center">
+
+**LearnX**: plan with purpose, learn with focus.
+
+</div>
