@@ -1,7 +1,9 @@
 # LearnX — Stage 4C Remediation Plan
 
 ## 1. Purpose and boundary
-Planning only. Nothing was fixed, and no release verdict is given.
+Planning only. Nothing was fixed, and no release verdict is given. Revised after owner review of PR #49.
+
+**Stage boundary:** Stage 5 is backend planning and data preparation. Stage 6 is the implementation of backend integration, authentication and synchronization. The disposition label "D. STAGE 5 / BACKEND DEPENDENCY" means the item is planned in Stage 5; any backend implementation happens in Stage 6.
 
 ## 2. Executive summary
 19 original Stage 4A findings (17 CONFIRMED, 2 PARTIALLY CONFIRMED) plus 3 verified Stage 4B findings, 22 in total. Severity, all 22: P0 0, P1 4, P2 9, P3 9 (original 19 after 4B: P1 3, P2 8, P3 8; new 3: one each). Changes: S4-05, 06, 13, 14 P2→P3; S4-16 P3→P2. None is resolved on current main. Dispositions: A 15, B 2, C 2, D 1, E 2, F 0. There are 17 remediation tasks and 2 investigations. Start with offline reliability (C-01, C-02), after the small test fix C-11.
@@ -122,7 +124,7 @@ Per-finding rationale is in section 6.
 | C-12 | Validate imported resources and fields before use | S4-16 | NEXT ITERATION | FRONTEND-ONLY | IMPORTANT BUT NON-BLOCKING |
 | C-13 | Search the whole note body | S4-08 | NEXT ITERATION | FRONTEND-ONLY | IMPORTANT BUT NON-BLOCKING |
 | C-14 | Bring small muted text to 4.5:1 | S4-15, B-NEW-03 | NEXT ITERATION | FRONTEND-ONLY | IMPORTANT BUT NON-BLOCKING |
-| C-15 | Replace "latest" dependency ranges | S4-13 | NEXT ITERATION | FRONTEND-ONLY | IMPORTANT BUT NON-BLOCKING |
+| C-15 | Pin direct dependencies to their locked versions | S4-13 | NEXT ITERATION | FRONTEND-ONLY | IMPORTANT BUT NON-BLOCKING |
 | C-16 | Keep test runs from changing tracked screenshots | S4-18 | NEXT ITERATION | FRONTEND-ONLY | OPTIONAL / DEFERRED |
 | C-17 | Align the README with the released app | S4-17 | NEXT ITERATION | FRONTEND-ONLY | OPTIONAL / DEFERRED |
 | INV-01 | Decide whether past-dated sessions are allowed | S4-05 | NEXT ITERATION | REQUIREMENT/PRODUCT DECISION REQUIRED | IMPORTANT BUT NON-BLOCKING |
@@ -160,17 +162,20 @@ Per-finding rationale is in section 6.
 5. **Technical context:** VERIFIED: Vite build with hashed assets and three local fonts; user data is already local. UNKNOWN: hosting platform, base path, cache headers.
 6. **Priority:** IMMEDIATE. Offline use is a stated launch requirement and fails on any reload; no workaround without a network.
 7. **Source severity:** S4-01: P1 → P1
-8. **Objective:** After one successful online visit, the app shell starts and reloads offline.
+8. **Objective:** After one successful online visit, the app shell and locally available routes and data work offline, including after a reload.
 9. **Approach:** PROPOSAL: a service worker that precaches the build output, plus a manifest. A small hand-written worker with a build-generated file list avoids a dependency; a maintained plugin is the alternative if that proves fragile. Decide in the PR.
 10. **Expected areas:** index.html, src/main.tsx, vite.config.ts, new worker and manifest files
-11. **In scope:** App shell, fonts, icons, update handling.
-12. **Out of scope:** YouTube or external resources, data storage changes, sync.
+11. **In scope:** App shell, bundled JavaScript, CSS, fonts and icons, all app routes, update handling.
+12. **Out of scope:** Caching YouTube videos or other external resources, data storage changes, sync.
 13. **Dependencies:** Hosting facts needed before release verification, not before development.
 14. **Acceptance criteria:**
-    - Offline reload of every route renders.
-    - Fonts render offline.
+    - Precondition for every offline check: the app was loaded online once and the service worker is installed and active. A first-ever visit without a network is not expected to work.
+    - App shell: starting, reloading and reopening offline renders the app with its styles, fonts and icons.
+    - Local routes: Home, Plan, Syllabus, Notes, Progress, Settings and a Topic Hub deep link each render offline, by navigation and by reload.
+    - Local data: saved sessions, notes and progress can be read and changed offline and are still present after a reload. PDFs stored on the device open offline (to be verified; the file bytes are in IndexedDB).
+    - External resources (YouTube videos and "Open on YouTube", external links, PDFs referenced by a remote URL, feedback submission) need a network and are not expected to work offline. Trying them offline must not crash the app or remove the saved item. The video message itself is C-09.
     - A new deployment is picked up without losing stored data or leaving a mixed old/new shell.
-    - localStorage and IndexedDB content is unchanged.
+    - Installing or updating the worker leaves localStorage and IndexedDB content unchanged.
 15. **Verification:** Offline/online browser tests; two-build update test; check on the real host.
 16. **Regression risks:** Stale shell after release; worker interfering with existing tests; cache growth.
 17. **Completion evidence:** Offline and update test results on a production build, and one deployed-host check.
@@ -185,15 +190,15 @@ Per-finding rationale is in section 6.
 5. **Technical context:** VERIFIED: onboarding goes to setup from the auth screen (src/features/onboarding/FirstLaunch.tsx:207); Settings has a sign-in dialog with provider and admin options (src/app/App.tsx:911). entryMethod values demo, signin, signup already exist in stored state.
 6. **Priority:** BEFORE RELEASE. Misleading on the first screen, but no data is lost or transmitted. Needs decision DEC-1.
 7. **Source severity:** S4-02: P1 → P1
-8. **Objective:** No screen claims or implies an account that does not exist.
-9. **Approach:** PROPOSAL, if DEC-1 chooses local-only: one "Use on this device" entry, no password field or Admin tab, plain statement that data stays in this browser. Keep stored entryMethod values readable.
+8. **Objective:** No screen presents a fake account or login as real. A local-only preview says it is one; the login-enabled production release uses real authentication.
+9. **Approach:** PROPOSAL for any build published without real authentication (a local-only preview): one "Use on this device" entry, no password field or Admin tab, and a plain statement that this is a preview, no account is created and data stays in this browser. Keep stored entryMethod values readable. This task does not build authentication and does not by itself make the app ready for the login-enabled production release.
 10. **Expected areas:** src/features/onboarding/FirstLaunch.tsx, src/app/App.tsx
-11. **In scope:** Welcome, auth step, Settings sign-in entry.
-12. **Out of scope:** Real authentication, sync, account data model.
-13. **Dependencies:** DEC-1: owner chooses local-only release, or holds release for real login (Stage 5).
+11. **In scope:** Welcome, auth step, Settings sign-in entry, preview labelling.
+12. **Out of scope:** Real authentication, synchronization and the account data model (planned in Stage 5, implemented in Stage 6).
+13. **Dependencies:** DEC-1 (unresolved): whether a local-only preview is published, or publication waits for the login-enabled production release (Stage 6).
 14. **Acceptance criteria:**
-    - No password input exists without real authentication.
-    - No "account created" or "log in" wording in a local-only build.
+    - In a build without real authentication, no password input exists.
+    - That build has no wording that creates, signs in to or implies an account, and states that it is a local-only preview.
     - An existing onboarding draft on the auth step and existing users still load.
 15. **Verification:** Onboarding journey tests, draft resume, keyboard and both themes.
 16. **Regression risks:** Draft migration and onboarding suites that drive the auth step.
@@ -283,18 +288,21 @@ Per-finding rationale is in section 6.
 5. **Technical context:** VERIFIED: drafts are excluded from autosave (draftNew, src/features/topic/TopicLearningHub.tsx:61) and live in component state; existing notes flush on change (src/features/topic/TopicLearningHub.tsx:58).
 6. **Priority:** BEFORE RELEASE. Typed work is lost by normal navigation.
 7. **Source severity:** B-NEW-02: — → P2
-8. **Objective:** A typed new draft survives navigation or is discarded only on request.
-9. **Approach:** PROPOSAL: keep the draft per topic for the session, or flush it as a note on leave. The second changes the explicit Save model, so choose in the PR with the owner. LIKELY simpler than intercepting navigation.
-10. **Expected areas:** src/features/topic/TopicLearningHub.tsx, possibly src/app/App.tsx
-11. **In scope:** New-note draft in the Hub.
-12. **Out of scope:** Existing-note autosave, editor redesign.
+8. **Objective:** An unsaved new draft is preserved across in-app navigation, with explicit Save and Cancel unchanged. Leaving never creates a note.
+9. **Approach:** PROPOSAL: hold the unsaved draft (title, body, subtopic) per topic in state that outlives the Topic Hub, and restore it on return. Saving it as a note on leave is not part of this task and would need explicit owner approval.
+10. **Expected areas:** src/features/topic/TopicLearningHub.tsx, src/app/App.tsx
+11. **In scope:** New-note draft in the Hub, for in-app navigation.
+12. **Out of scope:** Existing-note autosave, editor redesign, keeping drafts across reload or tab close.
 13. **Dependencies:** None.
 14. **Acceptance criteria:**
-    - Navigating by bottom navigation, Back or another topic and returning does not lose typed text.
-    - Cancel still discards.
-    - Empty drafts create no note.
+    - After leaving by bottom navigation, Back, Hub tab switch or another topic and returning, the draft text and subtopic are restored.
+    - Each topic shows only its own draft.
+    - No note is created or saved until the user presses Save.
+    - Save creates exactly one note and clears the draft; Cancel discards it.
+    - Opening an existing note does not silently drop the draft.
+    - Reset and import clear held drafts.
 15. **Verification:** Browser navigation tests, tab switching, reload behaviour recorded.
-16. **Regression risks:** Duplicate notes; autosave flush order.
+16. **Regression risks:** Duplicate notes; autosave flush order; a draft shown under the wrong topic.
 17. **Completion evidence:** Navigation tests.
 18. **Complexity:** M
 - **Class / release relevance:** FRONTEND-ONLY / REQUIRED FOR AFFECTED CORE WORKFLOW
@@ -357,7 +365,7 @@ Per-finding rationale is in section 6.
 6. **Priority:** BEFORE RELEASE. Delivery needs a server. Hiding the dead entry meanwhile is a small frontend task.
 7. **Source severity:** S4-11: P2 → P2
 8. **Objective:** No entry is offered that cannot work.
-9. **Approach:** PROPOSAL: show the entry only when VITE_FEEDBACK_ENDPOINT is set. If the owner configures an endpoint instead, drop this task. Delivery design belongs to Stage 5.
+9. **Approach:** PROPOSAL: show the entry only when VITE_FEEDBACK_ENDPOINT is set. If the owner configures an endpoint instead, drop this task. Delivery is planned in Stage 5; backend integration is implemented in Stage 6.
 10. **Expected areas:** src/features/feedback/FeedbackDialog.tsx, src/app/App.tsx
 11. **In scope:** Entry visibility.
 12. **Out of scope:** Endpoint, payload contract, backend.
@@ -464,23 +472,24 @@ Per-finding rationale is in section 6.
 18. **Complexity:** S
 - **Class / release relevance:** FRONTEND-ONLY / IMPORTANT BUT NON-BLOCKING
 
-### C-15 — Replace "latest" dependency ranges
-1. **Task:** C-15, Replace "latest" dependency ranges
+### C-15 — Pin direct dependencies to their locked versions
+1. **Task:** C-15, Pin direct dependencies to their locked versions
 2. **Source findings:** S4-13
 3. **Verified problem:** Core packages are declared "latest". The lockfile still pins installs.
 4. **Impact:** Lockfile regeneration could jump versions.
-5. **Technical context:** VERIFIED: package.json:20 onward; locked React 19.3.1, Vite 8.4.4, TypeScript 7.0.2 (4A).
+5. **Technical context:** VERIFIED: 8 direct packages are declared "latest" (locked: react 19.3.1, react-dom 19.3.1, vite 8.4.4, typescript 7.0.2, @vitejs/plugin-react 6.3.1, @types/node 26.6.12, @types/react 19.3.4, @types/react-dom 19.3.0); 10 use caret ranges; shadcn is already exact. Caret ranges allow newer compatible releases, so they do not pin a version.
 6. **Priority:** NEXT ITERATION. Lockfile already protects installs.
 7. **Source severity:** S4-13: P2 → P3
-8. **Objective:** Explicit ranges matching the locked versions.
-9. **Approach:** PROPOSAL: caret ranges at current locked versions; no upgrades.
+8. **Objective:** Regenerating the lockfile does not change any direct dependency version.
+9. **Approach:** PROPOSAL: declare exact versions (no ^ or ~) equal to the currently locked ones for all direct dependencies, and keep installing with npm ci from the committed lockfile. Including the caret ranges goes beyond the "latest" entries in S4-13, because otherwise they could still move. LIMIT: exact direct versions do not pin transitive dependencies; only the committed lockfile does, so it should not be deleted and regenerated without reviewing the diff.
 10. **Expected areas:** package.json, package-lock.json
-11. **In scope:** Range declarations.
+11. **In scope:** Version declarations of direct dependencies.
 12. **Out of scope:** Version upgrades, new packages.
 13. **Dependencies:** None.
 14. **Acceptance criteria:**
-    - No "latest" remains.
-    - Resolved versions in the lockfile are unchanged.
+    - No "latest", ^ or ~ remains in dependencies or devDependencies.
+    - Every declared version equals the version locked before the change.
+    - Resolved versions in the lockfile, direct and transitive, are unchanged.
     - npm ci and build pass.
 15. **Verification:** Lockfile diff, npm ci, build, suites.
 16. **Regression risks:** Accidental upgrades.
@@ -527,7 +536,7 @@ Per-finding rationale is in section 6.
 13. **Dependencies:** C-03, C-04.
 14. **Acceptance criteria:**
     - Each described screen and control exists.
-    - Local-only status is stated as decided.
+    - The README states whether a build is a local-only preview or the login-enabled release, and claims no account feature that is not implemented.
 15. **Verification:** Manual walkthrough.
 16. **Regression risks:** None to runtime.
 17. **Completion evidence:** Checklist of claims against screens.
@@ -562,11 +571,11 @@ Per-finding rationale is in section 6.
 
 S4-11 is the only finding whose primary disposition is backend. No task is purely backend-dependent.
 
-## 13. Stage 5 dependency register
-| Item | Related | Question to answer |
-|---|---|---|
-| Authentication and sync | S4-02 | Is login required for the first public release (owner has stated login then offline use)? How is existing local data kept when accounts arrive? |
-| Feedback delivery | S4-11 | Where should feedback go, and who receives it? |
+## 13. Stage 5 and Stage 6 dependency register
+| Item | Related | Stage 5: planning and data preparation | Stage 6: implementation |
+|---|---|---|---|
+| Authentication and synchronization | S4-02 | How is existing local data kept when accounts arrive? What data must be prepared? | Real account creation, login and synchronization |
+| Feedback delivery | S4-11 | Where should feedback go, and who receives it? | Endpoint integration |
 
 No contracts or schemas are proposed.
 
@@ -594,7 +603,7 @@ No contracts or schemas are proposed.
 | INV-01 | NEXT ITERATION | Owner answer | No |  |
 | INV-02 | BEFORE RELEASE | Owner answer | No |  |
 
-**Shared-file caution:** C-01, C-03, C-04, C-05, C-06, C-08, C-10, C-12 and C-13 edit `src/app/App.tsx`, which has very long lines. Merge them one at a time. C-07 and C-09 share the Topic Hub file. Others can run in parallel.
+**Shared-file caution:** C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-10, C-12 and C-13 edit `src/app/App.tsx`, which has very long lines. Merge them one at a time. C-07 and C-09 share the Topic Hub file. Others can run in parallel.
 
 ## 15. Recommended sequence
 | # | Task | Why here | Prerequisite | Exit condition |
@@ -614,7 +623,7 @@ No contracts or schemas are proposed.
 | 13 | C-12 | Import hardening | — | Round-trip unchanged |
 | 14 | C-13 | Search | — | Late-word test passes |
 | 15 | C-14 | Contrast | — | axe clean |
-| 16 | C-15 | Dependency ranges | — | Lockfile versions unchanged |
+| 16 | C-15 | Dependency pinning | — | Lockfile versions unchanged |
 | 17 | C-16 | Test hygiene | — | Clean tree |
 | 18 | INV-01 | Low impact decision | Answer | Decision recorded |
 | 19 | C-17 | Last, describes the result | C-03, C-04 | Claims verified |
@@ -635,12 +644,17 @@ No contracts or schemas are proposed.
 | Import hardening | C-12 | S4-16 | Round-trip |
 | Search | C-13 | S4-08 | Search test |
 | Contrast | C-14 | S4-15, B-NEW-03 | axe and screenshots |
-| Dependency ranges | C-15 | S4-13 | Lockfile diff |
+| Dependency pinning | C-15 | S4-13 | Lockfile diff |
 | README | C-17 | S4-17 | Docs only |
 
 Add a regression test with each behaviour fix. The repository has no `npm test` script or CI; run suites with `node tests/e2e/<file>.mjs`.
 
 ## 17. Release relevance
+Two release targets are kept separate:
+
+- **Local-only preview:** a build without accounts. It must be labelled as a preview and must not present fake authentication as account creation (C-03). Whether to publish one is part of DEC-1.
+- **Login-enabled production release:** the intended production release. It needs real authentication, planned in Stage 5 and implemented in Stage 6. Completing C-01 to C-17 does not provide it, so it is a potential blocker for this target.
+
 ### H.
 | Release relevance | Tasks | Why |
 |---|---|---|
@@ -652,9 +666,9 @@ Add a regression test with each behaviour fix. The repository has no `npm test` 
 Potential blockers are inputs to 4D, not a verdict.
 
 ## 18. Risks, assumptions, open questions
-- **DEC-1:** local-only first release, or wait for login? The owner's earlier statement that the first release needs login suggests the second; this decides whether C-03 alone is enough.
-- **DEC-2:** hide feedback, or provide an endpoint?
-- INV-01 and INV-02 await owner answers. Hosting platform is UNKNOWN (affects C-02).
+- **DEC-1 (unresolved):** is a local-only preview published before the login-enabled production release, or does publication wait for login? The intended production release is login-enabled; C-03 alone does not deliver it.
+- **DEC-2 (unresolved):** hide feedback, or provide an endpoint?
+- **INV-01, INV-02 (unresolved):** await owner answers. Hosting platform is UNKNOWN (affects C-02).
 - **U-1:** onboarding DONE saves sessions without showing them; intent unclear. Confirm during C-03 or C-04.
 - **U-2:** one intermittent file-chooser test failure; watch it.
 - Not verified: real devices, Safari, Firefox, screen readers, zoom, deployment, performance, real storage quota.
